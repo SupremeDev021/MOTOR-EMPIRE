@@ -34,6 +34,22 @@ export default function AuctionPanel({
   );
   return (
     <div className="v2-panel">
+      <section className="auction-patio">
+        <div>
+          <span className="eyebrow">PÁTIO MOTOR EMPIRE / CASA VÉRTICE</span>
+          <h2>Estude o lote. Defina seu limite.</h2>
+          <p>Origem, vistoria, comissão e transporte fazem parte do negócio.</p>
+        </div>
+        <div>
+          <span className="pill">
+            {a.closed ? "PREGÃO ENCERRADO" : "PREGÃO ABERTO"}
+          </span>
+          <strong>
+            {a.closed ? "Consulte o resultado" : `${countdown}s para encerrar`}
+          </strong>
+          <small>1 lote pessoal · horário do servidor</small>
+        </div>
+      </section>
       <div className="auction-mode">
         <button
           className={mode === "npc" ? "selected" : ""}

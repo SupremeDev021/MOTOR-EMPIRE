@@ -165,7 +165,12 @@ export default function WorkshopPanel({
       {car.jobs?.map((j) => (
         <div className="panel" key={j.id}>
           <strong>
-            {j.kind === "diagnosis" ? "Diagnóstico" : "Reparo"} em andamento
+            {j.kind === "diagnosis"
+              ? "Diagnóstico"
+              : j.kind === "care"
+                ? "Estética"
+                : "Reparo"}{" "}
+            em andamento
           </strong>
           <p>
             Conclusão no servidor:{" "}

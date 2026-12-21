@@ -16,7 +16,8 @@ export type Component = {
 };
 export type WorkshopJob = {
   id: string;
-  kind: "diagnosis" | "repair";
+  kind: "diagnosis" | "repair" | "care";
+  service?: import("./care").CareService;
   keys: string[];
   cost: number;
   ends: number;

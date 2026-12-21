@@ -1,3 +1,4 @@
+import { inboxAction, type InboxState } from "./inbox";
 import { staffLevel } from "./v2/rules";
 import { scenarioAction } from "./v2/scenarios";
 import { postLedger } from "./accounting";
@@ -35,6 +36,7 @@ export type Entry = {
 };
 export type Auction = AuctionV2;
 export type Game = {
+  inbox?: Record<string, InboxState>;
   onlineReserved?: number;
   onlineSlot?: boolean;
   simulation: Simulation;
@@ -133,6 +135,7 @@ export type Action = {
   choice?: string;
   term?: number;
   componentIds?: string[];
+  inboxMode?: "read" | "archive" | "unarchive" | "mute";
   settings?: {
     name?: string;
     city?: string;
@@ -155,6 +158,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       (g.auction.leading && !g.auction.collected ? 1 : 0) <
     g.capacity;
   if (
+    inboxAction(g, a) ||
     scenarioAction(g, a, now) ||
     simulationAction(g, a, now) ||
     auctionAction(g, a, now)

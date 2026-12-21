@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
+import GuidedOffer from "./fusion/GuidedOffer";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -50,9 +51,14 @@ export default function NegotiationChat({
 }) {
   const buying = chat?.direction === "buy";
   const model = modelOf(car);
-  const contact = buying ? "Marina" : "Rafael";
+  const contact = buying ? (car.seller?.name ?? "Marina") : "Rafael";
   const replies = buying ? BUY_REPLIES : SELL_REPLIES;
-  const ended = buying ? car.status !== "market" : car.status !== "listed";
+  const completed = buying
+    ? ["garage", "repair", "listed", "sold", "transit"].includes(car.status)
+    : car.status === "sold";
+  const ended =
+    (buying ? car.status !== "market" : car.status !== "listed") ||
+    (!!chat && chat.id !== conversationKey(car, buying ? "buy" : "sell"));
   const [offerOpen, setOfferOpen] = useState(false);
   const bounds = offerBounds(car, buying ? "buy" : "sell", cash);
   const [amount, setAmount] = useState(() =>
@@ -201,11 +207,19 @@ export default function NegotiationChat({
         {ended ? (
           <section className="chat-result">
             <Handshake size={26} />
-            <h3>{buying ? "Compra concluída!" : "Negócio fechado!"}</h3>
+            <h3>
+              {completed
+                ? buying
+                  ? "Compra concluída!"
+                  : "Negócio fechado!"
+                : "Conversa encerrada"}
+            </h3>
             <p>
-              {buying
-                ? "O veículo já está na sua garagem."
-                : "Pagamento virtual e experiência registrados no servidor."}
+              {completed
+                ? buying
+                  ? "O veículo já está na sua garagem."
+                  : "Pagamento virtual e experiência registrados no servidor."
+                : "Este anúncio ou rodada já terminou. O histórico foi preservado."}
             </p>
             <button
               className="button primary full"
@@ -321,6 +335,15 @@ export default function NegotiationChat({
                     </>
                   )}
                 </p>
+                <GuidedOffer
+                  car={car}
+                  buying={buying}
+                  cash={cash}
+                  value={cents}
+                  min={bounds.min}
+                  max={bounds.max}
+                  onChange={setAmount}
+                />
                 <button
                   className="button primary"
                   disabled={busy || !validAmount}

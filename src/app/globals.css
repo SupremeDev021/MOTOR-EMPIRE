@@ -3145,3 +3145,900 @@ dd {
     font-size: 22px;
   }
 }
+
+/* Motor Empire: classifieds, catalogue and conversations in one workspace. */
+.fusion-shell {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+}
+.fusion-shell .game-content {
+  max-width: 1440px;
+  margin: auto;
+}
+.fusion-shell .sidebar {
+  background: var(--panel);
+}
+.fusion-shell .game-topbar {
+  background: var(--bg);
+}
+.fusion-shell .page-heading h1 {
+  letter-spacing: -1.5px;
+}
+.fusion-shell .topbar-right {
+  gap: 18px;
+}
+.inbox-shortcut {
+  position: relative;
+}
+.inbox-shortcut b {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  border-radius: 20px;
+  background: var(--emerald);
+  color: #06291d;
+  min-width: 16px;
+  font-size: 9px;
+}
+.classifieds-heading,
+.fusion-section-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: center;
+  margin: 22px 0;
+}
+.classifieds-heading h2,
+.fusion-section-title h2 {
+  font-size: 29px;
+  letter-spacing: -1px;
+  margin: 3px 0;
+}
+.classifieds-heading p,
+.fusion-section-title p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.layout-switch {
+  display: flex;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  gap: 3px;
+  background: var(--panel);
+}
+.layout-switch button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.layout-switch .selected {
+  color: var(--text);
+  background: var(--panel2);
+}
+.fusion-segments {
+  background: var(--panel2);
+  display: flex;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  gap: 4px;
+  margin: 18px 0;
+}
+.fusion-segments button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 12px;
+}
+.fusion-segments .selected {
+  background: var(--emerald);
+  color: #07251c;
+}
+.fusion-segments span {
+  min-width: 20px;
+  border-radius: 6px;
+  padding: 1px 4px;
+  background: #0002;
+  font-size: 10px;
+}
+.fusion-shell .market-summary {
+  font-size: 10px;
+  border-bottom: 1px solid var(--line);
+  padding: 6px 0 15px;
+}
+.fusion-shell .filters {
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.fusion-shell .market-events {
+  border-left: 3px solid var(--emerald);
+}
+.fusion-shell .market-events p {
+  font-size: 11px;
+}
+.fusion-shell .car-card {
+  border-radius: 16px;
+}
+.fusion-shell .car-art {
+  background:
+    radial-gradient(ellipse at 50% 70%, #60736b35, transparent 70%),
+    var(--panel2);
+}
+.fusion-shell .car-title h3 {
+  letter-spacing: -0.4px;
+}
+.fusion-shell .car-meta {
+  flex-wrap: wrap;
+  font-size: 10px;
+}
+.vehicle-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0;
+}
+.vehicle-tags span {
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--emerald);
+  border-radius: 4px;
+  padding: 3px 6px;
+  background: #63c59915;
+}
+.vehicle-tags span:nth-child(2) {
+  color: var(--gold);
+  background: #cfa44815;
+}
+.fusion-shell .car-bottom button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--green);
+  font-size: 10px;
+  font-weight: bold;
+  width: auto;
+}
+.fusion-shell .car-bottom span {
+  font-size: 8px;
+}
+.fusion-shell .car-price .discount {
+  display: none;
+}
+.fusion-shell .car-price strong {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+}
+.fusion-market.layout-list {
+  grid-template-columns: 1fr;
+}
+.fusion-market.layout-list .car-card {
+  display: flex;
+  padding: 9px;
+  gap: 17px;
+}
+.fusion-market.layout-list .car-art {
+  width: 175px;
+  height: 160px;
+  flex-shrink: 0;
+  aspect-ratio: auto;
+  border-radius: 10px;
+}
+.fusion-market.layout-list .car-info {
+  flex: 1;
+  padding: 6px 9px 4px 0;
+}
+.fusion-market.layout-list .car-art .pill,
+.fusion-market.layout-list .car-category {
+  display: none;
+}
+.fusion-market.layout-list .car-bottom {
+  padding-top: 6px;
+  margin-top: 6px;
+}
+.fusion-market.layout-list .car-art img {
+  width: 120%;
+}
+.online-market-card {
+  background: linear-gradient(150deg, #3172a222, transparent), var(--panel);
+  border: 1px solid #4380a477;
+  border-radius: 16px;
+  padding: 40px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 15px;
+}
+.online-market-card > svg {
+  color: #61a8ee;
+}
+.online-market-card h2 {
+  margin: 0;
+  font-size: 26px;
+}
+.online-market-card p {
+  max-width: 580px;
+  color: var(--muted);
+}
+.online-market-card small {
+  color: var(--muted);
+}
+.buyer-offer {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+}
+.buyer-offer > div {
+  flex: 1;
+}
+.inbox-panel {
+  max-width: 900px;
+  margin: auto;
+}
+.inbox-panel .search-box {
+  border-radius: 30px;
+  background: var(--panel2);
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  display: flex;
+}
+.inbox-panel .search-box input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+}
+.inbox-list {
+  border-top: 1px solid var(--line);
+}
+.inbox-row {
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0 8px;
+}
+.inbox-open {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+}
+.inbox-avatar {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--emerald);
+  color: #06291d;
+  font-size: 18px;
+  font-weight: 800;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+.inbox-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.inbox-copy strong {
+  font-size: 16px;
+}
+.inbox-copy small {
+  color: var(--emerald);
+  font-size: 10px;
+}
+.inbox-copy > span {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.inbox-meta {
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+  color: var(--muted);
+  font-size: 10px;
+}
+.inbox-meta b {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--emerald);
+  color: #06291d;
+  text-align: center;
+}
+.inbox-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+}
+.inbox-tools button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  padding: 5px;
+}
+.inbox-row.unread .inbox-copy strong {
+  color: var(--text);
+}
+.care-services {
+  margin: 25px 0 32px;
+}
+.care-services > h3 {
+  font-size: 24px;
+  margin: 6px 0;
+}
+.care-services > p {
+  color: var(--muted);
+  font-size: 12px;
+}
+.care-card {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 20px;
+  margin-top: 10px;
+}
+.care-card > svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.care-card > div {
+  flex: 1;
+}
+.care-card strong {
+  font-size: 16px;
+}
+.care-card p {
+  color: var(--muted);
+  margin: 3px 0;
+  font-size: 11px;
+}
+.care-card small {
+  color: var(--muted);
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 10px;
+}
+.care-price {
+  background: var(--gold);
+  color: #20190c;
+  font-size: 12px;
+  flex-shrink: 0;
+  padding: 12px 15px;
+}
+.guided-offer {
+  padding: 22px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #195c4d55, #a4d75d10);
+  border: 1px solid #70bd8155;
+  margin: 12px 0;
+}
+.guided-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.guided-heading > span {
+  color: var(--emerald);
+  font-size: 9px;
+  letter-spacing: 1px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.guided-heading > b {
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+.guided-heading small {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0;
+}
+.guided-offer > label {
+  font-size: 11px;
+}
+.guided-offer input[type="range"] {
+  padding: 0;
+  width: 100%;
+  accent-color: var(--emerald);
+  height: 24px;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+}
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--muted);
+}
+.guided-offer dl {
+  margin: 14px 0;
+  font-size: 11px;
+}
+.guided-offer dl > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  gap: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.guided-offer dd {
+  margin: 0;
+  font-weight: bold;
+}
+.guided-offer > small {
+  font-size: 10px;
+  color: var(--muted);
+  display: block;
+}
+.fusion-shell .chat-offer-form {
+  display: block;
+}
+.fusion-shell.theme-light {
+  --bg: #f5f8f7;
+  --panel: #fff;
+  --panel2: #eaf0ed;
+  --line: #d8e3de;
+  --text: #172d28;
+  --muted: #607a70;
+  --green: #006653;
+  --emerald: #087c65;
+  --gold: #906323;
+  color-scheme: light;
+}
+.theme-light .sidebar,
+.theme-light .game-topbar,
+.theme-light .bottom-nav,
+.theme-light .modal {
+  background: var(--panel);
+  color: var(--text);
+}
+.theme-light .sidebar nav button.active {
+  background: #dfeee8;
+  color: #005e4c;
+  border-color: #0f806a;
+}
+.theme-light .sidebar nav button {
+  color: var(--muted);
+}
+.theme-light .breadcrumb span {
+  color: var(--text);
+}
+.theme-light .demo-note,
+.theme-light .toast,
+.theme-light .market-events,
+.theme-light .filter-chip,
+.theme-light .chat-vehicle,
+.theme-light .chat-controls,
+.theme-light .chat-offer-form {
+  background: var(--panel2);
+  color: var(--text);
+}
+.theme-light .button.primary,
+.theme-light .fusion-segments .selected,
+.theme-light .inbox-avatar,
+.theme-light .inbox-meta b {
+  color: white;
+}
+.theme-light .bank-hero,
+.theme-light .shop-hero,
+.theme-light .dashboard-banner,
+.theme-light .v2-auction {
+  background: linear-gradient(130deg, #e0eee7, #f2f7ef);
+  color: var(--text);
+}
+.theme-light .chat-log {
+  background: #f1f5f2;
+}
+.theme-light .chat-header {
+  background: var(--panel);
+}
+.theme-light .message-bubble {
+  background: #e0e9e3;
+  color: var(--text);
+}
+.theme-light .message-row.player .message-bubble {
+  background: #ccece0;
+  color: #164936;
+}
+.theme-light .chat-action,
+.theme-light .manager-messages p {
+  background: #e5efe9;
+  color: var(--text);
+}
+.theme-light .chat-action.offer,
+.theme-light .chat-action.accept {
+  border-color: #86b8a0;
+}
+.theme-light .pill {
+  background: #dae9df;
+  color: #234838;
+}
+.theme-light .guided-offer {
+  background: linear-gradient(130deg, #e5f3ed, #f1f6e5);
+}
+.theme-light .care-price {
+  color: #fff;
+}
+@media (min-width: 1400px) {
+  .fusion-market:not(.layout-list) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .fusion-shell .car-price strong {
+    font-size: 22px;
+  }
+}
+@media (max-width: 767px) {
+  .fusion-shell .game-topbar {
+    padding: 0 16px;
+    height: 66px;
+  }
+  .fusion-shell .topbar-right {
+    gap: 13px;
+  }
+  .fusion-shell .balance small {
+    font-size: 7px;
+  }
+  .fusion-shell .balance {
+    font-size: 14px;
+  }
+  .fusion-shell .notification {
+    display: none;
+  }
+  .fusion-shell .page-heading h1 {
+    font-size: 30px;
+  }
+  .classifieds-heading h2 {
+    font-size: 25px;
+  }
+  .classifieds-heading .eyebrow {
+    font-size: 8px;
+  }
+  .layout-switch button {
+    padding: 8px;
+  }
+  .layout-switch button span {
+    display: none;
+  }
+  .market-channels {
+    overflow: auto;
+  }
+  .market-channels button {
+    white-space: nowrap;
+    min-width: max-content;
+    padding: 10px;
+    font-size: 10px;
+  }
+  .fusion-shell .market-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fusion-shell .market-summary span:last-child {
+    display: none;
+  }
+  .fusion-market.layout-auto {
+    grid-template-columns: 1fr;
+  }
+  .fusion-market.layout-auto .car-card,
+  .fusion-market.layout-list .car-card {
+    display: flex;
+    gap: 10px;
+    padding: 9px;
+  }
+  .fusion-market.layout-auto .car-art,
+  .fusion-market.layout-list .car-art {
+    width: 95px;
+    height: 105px;
+    aspect-ratio: auto;
+    border-radius: 10px;
+    flex-shrink: 0;
+    align-self: center;
+  }
+  .fusion-market.layout-auto .car-art img,
+  .fusion-market.layout-list .car-art img {
+    width: 145%;
+  }
+  .fusion-market.layout-auto .car-art .pill,
+  .fusion-market.layout-auto .car-category {
+    display: none;
+  }
+  .fusion-market.layout-auto .car-info,
+  .fusion-market.layout-list .car-info {
+    padding: 0;
+    flex: 1;
+    min-width: 0;
+  }
+  .fusion-market.layout-auto .car-title,
+  .fusion-market.layout-list .car-title {
+    gap: 6px;
+  }
+  .fusion-market.layout-auto .car-title h3,
+  .fusion-market.layout-list .car-title h3 {
+    font-size: 12px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .fusion-market.layout-auto .car-title > span,
+  .fusion-market.layout-list .car-title > span {
+    font-size: 9px;
+  }
+  .fusion-market.layout-auto .car-meta,
+  .fusion-market.layout-list .car-meta {
+    font-size: 9px;
+    margin: 4px 0;
+    overflow: hidden;
+    white-space: nowrap;
+    display: block;
+  }
+  .fusion-market.layout-auto .car-meta i,
+  .fusion-market.layout-list .car-meta i {
+    display: none;
+  }
+  .fusion-market.layout-auto .car-price,
+  .fusion-market.layout-list .car-price {
+    margin-top: 5px;
+  }
+  .fusion-market.layout-auto .car-price strong,
+  .fusion-market.layout-list .car-price strong {
+    font-size: 21px;
+  }
+  .fusion-market.layout-auto .car-price small,
+  .fusion-market.layout-list .car-price small {
+    font-size: 7px;
+  }
+  .fusion-market.layout-auto .vehicle-tags,
+  .fusion-market.layout-list .vehicle-tags {
+    margin: 5px 0;
+  }
+  .fusion-market.layout-auto .vehicle-tags span,
+  .fusion-market.layout-list .vehicle-tags span {
+    font-size: 6px;
+    padding: 2px 4px;
+  }
+  .fusion-market.layout-auto .media-label,
+  .fusion-market.layout-list .media-label {
+    font-size: 6px;
+    margin-bottom: 3px;
+  }
+  .fusion-market.layout-auto .car-bottom,
+  .fusion-market.layout-list .car-bottom {
+    border: 0;
+    padding: 3px 0 0;
+    margin-top: 2px;
+    justify-content: flex-end;
+  }
+  .fusion-market.layout-auto .car-bottom > span,
+  .fusion-market.layout-list .car-bottom > span {
+    display: none;
+  }
+  .fusion-market.layout-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fusion-shell .bottom-nav {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .fusion-shell .bottom-nav small {
+    font-size: 8px;
+  }
+  .inbox-avatar {
+    width: 43px;
+    height: 43px;
+    font-size: 14px;
+  }
+  .inbox-open {
+    gap: 11px;
+  }
+  .inbox-copy strong {
+    font-size: 14px;
+  }
+  .inbox-copy > span {
+    font-size: 11px;
+  }
+  .care-card {
+    padding: 14px;
+    gap: 10px;
+  }
+  .care-card > svg {
+    display: none;
+  }
+  .care-card strong {
+    font-size: 14px;
+  }
+  .care-price {
+    padding: 10px;
+    font-size: 10px;
+  }
+  .guided-offer {
+    padding: 14px;
+  }
+  .guided-heading > b {
+    font-size: 24px;
+  }
+  .buyer-offer {
+    flex-wrap: wrap;
+  }
+  .online-market-card {
+    padding: 25px;
+  }
+}
+.auction-patio {
+  border: 1px solid #c4a84f77;
+  border-radius: 16px;
+  padding: 25px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  background: linear-gradient(130deg, #91753212, transparent), var(--panel);
+  margin-bottom: 20px;
+}
+.auction-patio h2 {
+  font-size: 26px;
+  letter-spacing: -0.8px;
+  margin: 6px 0;
+}
+.auction-patio p {
+  color: var(--muted);
+  font-size: 12px;
+}
+.auction-patio > div:last-child {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  min-width: 160px;
+}
+.auction-patio strong {
+  color: var(--gold);
+  font-size: 18px;
+}
+.auction-patio small {
+  color: var(--muted);
+  font-size: 10px;
+}
+@media (max-width: 767px) {
+  .auction-patio {
+    padding: 20px;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .auction-patio h2 {
+    font-size: 23px;
+  }
+}
+.fusion-extra-filters {
+  padding: 12px 0;
+}
+.fusion-extra-filters summary {
+  cursor: pointer;
+  color: var(--emerald);
+  font-size: 11px;
+}
+@media (max-width: 767px) {
+  .fusion-shell[data-section="Marketplace"] .page-heading,
+  .fusion-shell[data-section="Repasses"] .page-heading {
+    display: none;
+  }
+  .fusion-shell[data-section="Marketplace"] .demo-note,
+  .fusion-shell[data-section="Repasses"] .demo-note {
+    font-size: 8px;
+    padding: 8px;
+    margin-bottom: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fusion-shell[data-section="Marketplace"] .classifieds-heading,
+  .fusion-shell[data-section="Repasses"] .classifieds-heading {
+    margin: 12px 0;
+  }
+  .fusion-shell[data-section="Marketplace"] .market-summary,
+  .fusion-shell[data-section="Repasses"] .market-summary {
+    display: none;
+  }
+  .fusion-shell[data-section="Marketplace"] .section-heading,
+  .fusion-shell[data-section="Repasses"] .section-heading {
+    margin-top: 14px;
+    margin-bottom: 10px;
+  }
+  .fusion-shell[data-section="Marketplace"] .section-heading h2,
+  .fusion-shell[data-section="Repasses"] .section-heading h2 {
+    font-size: 14px;
+  }
+  .fusion-shell .market-events {
+    padding: 10px 12px;
+    margin: 8px 0;
+  }
+  .fusion-shell .market-events p {
+    display: none;
+  }
+  .fusion-shell .market-events strong {
+    font-size: 10px;
+  }
+  .fusion-shell .filters {
+    gap: 7px;
+    padding: 10px;
+  }
+  .fusion-shell .filters .filter-chip {
+    font-size: 9px;
+    padding: 8px;
+  }
+  .fusion-shell .filters .search-box {
+    padding: 0 7px;
+  }
+}
+.theme-light .select-box select {
+  background: var(--panel2);
+  color: var(--text);
+}
+.theme-light .market-summary,
+.theme-light .car-bottom b {
+  color: var(--muted);
+}
+.theme-light .car-title > span,
+.theme-light .car-meta,
+.theme-light .media-label {
+  color: var(--muted);
+}
+.fusion-shell[data-section="Mensagens"] .page-heading {
+  display: none;
+}
+@media (max-width: 767px) {
+  .fusion-shell[data-section="Marketplace"] .market-events,
+  .fusion-shell[data-section="Repasses"] .market-events,
+  .fusion-shell[data-section="Marketplace"] .section-heading,
+  .fusion-shell[data-section="Repasses"] .section-heading {
+    display: none;
+  }
+  .fusion-shell .classifieds-heading p {
+    font-size: 10px;
+  }
+  .fusion-shell .market-channels {
+    margin: 10px 0;
+  }
+  .fusion-shell .fusion-extra-filters {
+    padding: 8px 0 14px;
+  }
+  .fusion-market.layout-auto .car-art img,
+  .fusion-market.layout-list .car-art img {
+    width: 112%;
+  }
+  .fusion-market.layout-auto .car-art,
+  .fusion-market.layout-list .car-art {
+    height: 90px;
+  }
+  .fusion-market.layout-auto .car-info .car-meta,
+  .fusion-market.layout-list .car-info .car-meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

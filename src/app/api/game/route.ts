@@ -8,6 +8,8 @@ const schema = z
   .object({
     type: z.enum([
       "favorite",
+      "inbox-update",
+      "care-service",
       "chat-open",
       "chat-reply",
       "negotiate",
@@ -48,7 +50,8 @@ const schema = z
     ]),
     carId: z.string().max(50).optional(),
     amount: z.number().int().positive().max(1e12).optional(),
-    choice: z.string().max(30).optional(),
+    choice: z.string().max(180).optional(),
+    inboxMode: z.enum(["read", "archive", "unarchive", "mute"]).optional(),
     term: z.number().int().min(1).max(12).optional(),
     componentIds: z.array(z.string().max(40)).max(40).optional(),
     settings: z

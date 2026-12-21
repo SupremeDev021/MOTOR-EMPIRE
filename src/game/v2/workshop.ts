@@ -1,8 +1,29 @@
+import { careQuote, CARE_SERVICES, type CareService } from "./care";
 import type { Game, Action } from "../engine";
 import { postLedger } from "../accounting";
 import { PART_QUALITIES, Quality, V2_RULES, staffLevel } from "./rules";
 import { COMPONENT_GROUPS, recalculate, circulationBlocked } from "./vehicles";
 export function workshopAction(g: Game, a: Action, now: number) {
+  if (a.type === "care-service") {
+    const car = g.cars.find((c) => c.id === a.carId);
+    if (!car) throw Error("Veículo indisponível.");
+    const service = careQuote(car, a.choice ?? "");
+    postLedger(g, -service.cost, `Oficina • ${service.name}`, now, "care");
+    car.expenses += service.cost;
+    car.jobs = [
+      {
+        id: `job-${++g.simulation.jobSequence}`,
+        kind: "care",
+        keys: [],
+        cost: service.cost,
+        ends: now + service.ms,
+        service: a.choice as CareService,
+      },
+    ];
+    car.status = "repair";
+    car.history.push(`${service.name} contratado`);
+    return true;
+  }
   if (!["diagnose", "repair-components"].includes(a.type)) return false;
   const c = g.cars.find((c) => c.id === a.carId);
   if (!c || !["market", "garage"].includes(c.status) || c.jobs?.length)
@@ -116,12 +137,24 @@ export function workshopTick(g: Game, now: number) {
         c.status = "garage";
         recalculate(c);
       }
+      if (job.kind === "care" && job.service) {
+        const service = CARE_SERVICES[job.service];
+        c[service.field] = Math.max(c[service.field] ?? 40, service.target);
+        c.status = "garage";
+        g.xp += 5;
+      }
+      const label =
+        job.kind === "care"
+          ? CARE_SERVICES[job.service!].name
+          : job.kind === "repair"
+            ? "Reparo"
+            : "Diagnóstico";
       g.simulation.completedJobs.push(job.id);
       c.history.push(
-        `${job.kind === "repair" ? "Reparo" : "Diagnóstico"} concluído: ${job.keys.length} componentes`,
+        `${label} concluído${job.kind === "care" ? "" : `: ${job.keys.length} componentes`}`,
       );
       g.messages.unshift(
-        `Oficina: ${job.kind === "repair" ? "reparo" : "diagnóstico"} concluído em ${c.id}.`,
+        `Oficina: ${label.toLowerCase()} concluído em ${c.id}.`,
       );
     }
     c.jobs = (c.jobs ?? []).filter((j) => j.ends > now);

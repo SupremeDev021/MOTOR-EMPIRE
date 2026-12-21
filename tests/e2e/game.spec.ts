@@ -434,3 +434,176 @@ test("cenário de homologação prepara empresa uma vez e permanece após recarr
   expect(after.cash).toBe(before.cash);
   expect(after.scenarioTools).toBe(true);
 });
+
+test("referências combinadas: catálogo, lista, tema e propostas recebidas", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Ativar tema claro" }).click();
+  await expect(page.locator(".game-shell")).toHaveAttribute(
+    "data-theme",
+    "light",
+  );
+  await page.reload();
+  await expect(page.locator(".game-shell")).toHaveAttribute(
+    "data-theme",
+    "light",
+  );
+  await nav(page, "Marketplace");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await page
+    .getByRole("button", { name: "Visualização Lista", exact: true })
+    .click();
+  await expect(page.locator(".fusion-market")).toHaveClass(/layout-list/);
+  await page
+    .getByRole("button", { name: "Visualização Grade", exact: true })
+    .click();
+  await expect(page.locator(".fusion-market")).toHaveClass(/layout-grid/);
+  await page.screenshot({
+    path: `test-results/fusion-catalog-light-${test.info().project.name}.png`,
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: /Propostas recebidas/ }).click();
+  await expect(page.getByText("Ainda sem propostas ativas.")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Mercado online", exact: true })
+    .click();
+  await expect(
+    page.getByText("EM DESENVOLVIMENTO", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "À venda", exact: true }).click();
+  await page.getByRole("button", { name: "Ativar tema escuro" }).click();
+  await page
+    .getByRole("button", { name: "Visualização Automático", exact: true })
+    .click();
+  await page.screenshot({
+    path: `test-results/fusion-classifieds-${test.info().project.name}.png`,
+    fullPage: true,
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+test("mensagens permitem pesquisar, arquivar, silenciar e retomar negociação", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Explorar marketplace", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Detalhes Fiat Uno", exact: true })
+    .click();
+  await clickAction(
+    page,
+    page.getByRole("button", { name: "Conversar com vendedor", exact: true }),
+  );
+  await page
+    .getByRole("button", { name: "Fechar conversa", exact: true })
+    .click();
+  await nav(page, "Mensagens");
+  await page.getByLabel("Pesquisar mensagens").fill("Fiat Uno");
+  const row = page.locator(".inbox-row");
+  await expect(row).toHaveCount(1);
+  await clickAction(
+    page,
+    row.getByRole("button", { name: "Silenciar", exact: true }),
+  );
+  await clickAction(
+    page,
+    row.getByRole("button", { name: "Arquivar", exact: true }),
+  );
+  await expect(row).toHaveCount(0);
+  await page.getByRole("button", { name: /Arquivadas/ }).click();
+  await expect(row).toHaveCount(1);
+  await clickAction(
+    page,
+    row.getByRole("button", { name: "Desarquivar", exact: true }),
+  );
+  await page.getByRole("button", { name: "Conversas", exact: true }).click();
+  await clickAction(page, row.getByRole("button", { name: /Abrir conversa/ }));
+  await expect(page.getByRole("log")).toContainText("Ainda está disponível?");
+  await page
+    .getByRole("button", { name: "Fazer proposta", exact: true })
+    .click();
+  const slider = page.getByRole("slider", {
+    name: "Ajustar valor da proposta",
+  });
+  await slider.focus();
+  await slider.press("Home");
+  await expect(
+    page.getByText("NEGOCIAÇÃO GUIADA", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Total com transferência", { exact: true }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: `test-results/fusion-guided-${test.info().project.name}.png`,
+    fullPage: true,
+  });
+  await page
+    .getByRole("button", { name: "Fechar conversa", exact: true })
+    .click();
+  await page.getByLabel("Pesquisar mensagens").fill("");
+  await page.screenshot({
+    path: `test-results/fusion-inbox-${test.info().project.name}.png`,
+    fullPage: true,
+  });
+});
+test("oficina oferece estética paga com prazo e preserva danos desconhecidos", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  let g = await (await page.request.get("/api/game")).json();
+  const r = await page.request.post("/api/game", {
+    headers: { Origin: origin },
+    data: {
+      type: "buy",
+      carId: "v0",
+      key: crypto.randomUUID(),
+      revision: g.revision,
+    },
+  });
+  expect(r.status()).toBe(200);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  await nav(page, "Oficina");
+  await expect(
+    page.getByRole("button", {
+      name: "Contratar Lavagem completa",
+      exact: true,
+    }),
+  ).toBeEnabled();
+  g = await (await page.request.get("/api/game")).json();
+  const cash = g.cash;
+  await clickAction(
+    page,
+    page.getByRole("button", {
+      name: "Contratar Lavagem completa",
+      exact: true,
+    }),
+  );
+  const after = await (await page.request.get("/api/game")).json();
+  expect(after.cash).toBe(cash - 8000);
+  expect(after.cars[0].components[0]).not.toHaveProperty("condition");
+  await expect(
+    page.getByText("Estética em andamento", { exact: true }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: `test-results/fusion-workshop-${test.info().project.name}.png`,
+    fullPage: true,
+  });
+});

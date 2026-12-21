@@ -1,8 +1,16 @@
 "use client";
+import InboxPanel from "./fusion/InboxPanel";
+import MarketChannels from "./fusion/MarketChannels";
+import { inboxThreads, type InboxThread } from "@/game/inbox";
 import { DEMO_SCENARIOS } from "@/game/v2/scenario-labels";
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState, useCallback } from "react";
 import {
+  MessageCircle,
+  Sun,
+  Moon,
+  LayoutGrid,
+  List,
   LayoutDashboard,
   Store,
   Gavel,
@@ -46,6 +54,7 @@ import { money, level, title, RULES, PLANS } from "@/game/config";
 const tabs = [
   ["Visão geral", LayoutDashboard],
   ["Marketplace", Store],
+  ["Mensagens", MessageCircle],
   ["Repasses", ArrowDownLeft],
   ["Leilões", Gavel],
   ["Minha garagem", CarFront],
@@ -59,12 +68,16 @@ const tabs = [
 const tutorial = [
   "Boas-vindas! Você recebeu R$ 30.000 virtuais e duas vagas. Esta demonstração é temporária e independente.",
   "No Marketplace, pesquise um Fiat Uno. Compare preço, Tabela ME e despesas antes de agir.",
-  "Abra os detalhes e faça uma proposta ao NPC. O desconto aceito já aparece no anúncio.",
+  "Abra os detalhes e faça uma proposta ao NPC. A faixa de envio não garante aceite; consulte histórico e custos.",
   "Compre o veículo. O servidor desconta o preço e a taxa de transferência juntos.",
-  "Na garagem, você pode revisar o carro. A revisão custa R$ 1.200 e leva 8 segundos nesta demonstração.",
+  "Na oficina, diagnostique os sistemas e escolha os componentes que quer reparar. Estética tem serviços separados, com preço e prazo próprios.",
   "Anuncie seu carro, receba uma proposta e faça uma contraproposta. A venda desconta 3% de taxa. Confira o lucro no Financeiro.",
 ];
 export default function GameClient() {
+  const [theme, setTheme] = useState("dark");
+  const [layout, setLayout] = useState("auto");
+  const [channel, setChannel] = useState("sale");
+  const [chatId, setChatId] = useState<string | null>(null);
   const [g, setG] = useState<Game | null>(null);
   const [tab, setTab] = useState("Visão geral");
   const [busy, setBusy] = useState(false);
@@ -104,6 +117,18 @@ export default function GameClient() {
       .then(async (res) => {
         const data = await res.json();
         if (!res.ok) throw Error(data.error);
+        try {
+          const storedTheme = localStorage.getItem("me-theme");
+          const storedLayout = localStorage.getItem("me-market-layout");
+          setTheme(storedTheme === "light" ? "light" : "dark");
+          setLayout(
+            ["auto", "grid", "list"].includes(storedLayout ?? "")
+              ? storedLayout!
+              : "auto",
+          );
+        } catch {
+          /* Storage is optional; the game still works with default preferences. */
+        }
         setG((previous) =>
           !previous || data.revision >= previous.revision ? data : previous,
         );
@@ -137,7 +162,13 @@ export default function GameClient() {
       );
       if (a.type === "list") setChatOpen(true);
       setNotice(
-        ["chat-open", "chat-reply", "negotiate", "counter"].includes(a.type)
+        [
+          "chat-open",
+          "chat-reply",
+          "negotiate",
+          "counter",
+          "inbox-update",
+        ].includes(a.type)
           ? ""
           : "Operação concluída. Seu patrimônio foi atualizado.",
       );
@@ -151,7 +182,11 @@ export default function GameClient() {
     }
   }
   function go(t: string) {
+    requestAnimationFrame(() =>
+      window.scrollTo({ top: 0, behavior: "instant" }),
+    );
     setChatOpen(false);
+    setChatId(null);
     setError("");
     setTab(t);
     setMobile(false);
@@ -160,6 +195,7 @@ export default function GameClient() {
     setNotice("");
   }
   function open(c: Car) {
+    setChatId(null);
     setChatOpen(false);
     setError("");
     setNotice("");
@@ -175,6 +211,15 @@ export default function GameClient() {
         ),
       ),
     );
+  }
+  function openInbox(t: InboxThread) {
+    if (t.target !== "conversation") {
+      go(t.target);
+      return;
+    }
+    setSelected(t.carId ?? null);
+    setChatId(t.conversationId ?? null);
+    setChatOpen(true);
   }
   if (!g)
     return (
@@ -262,9 +307,17 @@ export default function GameClient() {
             <span>{c.year}</span>
           </div>
           <p className="car-meta">
-            {c.km.toLocaleString("pt-BR")} km <i /> {m.fuel} <i />{" "}
-            {m.transmission}
+            <span>{c.location}</span> · {c.km.toLocaleString("pt-BR")} km <i />{" "}
+            {m.fuel} <i /> {m.transmission}
           </p>
+          <div className="vehicle-tags">
+            <span>{c.origin}</span>
+            <span>
+              {c.documents === "Regular"
+                ? "Documentação regular"
+                : "Consulte restrições"}
+            </span>
+          </div>
           <div className="car-price">
             <div>
               <small>
@@ -297,7 +350,7 @@ export default function GameClient() {
               onClick={() => open(c)}
               aria-label={`Detalhes ${m.brand} ${m.name}`}
             >
-              <ArrowUpRight size={20} />
+              Ver veículo <ArrowUpRight size={16} />
             </button>
           </div>
         </div>
@@ -305,7 +358,11 @@ export default function GameClient() {
     );
   }
   return (
-    <div className="game-shell">
+    <div
+      className={`game-shell fusion-shell theme-${theme}`}
+      data-theme={theme}
+      data-section={tab}
+    >
       <aside className={`sidebar ${mobile ? "mobile-open" : ""}`}>
         <Brand />
         <div className="workspace-label">
@@ -320,6 +377,10 @@ export default function GameClient() {
             >
               <Icon size={18} />
               {label === "Financeiro" ? "ME Bank" : label}
+              {label === "Mensagens" &&
+                inboxThreads(g).some(
+                  (t) => t.unread && !t.muted && !t.archived,
+                ) && <i className="live-dot" />}
               {label === "Leilões" && !g.auction.closed && (
                 <i className="live-dot" />
               )}
@@ -358,6 +419,33 @@ export default function GameClient() {
             <span>{tab}</span>
           </div>
           <div className="topbar-right">
+            <button
+              className="icon-button theme-toggle"
+              aria-label={
+                theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"
+              }
+              onClick={() => {
+                const next = theme === "dark" ? "light" : "dark";
+                setTheme(next);
+                localStorage.setItem("me-theme", next);
+              }}
+            >
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <button
+              className="icon-button inbox-shortcut"
+              aria-label="Abrir mensagens"
+              onClick={() => go("Mensagens")}
+            >
+              <MessageCircle size={20} />
+              <b>
+                {
+                  inboxThreads(g).filter(
+                    (t) => t.unread && !t.muted && !t.archived,
+                  ).length
+                }
+              </b>
+            </button>
             <span className="demo-badge">
               <i /> DEMONSTRAÇÃO
             </span>
@@ -574,171 +662,244 @@ export default function GameClient() {
               </div>
             </>
           )}
+          {tab === "Mensagens" && (
+            <InboxPanel g={g} busy={busy} run={run} onOpen={openInbox} />
+          )}
           {(tab === "Marketplace" || tab === "Repasses") && (
             <>
-              <div className="market-summary">
-                <span>
-                  <i className="live-dot" /> MERCADO NPC ABERTO
-                </span>
-                <span>{filtered.length} oportunidades disponíveis</span>
-                <span>Transferência: {money(RULES.transferFee)}</span>
-              </div>
-              <section className="filters">
-                <label className="search-box">
-                  <Search size={18} />
-                  <input
-                    placeholder="Buscar marca ou modelo…"
-                    value={query}
-                    onChange={(e) => {
-                      setQuery(e.target.value);
-                      setPage(0);
-                    }}
-                    aria-label="Buscar marca ou modelo"
-                  />
-                </label>
-                <label className="select-box">
-                  <SlidersHorizontal size={16} />
-                  <select
-                    aria-label="Categoria"
-                    value={category}
-                    onChange={(e) => {
-                      setCategory(e.target.value);
-                      setPage(0);
-                    }}
-                  >
-                    {["Todas", ...new Set(catalog.map((m) => m.category))].map(
-                      (c) => (
-                        <option key={c}>{c}</option>
+              <div className="classifieds-heading">
+                <div>
+                  <span className="eyebrow">MERCADO DE VEÍCULOS</span>
+                  <h2>Classificados</h2>
+                  <p>
+                    {filtered.length} anúncios · ciclo em{" "}
+                    {Math.max(
+                      0,
+                      Math.ceil(
+                        (g.simulation.lastMarket + 60000 - (now || g.started)) /
+                          1000,
                       ),
                     )}
-                  </select>
-                </label>
-                <button
-                  className={`filter-chip ${budget ? "chosen" : ""}`}
-                  onClick={() => {
-                    setBudget(!budget);
-                    setPage(0);
-                  }}
-                >
-                  Cabe no meu saldo
-                </button>
-                <button
-                  className={`filter-chip ${fav ? "chosen" : ""}`}
-                  onClick={() => {
-                    setFav(!fav);
-                    setPage(0);
-                  }}
-                >
-                  <Heart size={15} /> Favoritos
-                </button>
-              </section>
-              <div className="advanced-filters">
-                <label>
-                  Origem
-                  <select
-                    value={marketOrigin}
-                    onChange={(e) => {
-                      setMarketOrigin(e.target.value);
-                      setPage(0);
-                    }}
-                  >
-                    {[
-                      "Todas",
-                      "Particular",
-                      "Repasse",
-                      "Frota",
-                      "Importado",
-                      "Colecionável",
-                    ].map((v) => (
-                      <option key={v}>{v}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Preço máximo
-                  <input
-                    aria-label="Preço máximo"
-                    inputMode="decimal"
-                    placeholder="R$ sem limite"
-                    value={maxPrice}
-                    onChange={(e) => {
-                      setMaxPrice(maskBRL(e.target.value));
-                      setPage(0);
-                    }}
-                  />
-                </label>
-                <label>
-                  Ano mínimo
-                  <input
-                    type="number"
-                    min="1950"
-                    max="2026"
-                    value={minYear || ""}
-                    onChange={(e) => {
-                      setMinYear(Number(e.target.value));
-                      setPage(0);
-                    }}
-                  />
-                </label>
-                <label>
-                  Km máximo
-                  <input
-                    type="number"
-                    min="0"
-                    value={maxKm || ""}
-                    onChange={(e) => {
-                      setMaxKm(Number(e.target.value));
-                      setPage(0);
-                    }}
-                  />
-                </label>
-                <label>
-                  Ordenar
-                  <select
-                    value={order}
-                    onChange={(e) => setOrder(e.target.value)}
-                  >
-                    <option value="recent">Mais recentes</option>
-                    <option value="price">Menor preço</option>
-                  </select>
-                </label>
-              </div>
-              <div className="market-events">
-                <strong>Mercado em movimento</strong>
-                <p>
-                  {g.simulation.marketEvents[0] ??
-                    "Anúncios gerados no servidor. Concorrentes NPC podem comprar; atualizar a página não recria as ofertas."}
-                </p>
-              </div>
-              <div className="section-heading">
-                <h2>Encontre seu próximo negócio</h2>
-                <span>
-                  {filtered.length ? page * 9 + 1 : 0}–
-                  {Math.min(page * 9 + 9, filtered.length)} de {filtered.length}
-                </span>
-              </div>
-              <div className="car-grid">
-                {filtered.slice(page * 9, page * 9 + 9).map(card)}
-              </div>
-              {!filtered.length && (
-                <div className="empty">
-                  <Search />
-                  <h2>Nenhum veículo por aqui.</h2>
-                  <p>Experimente outra busca ou categoria.</p>
+                    s
+                  </p>
                 </div>
-              )}
-              <div className="pagination">
-                <button disabled={page === 0} onClick={() => setPage(page - 1)}>
-                  Anterior
-                </button>
-                <span>Página {page + 1}</span>
-                <button
-                  disabled={(page + 1) * 9 >= filtered.length}
-                  onClick={() => setPage(page + 1)}
+                <div
+                  className="layout-switch"
+                  aria-label="Visualização dos classificados"
                 >
-                  Próxima
-                </button>
+                  {[
+                    ["auto", "Automático"],
+                    ["grid", "Grade"],
+                    ["list", "Lista"],
+                  ].map(([v, label]) => (
+                    <button
+                      key={v}
+                      className={layout === v ? "selected" : ""}
+                      aria-label={`Visualização ${label}`}
+                      aria-pressed={layout === v}
+                      onClick={() => {
+                        setLayout(v);
+                        localStorage.setItem("me-market-layout", v);
+                      }}
+                    >
+                      {v === "list" ? (
+                        <List size={16} />
+                      ) : (
+                        <LayoutGrid size={16} />
+                      )}
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                </div>
               </div>
+              <MarketChannels
+                now={now || g.started}
+                g={g}
+                channel={channel}
+                setChannel={setChannel}
+                run={run}
+                onCar={(id) => {
+                  setSelected(id);
+                  setChatId(null);
+                  setChatOpen(true);
+                }}
+                onNavigate={go}
+              />
+              {channel === "sale" && (
+                <>
+                  <div className="market-summary">
+                    <span>
+                      <i className="live-dot" /> MERCADO NPC ABERTO
+                    </span>
+                    <span>{filtered.length} oportunidades disponíveis</span>
+                    <span>Transferência: {money(RULES.transferFee)}</span>
+                  </div>
+                  <section className="filters">
+                    <label className="search-box">
+                      <Search size={18} />
+                      <input
+                        placeholder="Buscar marca ou modelo…"
+                        value={query}
+                        onChange={(e) => {
+                          setQuery(e.target.value);
+                          setPage(0);
+                        }}
+                        aria-label="Buscar marca ou modelo"
+                      />
+                    </label>
+                    <label className="select-box">
+                      <SlidersHorizontal size={16} />
+                      <select
+                        aria-label="Categoria"
+                        value={category}
+                        onChange={(e) => {
+                          setCategory(e.target.value);
+                          setPage(0);
+                        }}
+                      >
+                        {[
+                          "Todas",
+                          ...new Set(catalog.map((m) => m.category)),
+                        ].map((c) => (
+                          <option key={c}>{c}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <button
+                      className={`filter-chip ${budget ? "chosen" : ""}`}
+                      onClick={() => {
+                        setBudget(!budget);
+                        setPage(0);
+                      }}
+                    >
+                      Cabe no meu saldo
+                    </button>
+                    <button
+                      className={`filter-chip ${fav ? "chosen" : ""}`}
+                      onClick={() => {
+                        setFav(!fav);
+                        setPage(0);
+                      }}
+                    >
+                      <Heart size={15} /> Favoritos
+                    </button>
+                  </section>
+                  <details className="fusion-extra-filters">
+                    <summary>Filtros avançados</summary>
+                    <div className="advanced-filters">
+                      <label>
+                        Origem
+                        <select
+                          value={marketOrigin}
+                          onChange={(e) => {
+                            setMarketOrigin(e.target.value);
+                            setPage(0);
+                          }}
+                        >
+                          {[
+                            "Todas",
+                            "Particular",
+                            "Repasse",
+                            "Frota",
+                            "Importado",
+                            "Colecionável",
+                          ].map((v) => (
+                            <option key={v}>{v}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Preço máximo
+                        <input
+                          aria-label="Preço máximo"
+                          inputMode="decimal"
+                          placeholder="R$ sem limite"
+                          value={maxPrice}
+                          onChange={(e) => {
+                            setMaxPrice(maskBRL(e.target.value));
+                            setPage(0);
+                          }}
+                        />
+                      </label>
+                      <label>
+                        Ano mínimo
+                        <input
+                          type="number"
+                          min="1950"
+                          max="2026"
+                          value={minYear || ""}
+                          onChange={(e) => {
+                            setMinYear(Number(e.target.value));
+                            setPage(0);
+                          }}
+                        />
+                      </label>
+                      <label>
+                        Km máximo
+                        <input
+                          type="number"
+                          min="0"
+                          value={maxKm || ""}
+                          onChange={(e) => {
+                            setMaxKm(Number(e.target.value));
+                            setPage(0);
+                          }}
+                        />
+                      </label>
+                      <label>
+                        Ordenar
+                        <select
+                          value={order}
+                          onChange={(e) => setOrder(e.target.value)}
+                        >
+                          <option value="recent">Mais recentes</option>
+                          <option value="price">Menor preço</option>
+                        </select>
+                      </label>
+                    </div>
+                  </details>
+                  <div className="market-events">
+                    <strong>Mercado em movimento</strong>
+                    <p>
+                      {g.simulation.marketEvents[0] ??
+                        "Anúncios gerados no servidor. Concorrentes NPC podem comprar; atualizar a página não recria as ofertas."}
+                    </p>
+                  </div>
+                  <div className="section-heading">
+                    <h2>Encontre seu próximo negócio</h2>
+                    <span>
+                      {filtered.length ? page * 9 + 1 : 0}–
+                      {Math.min(page * 9 + 9, filtered.length)} de{" "}
+                      {filtered.length}
+                    </span>
+                  </div>
+                  <div className={`car-grid fusion-market layout-${layout}`}>
+                    {filtered.slice(page * 9, page * 9 + 9).map(card)}
+                  </div>
+                  {!filtered.length && (
+                    <div className="empty">
+                      <Search />
+                      <h2>Nenhum veículo por aqui.</h2>
+                      <p>Experimente outra busca ou categoria.</p>
+                    </div>
+                  )}
+                  <div className="pagination">
+                    <button
+                      disabled={page === 0}
+                      onClick={() => setPage(page - 1)}
+                    >
+                      Anterior
+                    </button>
+                    <span>Página {page + 1}</span>
+                    <button
+                      disabled={(page + 1) * 9 >= filtered.length}
+                      onClick={() => setPage(page + 1)}
+                    >
+                      Próxima
+                    </button>
+                  </div>
+                </>
+              )}
             </>
           )}
           {tab === "Minha garagem" && (
@@ -878,7 +1039,7 @@ export default function GameClient() {
           )}
           <div className="game-footer">
             <span>SUPREME TECH © {new Date().getFullYear()}</span>
-            <span>ME / DEMONSTRAÇÃO 0.1 · SOMENTE MOEDA VIRTUAL</span>
+            <span>ME / DEMONSTRAÇÃO 0.3 · SOMENTE MOEDA VIRTUAL</span>
             <Link href="/creditos">Créditos das imagens</Link>
             <Link href="/privacidade">Privacidade</Link>
           </div>
@@ -887,9 +1048,13 @@ export default function GameClient() {
       <nav className="bottom-nav">
         {tabs
           .filter(([t]) =>
-            ["Visão geral", "Marketplace", "Leilões", "Minha garagem"].includes(
-              t,
-            ),
+            [
+              "Visão geral",
+              "Marketplace",
+              "Mensagens",
+              "Leilões",
+              "Minha garagem",
+            ].includes(t),
           )
           .map(([t, Icon]) => (
             <button
@@ -923,12 +1088,13 @@ export default function GameClient() {
               cash={g.cash}
               chat={
                 g.conversations?.[
-                  conversationKey(
-                    car,
-                    car.status === "market" || car.status === "garage"
-                      ? "buy"
-                      : "sell",
-                  )
+                  chatId ??
+                    conversationKey(
+                      car,
+                      car.status === "market" || car.status === "garage"
+                        ? "buy"
+                        : "sell",
+                    )
                 ]
               }
               busy={busy}

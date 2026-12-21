@@ -125,8 +125,8 @@ export function recalculate(c: Car) {
     (average("motor") + average("cambio") + average("suspensao")) / 3,
   );
   c.body = average("carroceria");
-  c.paint = c.body;
-  c.interior = c.body;
+  c.paint ??= c.body;
+  c.interior ??= c.body;
   c.tires = c.components.find((x) => x.label === "Pneus")!.condition;
   const condition = (c.condition + c.body + average("estrutura")) / 3;
   c.market = Math.round(

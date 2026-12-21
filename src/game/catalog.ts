@@ -49,6 +49,7 @@ export type Car = {
   condition: number;
   body: number;
   paint: number;
+  cleanliness?: number;
   interior: number;
   tires: number;
   documents: string;

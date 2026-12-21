@@ -1,4 +1,5 @@
 "use client";
+import CareServices from "../fusion/CareServices";
 import { useState } from "react";
 import type { Game, Action } from "@/game/engine";
 import { modelOf } from "@/game/catalog";
@@ -42,6 +43,7 @@ export default function WorkshopHub({
               ))}
             </select>
           </label>
+          <CareServices g={g} car={car} busy={busy} run={run} />
           <WorkshopPanel key={car.id} g={g} car={car} busy={busy} run={run} />
         </>
       )}
