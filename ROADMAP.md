@@ -15,3 +15,5 @@ O briefing completo está em `docs/GAMEPLAY_V2_BRIEF.md`. Entregas não são con
 Bloqueio independente: aplicar acesso ao Supabase/Commons salvo no rascunho Cloud. Após isso, homologar SQL/Auth antes de conectar dinheiro de contas reais. Nunca promover capital de cenários demo.
 
 Monetização permanece em preparação: pagamentos e webhooks somente em testes após integração própria. Benefícios cosméticos; sem dinheiro negociável, aprovação de crédito ou prioridade de lance vendidos.
+
+Interface 0.3 concluída na demo: classificados lista/grade, temas, caixa de mensagens com estado persistido, negociação guiada e serviços estéticos integrados. A sinalização de mercado online continua futura; a sala de leilões permanece o único lote compartilhado entre sessões. Ver docs/INTERFACE_FUSION.md.

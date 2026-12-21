@@ -1,6 +1,6 @@
 # Motor Empire · Supreme Tech
 
-Simulador automotivo empresarial em português. Versão **0.2.0, homologação jogável**, com dinheiro exclusivamente virtual. O escopo completo V2 permanece em [docs/GAMEPLAY_V2_BRIEF.md](docs/GAMEPLAY_V2_BRIEF.md); esta entrega implementa o núcleo, não todos os módulos comerciais do briefing.
+Simulador automotivo empresarial em português. Versão **0.3.0, homologação jogável**, com dinheiro exclusivamente virtual. O escopo completo V2 permanece em [docs/GAMEPLAY_V2_BRIEF.md](docs/GAMEPLAY_V2_BRIEF.md); esta entrega implementa o núcleo, não todos os módulos comerciais do briefing.
 
 ## Executar
 
@@ -36,3 +36,7 @@ E2E usa porta **3001** e banco separado, sem consumir o progresso da demo em 300
 `.env.example` documenta nomes; nunca versionar credenciais. Auth/admin Supabase são opcionais e independentes da demo. Três migrations e seed foram executados em PGlite; **não aplicados no projeto hospedado**. Migration 003 prepara RLS, contratos, componentes, tarefas e commit transacional exclusivo do serviço; falta o adaptador PostgreSQL completo.
 
 O acesso ao Supabase e Wikimedia foi bloqueado pelo proxy Cloud (403). Domínios foram salvos no rascunho de configuração, ainda dependem de aplicação. Nomes dos veículos são reais, atributos são fictícios, imagens permanecem placeholders identificados. Status detalhado em [PROJECT_STATUS.md](PROJECT_STATUS.md), publicação em [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## Interface integrada 0.3
+
+Classificados compactos no celular e catálogo em grade no desktop, com seleção de visualização e temas claro/escuro. Caixa de mensagens reúne negociações, banco, leilões e oficina, com busca, leitura, arquivamento e silêncio persistidos. Propostas têm slider e projeção financeira, sem promessa de aceite. Oficina inclui lavagem, polimento e higienização com custos e prazos reais do servidor. Veja docs/INTERFACE_FUSION.md.

@@ -1,6 +1,18 @@
-# Estado do projeto — 0.2.0
+# Estado do projeto — 0.3.0
 
 Homologação V2 em 2026-12-21. O núcleo jogável foi ampliado no checkout existente; o briefing completo de 22 seções **continua parcialmente implementado**. Requisitos preservados em `docs/GAMEPLAY_V2_BRIEF.md`.
+
+## Interface integrada — referências visuais
+
+- Mercado: listas compactas automáticas em celular, grade de catálogo em desktop e seletor lista/grade; filtros avançados recolhíveis, origem/documentação, nome real, preço e próximo ciclo de anúncios. Sem selo automático de melhor lucro.
+- Tema claro/escuro e modo visual preservados neste navegador; identidade Motor Empire mantida.
+- Mensagens: conversas reais da partida e serviços Banco/Leilões/Oficina, busca, badge, leitura, silêncio e arquivo persistidos no SQLite. Reabrir recupera a conversa correta, incluindo rodadas anteriores em modo encerrado.
+- Negociação guiada: valor BRL, slider dentro dos limites, proporção ao pedido, transferência/taxa e saldo/resultado estimados; não exibe probabilidade falsa ou lucro garantido.
+- Oficina: lavagem R$80/30s, polimento R$600/75s e higienização R$630/75s. Cobrança na contratação, conclusão via worker e custo no ativo. Estética não repara componentes nem libera restrição estrutural. Diagnósticos/reparos existentes preservados.
+- Pátio de leilões: resumo do pregão real e prazo antes da sala; mantém caução, NPCs finitos, contratos e sala compartilhada.
+- Mercado online P2P permanece identificado como em desenvolvimento, com acesso aos leilões existentes; não há compra antecipada VIP nem vantagem paga.
+
+Validação: **101 testes de regras/banco e 22 testes Playwright de produção aprovados**, tipos, lint e build. Cenários visuais afetados por ajustes finais de contraste/compactação repetidos em desktop/mobile. Detalhes em TESTING.md. A base de homologação ainda possui os limites de integração hospedada descritos abaixo.
 
 ## Operacional nesta demo
 
@@ -41,8 +53,10 @@ SQLite requer um único serviço Node e volume local persistente. Sessões de 24
 
 Próximo marco: aplicar e homologar PostgreSQL com acesso permitido e concluir adaptador/worker hospedado; continuar módulos pendentes conforme ROADMAP.md. A preview Cloud pessoal não é publicação para outros usuários.
 
-## Preview confirmada nesta instância
+## Preview confirmada nesta instância — histórico V2
 
 Versão 0.2.0 iniciada em 0.0.0.0:3000 após validação, com origem exata do portal e cenários de homologação habilitados. GET /, /jogar, sessão inicial V2 e compra/garagem confirmados pelo endereço não loopback. URL pessoal do portal: https://bc4935bf91c48191a7a0dc5f28d79c9e--3000--preview.chatgpt.site/jogar (depende desta máquina ativa). Sem launcher automático disponível, reiniciar após wake conforme instruções salvas.
 
 install_script e start_skill atualizados no rascunho Cloud para Node24, SQLite e portas 3000/3001; salvamento confirmado, aplicação/publicação ainda do proprietário. Não houve alteração automática de rede.
+
+Atualização 0.3.0: mesmo portal pessoal /jogar, build de produção atualizado, temas/classificados/inbox/estética verificados. Persistência local anterior preservada. Sem mudança de rede ou publicação comercial externa.

@@ -17,3 +17,7 @@ SQLite persiste a demo local por até 24h de sessão, desde que o arquivo/volume
 `supabase/migrations/003` prepara tabelas/RLS e commit de snapshot+carteira+ledger exclusivo do serviço. O adaptador de jogo PostgreSQL e a projeção transacional das tabelas de domínio ainda faltam. Configurar as chaves públicas não conecta automaticamente o jogo demo ao Supabase.
 
 Conta e administração usam cliente Supabase opcional; nenhuma chave privilegiada vai para o browser. Service worker não armazena respostas financeiras e offline não executa operações.
+
+Interface 0.3: componentes em src/components/fusion para inbox, canais de mercado, proposta guiada e estética. src/game/inbox.ts produz threads a partir de conversas, ledger e estados de serviço; flags de leitura/arquivo/silêncio vivem no snapshot privado SQLite. Cliente envia apenas chave de thread própria e modo validado. Preferências claro/escuro e lista/grade ficam no localStorage sem autoridade sobre o jogo.
+
+src/game/v2/care.ts concentra preços e metas de acabamento. workshop.ts cobra e agenda job care; o mesmo worker conclui uma vez e registra histórico. Campos estéticos não substituem condição real dos componentes. Adaptador PostgreSQL futuro deve contemplar inbox e care; a migração hospedada ainda não foi executada.

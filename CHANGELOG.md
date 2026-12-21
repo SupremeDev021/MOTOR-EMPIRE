@@ -1,3 +1,12 @@
+# 0.3.0 — Interface integrada de mercado e mensagens
+
+- Combina navegação de classificados compactos com catálogo em grade, mantendo identidade Motor Empire e temas claro/escuro.
+- Central de mensagens derivada dos dados reais da partida, com busca, leitura, arquivo e silêncio no servidor; acesso às negociações e aos serviços existentes.
+- Proposta guiada com slider, limites BRL e projeção financeira, sem probabilidade ou margem garantida.
+- Serviços estéticos com preço/prazo fixos, ledger e conclusão única no worker, sem apagar danos.
+- Resumo do pátio de leilões, propostas recebidas do estoque e indicação explícita do mercado P2P ainda em desenvolvimento.
+- Tutorial corrigido para diagnóstico por componentes e conservação do histórico de conversas encerradas.
+
 # 0.2.0 — Núcleo empresarial V2 (homologação)
 
 - Marketplace procedural com estados estáveis, concorrência por tempo e filtros; retirados indicadores de lucro automático.

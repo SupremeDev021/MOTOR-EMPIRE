@@ -38,3 +38,10 @@ Antes de alterar o projeto, leia README.md, PROJECT_STATUS.md, ROADMAP.md, CHANG
 - Defeitos e durabilidade nascem na geração. Projeção pública omite condição desconhecida, pisos, tetos e parâmetros privados. Diagnóstico/reparo não apagam histórico nem gravames.
 - Caução é reserva; não contar como taxa ou receita. Capacidade inclui trânsito e vagas reservadas. Não misturar sala online com NPCs na contagem de presença.
 - Supabase migration 003 é fundação preparada; faltam adaptador e worker hospedado. SQLite local não é produção distribuída. MOTOR_DEMO_SCENARIOS só em homologação, nunca promover capital de cenário.
+
+## Interface integrada 0.3
+
+- Ler docs/INTERFACE_FUSION.md. Listas/grade/temas são preferências visuais, nunca autoridade financeira.
+- Inbox em src/game/inbox.ts deriva contatos da partida, valida chave/modo e persiste flags em Game.inbox; não cria mensagens de pessoas reais ou finge P2P operacional.
+- Serviços em src/game/v2/care.ts usam a mesma carteira, despesas do ativo e jobs do worker. Acabamento não cura componentes, não apaga origem e não libera restrições.
+- Slider mostra proporção ao pedido, não chance de aceite. Não trazer vantagem VIP de compra antecipada ou chance garantida das referências.
