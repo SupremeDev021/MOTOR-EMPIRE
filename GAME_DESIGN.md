@@ -6,4 +6,4 @@ Na demonstração, negócios terminam em minutos: negociar com Marina, comprar, 
 
 Leilões duram 45 s e o NPC Augusto pode superar um lance após 6 s, até seu orçamento. O servidor reserva o total mais taxa e uma vaga; ao ser superado, libera o dinheiro. O encerramento ocorre por horário do servidor, no próximo tick de uma requisição.
 
-Referências da Tabela ME e modelos são fictícios. Não há lucro garantido, aleatoriedade paga ou espera monetizada. Missões atuais são conquistas únicas. Missões recorrentes, reputação, temporadas e eventos estão planejados.
+Os nomes dos modelos são reais por pedido do proprietário. Referências da Tabela ME e atributos de gameplay são fictícios. Não há lucro garantido, aleatoriedade paga ou espera monetizada. Missões atuais são conquistas únicas. Missões recorrentes, reputação, temporadas e eventos estão planejados.

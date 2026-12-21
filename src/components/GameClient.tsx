@@ -48,7 +48,7 @@ const tabs = [
 ] as const;
 const tutorial = [
   "Boas-vindas! Você recebeu R$ 30.000 virtuais e duas vagas. Esta demonstração é temporária e independente.",
-  "No Marketplace, pesquise um popular Aurora Unoa. Compare preço, Tabela ME e despesas antes de agir.",
+  "No Marketplace, pesquise um Fiat Uno. Compare preço, Tabela ME e despesas antes de agir.",
   "Abra os detalhes e faça uma proposta ao NPC. O desconto aceito já aparece no anúncio.",
   "Compre o veículo. O servidor desconta o preço e a taxa de transferência juntos.",
   "Na garagem, você pode revisar o carro. A revisão custa R$ 1.200 e leva 8 segundos nesta demonstração.",
@@ -126,6 +126,7 @@ export default function GameClient() {
     }
   }
   function go(t: string) {
+    setError("");
     setTab(t);
     setMobile(false);
     setPage(0);
@@ -201,13 +202,18 @@ export default function GameClient() {
           </button>
           <img
             src={m.image}
-            alt={`${m.brand} ${m.name}, ilustração conceitual`}
+            alt={`${m.brand} ${m.name}${m.photo ? ", fotografia ilustrativa" : ", ilustração temporária"}`}
           />
           <span className="car-category">
             {m.category} / {m.rarity}
           </span>
         </div>
         <div className="car-info">
+          <small className="media-label">
+            {m.photo
+              ? "Foto ilustrativa · créditos nos detalhes"
+              : "Ilustração temporária · foto pendente"}
+          </small>
           <div className="car-title">
             <h3>
               {m.brand} {m.name}
@@ -487,7 +493,7 @@ export default function GameClient() {
                     adicionados em uma próxima etapa.
                   </p>
                   <small>
-                    100 modelos originais · Sem dados de marcas reais
+                    100 modelos reais · Valores e atributos simulados
                   </small>
                 </section>
               </div>
@@ -898,6 +904,7 @@ export default function GameClient() {
           <div className="game-footer">
             <span>SUPREME TECH © {new Date().getFullYear()}</span>
             <span>ME / DEMONSTRAÇÃO 0.1 · SOMENTE MOEDA VIRTUAL</span>
+            <Link href="/creditos">Créditos das imagens</Link>
             <Link href="/privacidade">Privacidade</Link>
           </div>
         </main>
@@ -942,6 +949,10 @@ export default function GameClient() {
             <span className="eyebrow">
               {car.origin} / IDENTIDADE {car.id}
             </span>
+            <p className="muted">
+              Modelo real. Preços, potência, condição e histórico são simulados;
+              não representam cotação FIPE ou dados de um veículo à venda.
+            </p>
             <h2 id="vehicle-title">
               {modelOf(car).brand} {modelOf(car).name}
             </h2>
@@ -977,6 +988,31 @@ export default function GameClient() {
             </div>
             <details>
               <summary>Vistoria e histórico virtual</summary>
+              {modelOf(car).photo ? (
+                <p>
+                  Foto ilustrativa: {modelOf(car).photo!.author} ·{" "}
+                  <a
+                    href={modelOf(car).photo!.licenseUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {modelOf(car).photo!.license}
+                  </a>{" "}
+                  ·{" "}
+                  <a
+                    href={modelOf(car).photo!.source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Fonte e créditos
+                  </a>
+                </p>
+              ) : (
+                <p>
+                  Ilustração genérica temporária. A foto real deste modelo ainda
+                  não foi importada.
+                </p>
+              )}
               <p>
                 {car.color} · {car.owners} proprietário(s) · {car.documents}
               </p>

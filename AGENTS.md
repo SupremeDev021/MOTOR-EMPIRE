@@ -27,5 +27,5 @@ Antes de alterar o projeto, leia README.md, PROJECT_STATUS.md, ROADMAP.md, CHANG
 - Sessões demo são efêmeras e isoladas; nunca sincronize capital demo para conta real. Benefícios VIP simulados não são assinaturas.
 - Autorização persistente é do PostgreSQL/RLS/RPC, não de user_metadata nem de esconder componentes. Não envie service-role keys ao navegador.
 - Antes de considerar uma etapa concluída: typecheck, lint, testes relevantes, build e E2E para alterações do ciclo jogável. Atualize status e changelog. Não afirme deploy sem evidência.
-- Sem marcas reais, hotlinks ou dinheiro real em veículos. Preserve os conceitos visuais originais.
+- Por pedido do proprietário, nomes reais de veículos são permitidos. Use fotos próprias ou com licença comercial verificada e créditos; sem hotlinks ou dinheiro real em veículos. Preserve a identidade visual original.
 - Não habilite pagamentos ou publique produção comercial sem homologar persistência, concorrência, RLS e webhooks.

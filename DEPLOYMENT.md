@@ -4,7 +4,7 @@
 
 Checkout em `/workspace/MOTOR-EMPIRE`. Node 24, `npm ci`, `npm run build`, `npm run start -- --port 3000`. As dependências ficam no snapshot, mas processos precisam ser reiniciados. Não usar localhost como produção nem compartilhar uma URL de loopback como preview.
 
-Nesta sessão só foi observado portal SSH 22; falta HTTP 3000. O operador pode adicionar **Edit Environment → HTTP Previews → 3000 → Apply to this chat**. Reconsultar o status, verificar o serviço e usar somente a URL retornada pela plataforma. Nenhum endereço público foi inventado.
+O portal HTTP 3000 já foi habilitado nesta instância. Para outras instâncias, o operador pode adicionar **Edit Environment → HTTP Previews → 3000 → Apply to this chat**. Reconsultar o status, verificar o serviço e usar somente a URL retornada pela plataforma. Nenhum endereço público foi inventado.
 
 ## Vercel de homologação
 
@@ -25,3 +25,5 @@ Testar contas distintas, confirmação, recuperação, UUIDs/papéis e RPCs com 
 Manter projetos Supabase separados para homologação e produção; não promover dados demo. Antes de produção comercial: ciclo persistente completo, leilões/locks, rate limit compartilhado, backup/restauração, monitoramento, políticas jurídicas e pagamentos testados. Pagamentos reais não estão autorizados por este protótipo.
 
 Não houve acesso a Vercel, Supabase hospedado ou Stripe; nenhum deploy, migration remota ou cobrança foi realizado.
+
+Origem atrás do proxy: configure `CODEX_PREVIEW_HOST` com o hostname exato retornado pelo portal (sem esquema/caminho). A API aceita essa origem HTTPS e NEXT_PUBLIC_SITE_URL, além da origem direta do servidor. Não use wildcard nem desative a verificação CSRF. Reinicie o processo após alterar variáveis de origem.

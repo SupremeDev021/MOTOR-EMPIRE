@@ -13,7 +13,7 @@ npm run dev -- --port 3000
 
 Rotas: `/` apresentação; `/jogar` demonstração; `/planos` apresentação VIP; `/conta` Supabase Auth opcional; `/admin` interface administrativa com autorização no banco; `/termos` e `/privacidade` documentos provisórios.
 
-A demonstração funciona sem credenciais. Há R$ 30.000 iniciais, duas vagas, 100 modelos fictícios, filtros, favoritos, propostas NPC, compra, revisão, anúncio, contraproposta, venda, livro financeiro, XP, missões, expansão e leilões contra NPC. Os SVGs são conceitos originais, não fotos ou imagens de terceiros.
+A demonstração funciona sem credenciais. Há R$ 30.000 iniciais, duas vagas, 100 modelos reais com valores simulados, filtros, favoritos, propostas NPC, compra, revisão, anúncio, contraproposta, venda, livro financeiro, XP, missões, expansão e leilões contra NPC. As imagens atuais são ilustrações temporárias; fotos reais estão pendentes de liberação da fonte e importação com créditos. Veja docs/VEHICLE_MEDIA.md.
 
 **Persistência:** sessão em memória do processo, cookie HttpOnly, até 24 horas; reinícios e múltiplas instâncias podem reiniciar a partida. Nenhum progresso demo é levado para contas persistentes. Não usar esse armazenamento como economia multiplayer ou produção comercial.
 

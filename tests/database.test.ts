@@ -20,7 +20,7 @@ beforeAll(async () => {
     [player, other],
   );
   await db.exec(
-    `insert into public.vehicle_models(id,brand,name,category,reference_cents) values('m1','Aurora','Unoa','Popular',1800000) on conflict do nothing;insert into public.vehicles(id,model_id) values('10000000-0000-4000-8000-000000000001','m1');insert into public.marketplace_listings(id,vehicle_id,price_cents) values('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',1400000);`,
+    `insert into public.vehicle_models(id,brand,name,category,reference_cents) values('m1','Fiat','Palio','Popular',1800000) on conflict do nothing;insert into public.vehicles(id,model_id) values('10000000-0000-4000-8000-000000000001','m1');insert into public.marketplace_listings(id,vehicle_id,price_cents) values('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',1400000);`,
   );
 }, 30000);
 afterAll(async () => {

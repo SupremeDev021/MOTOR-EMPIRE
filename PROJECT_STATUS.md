@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Data: 2026-12-21. Versão 0.1.0. **Etapas 1–2 implementadas como protótipo demo; etapa 3 parcial; etapas 4–6 parciais ou pendentes. Os critérios comerciais completos do briefing ainda não foram atendidos.**
+Data: 2026-12-21. Versão 0.1.1. **Etapas 1–2 implementadas como protótipo demo; etapa 3 parcial; etapas 4–6 parciais ou pendentes. Os critérios comerciais completos do briefing ainda não foram atendidos.**
 
 ## Funcional
 
@@ -21,7 +21,7 @@ Data: 2026-12-21. Versão 0.1.0. **Etapas 1–2 implementadas como protótipo de
 
 ## Verificação atual
 
-20 testes Vitest passaram, incluindo PostgreSQL em PGlite; 6 testes Playwright passaram contra o build de produção (3 em desktop e 3 em mobile). Typecheck, lint e build passaram. Auditoria npm das dependências de produção: zero vulnerabilidades conhecidas reportadas. Capturas desktop/mobile foram inspecionadas.
+Validação inicial: 20 testes Vitest e 6 Playwright aprovados. Atualização de origem/catalogo: 34 testes Vitest e 8 Playwright de produção passaram, incluindo origem pública com Host interno e navegação para a garagem após compra. Typecheck, lint e build passaram. Auditoria npm das dependências de produção: zero vulnerabilidades conhecidas reportadas. Capturas desktop/mobile foram inspecionadas.
 
 ## Pendências reais
 
@@ -39,7 +39,7 @@ Sessões demo residem em um processo por até 24h, somem ao reiniciar e não sup
 
 ## Dependências externas
 
-Configurar um projeto de homologação Supabase, aplicar migrations e seed e fornecer URL + chave pública no ambiente. Conectar repositório à Vercel e definir origem HTTPS. Nenhuma credencial foi solicitada em chat ou incluída no código. Para preview Cloud, falta habilitar HTTP 3000 nas configurações do ambiente.
+Configurar um projeto de homologação Supabase, aplicar migrations e seed e fornecer URL + chave pública no ambiente. Conectar repositório à Vercel e definir origem HTTPS. Nenhuma credencial foi solicitada em chat ou incluída no código. Preview HTTP 3000 habilitado. As duas variáveis públicas Supabase foram declaradas prontas pelo ambiente; integração hospedada ainda exige homologação. Para fotos reais, falta aplicar os domínios Commons/upload salvos no rascunho.
 
 Último commit relevante de implementação: `8a01674fa37952975c8238f9851e6ab0abaf0b8a` — demonstração jogável e fundação Supabase. Consulte `git log` para o registro posterior da validação.
 
@@ -48,3 +48,7 @@ Próxima tarefa recomendada: integrar a carteira, garagem e compra NPC persisten
 ## Ambiente reutilizável
 
 Instalação reproduzida com `npm ci`; build de produção iniciado em 0.0.0.0:3000, com `/`, `/jogar` e sessão inicial da API verificados também pelo endereço não loopback. Service worker de produção e fallback offline verificados em Chromium. `install_script`, `start_skill` e os nomes NEXT_PUBLIC_SITE_URL / NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY foram salvos no rascunho Cloud. O proprietário ainda precisa revisar/salvar e publicar o ambiente; salvar o rascunho não publica o jogo nem aplica variáveis. Valores ausentes não impedem a demo.
+
+## Correção de preview e catálogo real
+
+Por pedido do proprietário, o catálogo demo agora contém 100 nomes reais e faixas de ano, com valores/atributos explicitamente simulados. A política de origem aceita a origem exata configurada por CODEX_PREVIEW_HOST ou NEXT_PUBLIC_SITE_URL, sem confiar em headers forwarded enviados pelo cliente. Limpa-se o aviso anterior ao trocar de seção. Foi preparado importador de fotos locais com autor/licença e página de créditos; nenhuma foto foi baixada, pois o acesso ao Wikimedia Commons foi negado pela política de rede (403 no túnel). Os domínios commons.wikimedia.org e upload.wikimedia.org e o hostname exato de preview foram salvos no rascunho, ainda sem comprovação de aplicação.

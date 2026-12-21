@@ -12,7 +12,7 @@ test("landing e ciclo jogável completo", async ({ page }) => {
     .getByRole("button", { name: "Explorar marketplace", exact: true })
     .click();
   await page
-    .getByRole("button", { name: "Detalhes Aurora Unoa 1", exact: true })
+    .getByRole("button", { name: "Detalhes Fiat Uno", exact: true })
     .click();
   const modal = page.getByRole("dialog");
   await modal.getByLabel("Sua proposta (R$)").fill("12860");
@@ -24,6 +24,15 @@ test("landing e ciclo jogável completo", async ({ page }) => {
   await expect(
     modal.getByRole("button", { name: /Revisão geral/ }),
   ).toBeVisible();
+  await modal.getByRole("button", { name: "Fechar detalhes" }).click();
+  await page.getByRole("button", { name: /^(Minha garagem|Garagem)$/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Minha garagem", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Detalhes Fiat Uno", exact: true })
+    .click();
+
   await modal.getByRole("button", { name: /Revisão geral/ }).click();
   await expect(modal.getByText("Seu veículo está na oficina.")).toBeVisible();
   await expect(modal.getByLabel("Preço do anúncio (R$)")).toBeVisible({
@@ -125,4 +134,26 @@ test("filtros, leilão NPC e navegação sem erros de navegador", async ({
     ),
   ).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("compra por origem pública configurada com Host interno", async ({
+  request,
+}) => {
+  const g = await (await request.get("/api/game")).json();
+  const origin = `https://${process.env.CODEX_PREVIEW_HOST || "preview.motor-empire.test"}`;
+  const response = await request.post("/api/game", {
+    headers: { Origin: origin },
+    data: {
+      type: "buy",
+      carId: "v0",
+      key: crypto.randomUUID(),
+      revision: g.revision,
+    },
+  });
+  expect(response.status()).toBe(200);
+  const bought = await response.json();
+  expect(bought.cars.find((c: { id: string }) => c.id === "v0").status).toBe(
+    "garage",
+  );
+  expect(bought.cash).toBeLessThan(g.cash);
 });

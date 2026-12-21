@@ -13,3 +13,7 @@ Cloud usa `/usr/bin/chromium`. Outros ambientes: instale Chromium do Playwright 
 Limites da evidência: mobile é emulação, não aparelho físico; PGlite é PostgreSQL embutido em uma conexão, não prova concorrência entre servidores; Supabase hospedado, OAuth, e-mail, Stripe, testes de carga e deploy Vercel não foram executados. A auditoria `npm audit --omit=dev --audit-level=high` retornou zero vulnerabilidades conhecidas. Não há testes financeiros multiplayer porque essa integração ainda está pendente.
 
 Validação complementar de produção: respostas HTTP 200 pelo endereço não loopback em `/`, `/jogar` e `/api/game`; API nova com R$ 30.000, 100 veículos e 2 vagas, campos internos NPC omitidos e ferramentas de desenvolvimento desabilitadas. Worker registrado e navegação offline exibe a página de reconexão; não há operações financeiras offline. `npm ci` repetido com sucesso usando o lockfile.
+
+## Atualização 0.1.1
+
+34 testes Vitest e 8 testes Playwright de produção passaram. Regressões cobrem a origem pública com Host interno do proxy, o Host direto quando Next usa bind 0.0.0.0, rejeição de origem externa/esquema/porta/sufixos falsos, compra seguida de abertura da garagem em desktop/mobile e faixas de ano do catálogo real. Build e lint aprovados. O importador de fotos foi verificado sintaticamente com py_compile; consulta/download reais continuam bloqueados pela política de rede e não foram classificados como operacionais.

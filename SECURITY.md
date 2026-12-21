@@ -9,3 +9,5 @@ As migrations negam escrita financeira direta. Funções SECURITY DEFINER têm s
 Limitações: sessão efêmera e proteção de taxa em processo; nenhuma defesa distribuída contra abuso de múltiplas contas, disponibilidade, fraude competitiva ou DDoS concluída. RLS hospedada, duas conexões concorrentes, scanners, revisão independente e restauração de backups continuam necessários. Tokens Auth usam o armazenamento padrão do cliente Supabase; considerar SSR/cookies e CSP com nonce ao integrar a economia persistente. Não há alegação de auditoria externa.
 
 Não commitar `.env`, tokens, senhas, chaves Stripe ou service role. Metadados públicos Supabase não são segredos; service role nunca é pública. Relatos de vulnerabilidades precisam de um canal oficial a definir antes do lançamento; não publicar dados pessoais ou segredos em issues.
+
+Preview: a origem é comparada como URL completa (esquema, host e porta), aceitando apenas a origem direta ou configuração explícita de site/preview. Host público não é inferido de X-Forwarded-Host. Origens com sufixo falso, esquema/porta diferentes, credenciais ou caminho são rejeitadas.

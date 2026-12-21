@@ -1,3 +1,15 @@
+import realModels from "./real-models.json";
+import photos from "./photos.json";
+export type PhotoCredit = {
+  image: string;
+  author: string;
+  license: string;
+  licenseUrl: string;
+  source: string;
+  fileTitle: string;
+  sha256: string;
+};
+const credits: Record<string, PhotoCredit> = photos;
 export type Model = {
   id: string;
   brand: string;
@@ -9,57 +21,24 @@ export type Model = {
   fuel: string;
   transmission: string;
   image: string;
+  photo?: PhotoCredit;
+  yearFrom: number;
+  yearTo: number;
 };
-const brands = [
-  "Aurora",
-  "Vértice",
-  "Nômade",
-  "Altiva",
-  "Ímpeto",
-  "Soberana",
-  "Brava",
-  "Orion",
-  "Lúmen",
-  "Ápice",
-];
-const names = [
-  "Unoa",
-  "Vento",
-  "Arco",
-  "Serra",
-  "Atlas",
-  "Traço",
-  "Sprint",
-  "Sólis",
-  "Legado",
-  "Éter",
-];
-const categories = [
-  "Popular",
-  "Hatchback",
-  "Sedã",
-  "SUV",
-  "Picape",
-  "Utilitário",
-  "Esportivo",
-  "Luxo",
-  "Clássico",
-  "Superesportivo",
-];
-export const catalog: Model[] = brands.flatMap((brand, b) =>
-  names.map((name, i) => ({
-    id: `m${b * 10 + i}`,
-    brand,
-    name: `${name} ${b + 1}`,
-    category: categories[i],
-    reference: Math.round((18000 + i * i * 6500 + b * 2100) * 100),
-    power: 75 + i * 40 + b * 3,
-    rarity: i > 7 ? "Raro" : i > 5 ? "Incomum" : "Comum",
-    fuel: i % 3 === 0 ? "Flex" : "Gasolina",
-    transmission: i > 3 ? "Automático" : "Manual",
-    image: `/cars/${i % 3}.svg`,
-  })),
-);
+export const catalog: Model[] = realModels.map((model, i) => ({
+  ...model,
+  power: 75 + (i % 10) * 40 + Math.floor(i / 10) * 3,
+  rarity:
+    model.category === "Superesportivo"
+      ? "Raro"
+      : model.category === "Esportivo"
+        ? "Incomum"
+        : "Comum",
+  fuel: i % 3 === 0 ? "Flex" : "Gasolina",
+  transmission: i % 10 > 3 ? "Automático" : "Manual",
+  image: credits[model.id]?.image || `/cars/${i % 3}.svg`,
+  photo: credits[model.id],
+}));
 export type Car = {
   id: string;
   modelId: string;
@@ -94,7 +73,7 @@ export function makeCar(index: number, id: string): Car {
   return {
     id,
     modelId: m.id,
-    year: 2014 + (index % 11),
+    year: m.yearFrom + (index % (m.yearTo - m.yearFrom + 1)),
     color: ["Grafite", "Esmeralda", "Prata", "Branco"][index % 4],
     km: 18000 + index * 1713,
     condition,

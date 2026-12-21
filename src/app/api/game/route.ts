@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createGame, act, tick, Game } from "@/game/engine";
 import { RULES } from "@/game/config";
+import { isTrustedOrigin } from "@/security/origin";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 type Session = {
@@ -99,7 +100,13 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const origin = req.headers.get("origin");
-    if (!origin || new URL(origin).host !== req.headers.get("host"))
+    if (
+      !isTrustedOrigin(origin, req.url, {
+        directHost: req.headers.get("host") || undefined,
+        siteUrl: process.env.NEXT_PUBLIC_SITE_URL,
+        previewHost: process.env.CODEX_PREVIEW_HOST,
+      })
+    )
       return NextResponse.json(
         { error: "Origem não autorizada." },
         { status: 403 },

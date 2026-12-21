@@ -63,16 +63,16 @@ export default function Home() {
           />
           <div className="floating-card">
             <small>SEU FUTURO ESTÁ NA GARAGEM</small>
-            <strong>Aurora Sprint</strong>
+            <strong>Conceito Motor Empire</strong>
             <span>Edição de conceito · Motor Empire</span>
           </div>
           <span className="visual-index">
-            01 <span>/ 100 MODELOS ORIGINAIS</span>
+            01 <span>/ 100 MODELOS REAIS</span>
           </span>
         </div>
       </section>
       <div className="ticker">
-        <span>100 MODELOS FICTÍCIOS</span>
+        <span>100 MODELOS REAIS</span>
         <i>✦</i>
         <span>NEGOCIAÇÕES REAIS. DINHEIRO VIRTUAL.</span>
         <i>✦</i>
@@ -195,6 +195,7 @@ export default function Home() {
         <span>
           © {new Date().getFullYear()} Supreme Tech · Um universo original.
         </span>
+        <Link href="/creditos">Créditos das imagens</Link>
         <Link href="/termos">Termos</Link>
         <Link href="/privacidade">Privacidade</Link>
       </footer>

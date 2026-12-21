@@ -23,8 +23,10 @@ export default function Terms() {
       <h2>Uso adequado</h2>
       <p>
         Não tente interferir em outras sessões, automatizar abuso, explorar
-        falhas ou apresentar ativos virtuais como bens reais. Marcas e
-        ilustrações do jogo são conceitos originais.
+        falhas ou apresentar ativos virtuais como bens reais. Os nomes de marcas
+        e modelos identificam veículos reais, sem indicar afiliação ou endosso.
+        As ilustrações temporárias são genéricas; fotografias têm créditos
+        próprios.
       </p>
       <h2>Antes da publicação comercial</h2>
       <p>

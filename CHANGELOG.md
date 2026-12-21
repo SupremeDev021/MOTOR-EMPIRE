@@ -15,3 +15,11 @@
 - 20 testes Vitest e 6 Playwright de produção aprovados; typecheck, lint, build e auditoria de dependências de produção aprovados.
 - Startup de produção e fallback PWA verificados; capturas desktop/mobile inspecionadas.
 - Scripts reutilizáveis de instalação/inicialização e nomes das variáveis opcionais salvos no rascunho Cloud, aguardando revisão e publicação pelo proprietário.
+
+## 0.1.1 — Preview e catálogo real
+
+- Corrigida validação de origem atrás do proxy com allowlist exata de site/preview, mantendo bloqueio de origem externa. Avisos antigos são limpos ao trocar de seção.
+- 100 nomes reais de modelos, faixas de ano compatíveis e seed gerado da mesma fonte. Valores e atributos do jogo continuam simulados.
+- Ilustrações temporárias identificadas, importador Commons e créditos preparados. Fotos reais não foram importadas: acesso bloqueado pela rede do ambiente.
+
+- Validação da correção: 34 testes Vitest e 8 Playwright de produção passaram, incluindo compra e acesso à garagem em desktop/mobile.

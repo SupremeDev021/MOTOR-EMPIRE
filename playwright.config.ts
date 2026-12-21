@@ -21,6 +21,10 @@ export default defineConfig({
     },
   ],
   webServer: {
+    env: {
+      CODEX_PREVIEW_HOST:
+        process.env.CODEX_PREVIEW_HOST || "preview.motor-empire.test",
+    },
     command: process.env.E2E_PRODUCTION
       ? "npm run start -- --port 3000"
       : "npm run dev -- --port 3000",

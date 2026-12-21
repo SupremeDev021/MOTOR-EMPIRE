@@ -1,0 +1,902 @@
+[
+  {
+    "id": "m0",
+    "brand": "Fiat",
+    "name": "Uno",
+    "category": "Popular",
+    "yearFrom": 1990,
+    "yearTo": 2013,
+    "reference": 1800000
+  },
+  {
+    "id": "m1",
+    "brand": "Fiat",
+    "name": "Palio",
+    "category": "Hatchback",
+    "yearFrom": 1996,
+    "yearTo": 2017,
+    "reference": 2400000
+  },
+  {
+    "id": "m2",
+    "brand": "Fiat",
+    "name": "Siena",
+    "category": "Sedã",
+    "yearFrom": 1997,
+    "yearTo": 2016,
+    "reference": 2800000
+  },
+  {
+    "id": "m3",
+    "brand": "Fiat",
+    "name": "Argo",
+    "category": "Hatchback",
+    "yearFrom": 2017,
+    "yearTo": 2024,
+    "reference": 6000000
+  },
+  {
+    "id": "m4",
+    "brand": "Fiat",
+    "name": "Strada",
+    "category": "Picape",
+    "yearFrom": 1998,
+    "yearTo": 2024,
+    "reference": 6500000
+  },
+  {
+    "id": "m5",
+    "brand": "Fiat",
+    "name": "Ducato",
+    "category": "Utilitário",
+    "yearFrom": 1998,
+    "yearTo": 2024,
+    "reference": 12000000
+  },
+  {
+    "id": "m6",
+    "brand": "Fiat",
+    "name": "Pulse",
+    "category": "SUV",
+    "yearFrom": 2021,
+    "yearTo": 2024,
+    "reference": 10000000
+  },
+  {
+    "id": "m7",
+    "brand": "Fiat",
+    "name": "Cronos",
+    "category": "Sedã",
+    "yearFrom": 2018,
+    "yearTo": 2024,
+    "reference": 7500000
+  },
+  {
+    "id": "m8",
+    "brand": "Fiat",
+    "name": "147",
+    "category": "Clássico",
+    "yearFrom": 1976,
+    "yearTo": 1986,
+    "reference": 2500000
+  },
+  {
+    "id": "m9",
+    "brand": "Fiat",
+    "name": "Fastback",
+    "category": "SUV",
+    "yearFrom": 2022,
+    "yearTo": 2024,
+    "reference": 13000000
+  },
+  {
+    "id": "m10",
+    "brand": "Chevrolet",
+    "name": "Celta",
+    "category": "Popular",
+    "yearFrom": 2000,
+    "yearTo": 2015,
+    "reference": 2010000
+  },
+  {
+    "id": "m11",
+    "brand": "Chevrolet",
+    "name": "Corsa",
+    "category": "Hatchback",
+    "yearFrom": 1994,
+    "yearTo": 2012,
+    "reference": 2600000
+  },
+  {
+    "id": "m12",
+    "brand": "Chevrolet",
+    "name": "Prisma",
+    "category": "Sedã",
+    "yearFrom": 2006,
+    "yearTo": 2019,
+    "reference": 4500000
+  },
+  {
+    "id": "m13",
+    "brand": "Chevrolet",
+    "name": "Onix",
+    "category": "Hatchback",
+    "yearFrom": 2012,
+    "yearTo": 2024,
+    "reference": 6000000
+  },
+  {
+    "id": "m14",
+    "brand": "Chevrolet",
+    "name": "S10",
+    "category": "Picape",
+    "yearFrom": 1995,
+    "yearTo": 2024,
+    "reference": 14000000
+  },
+  {
+    "id": "m15",
+    "brand": "Chevrolet",
+    "name": "Montana",
+    "category": "Picape",
+    "yearFrom": 2003,
+    "yearTo": 2024,
+    "reference": 9000000
+  },
+  {
+    "id": "m16",
+    "brand": "Chevrolet",
+    "name": "Tracker",
+    "category": "SUV",
+    "yearFrom": 2013,
+    "yearTo": 2024,
+    "reference": 11000000
+  },
+  {
+    "id": "m17",
+    "brand": "Chevrolet",
+    "name": "Cruze",
+    "category": "Sedã",
+    "yearFrom": 2011,
+    "yearTo": 2023,
+    "reference": 10000000
+  },
+  {
+    "id": "m18",
+    "brand": "Chevrolet",
+    "name": "Opala",
+    "category": "Clássico",
+    "yearFrom": 1968,
+    "yearTo": 1992,
+    "reference": 6500000
+  },
+  {
+    "id": "m19",
+    "brand": "Chevrolet",
+    "name": "Camaro",
+    "category": "Esportivo",
+    "yearFrom": 2010,
+    "yearTo": 2024,
+    "reference": 35000000
+  },
+  {
+    "id": "m20",
+    "brand": "Volkswagen",
+    "name": "Gol",
+    "category": "Popular",
+    "yearFrom": 1980,
+    "yearTo": 2022,
+    "reference": 2200000
+  },
+  {
+    "id": "m21",
+    "brand": "Volkswagen",
+    "name": "Fox",
+    "category": "Hatchback",
+    "yearFrom": 2003,
+    "yearTo": 2021,
+    "reference": 3500000
+  },
+  {
+    "id": "m22",
+    "brand": "Volkswagen",
+    "name": "Voyage",
+    "category": "Sedã",
+    "yearFrom": 2008,
+    "yearTo": 2023,
+    "reference": 4500000
+  },
+  {
+    "id": "m23",
+    "brand": "Volkswagen",
+    "name": "Polo",
+    "category": "Hatchback",
+    "yearFrom": 2017,
+    "yearTo": 2024,
+    "reference": 6500000
+  },
+  {
+    "id": "m24",
+    "brand": "Volkswagen",
+    "name": "Amarok",
+    "category": "Picape",
+    "yearFrom": 2010,
+    "yearTo": 2024,
+    "reference": 16000000
+  },
+  {
+    "id": "m25",
+    "brand": "Volkswagen",
+    "name": "Kombi",
+    "category": "Utilitário",
+    "yearFrom": 1976,
+    "yearTo": 2013,
+    "reference": 5500000
+  },
+  {
+    "id": "m26",
+    "brand": "Volkswagen",
+    "name": "T-Cross",
+    "category": "SUV",
+    "yearFrom": 2019,
+    "yearTo": 2024,
+    "reference": 11000000
+  },
+  {
+    "id": "m27",
+    "brand": "Volkswagen",
+    "name": "Jetta",
+    "category": "Sedã",
+    "yearFrom": 2011,
+    "yearTo": 2024,
+    "reference": 12000000
+  },
+  {
+    "id": "m28",
+    "brand": "Volkswagen",
+    "name": "Fusca",
+    "category": "Clássico",
+    "yearFrom": 1959,
+    "yearTo": 1996,
+    "reference": 3000000
+  },
+  {
+    "id": "m29",
+    "brand": "Volkswagen",
+    "name": "Golf GTI",
+    "category": "Esportivo",
+    "yearFrom": 2014,
+    "yearTo": 2019,
+    "reference": 18000000
+  },
+  {
+    "id": "m30",
+    "brand": "Ford",
+    "name": "Ka",
+    "category": "Popular",
+    "yearFrom": 1997,
+    "yearTo": 2021,
+    "reference": 2300000
+  },
+  {
+    "id": "m31",
+    "brand": "Ford",
+    "name": "Fiesta",
+    "category": "Hatchback",
+    "yearFrom": 1996,
+    "yearTo": 2019,
+    "reference": 3500000
+  },
+  {
+    "id": "m32",
+    "brand": "Ford",
+    "name": "Focus Sedan",
+    "category": "Sedã",
+    "yearFrom": 2000,
+    "yearTo": 2019,
+    "reference": 6000000
+  },
+  {
+    "id": "m33",
+    "brand": "Ford",
+    "name": "Focus",
+    "category": "Hatchback",
+    "yearFrom": 2000,
+    "yearTo": 2019,
+    "reference": 5500000
+  },
+  {
+    "id": "m34",
+    "brand": "Ford",
+    "name": "Ranger",
+    "category": "Picape",
+    "yearFrom": 1997,
+    "yearTo": 2024,
+    "reference": 15000000
+  },
+  {
+    "id": "m35",
+    "brand": "Ford",
+    "name": "Transit",
+    "category": "Utilitário",
+    "yearFrom": 2008,
+    "yearTo": 2024,
+    "reference": 18000000
+  },
+  {
+    "id": "m36",
+    "brand": "Ford",
+    "name": "EcoSport",
+    "category": "SUV",
+    "yearFrom": 2003,
+    "yearTo": 2021,
+    "reference": 6500000
+  },
+  {
+    "id": "m37",
+    "brand": "Ford",
+    "name": "Fusion",
+    "category": "Sedã",
+    "yearFrom": 2006,
+    "yearTo": 2019,
+    "reference": 9500000
+  },
+  {
+    "id": "m38",
+    "brand": "Ford",
+    "name": "Maverick",
+    "category": "Clássico",
+    "yearFrom": 1973,
+    "yearTo": 1979,
+    "reference": 11000000
+  },
+  {
+    "id": "m39",
+    "brand": "Ford",
+    "name": "Mustang",
+    "category": "Esportivo",
+    "yearFrom": 2015,
+    "yearTo": 2024,
+    "reference": 40000000
+  },
+  {
+    "id": "m40",
+    "brand": "Renault",
+    "name": "Clio",
+    "category": "Popular",
+    "yearFrom": 1999,
+    "yearTo": 2016,
+    "reference": 2100000
+  },
+  {
+    "id": "m41",
+    "brand": "Renault",
+    "name": "Sandero",
+    "category": "Hatchback",
+    "yearFrom": 2008,
+    "yearTo": 2022,
+    "reference": 3800000
+  },
+  {
+    "id": "m42",
+    "brand": "Renault",
+    "name": "Logan",
+    "category": "Sedã",
+    "yearFrom": 2007,
+    "yearTo": 2022,
+    "reference": 4000000
+  },
+  {
+    "id": "m43",
+    "brand": "Renault",
+    "name": "Kwid",
+    "category": "Popular",
+    "yearFrom": 2017,
+    "yearTo": 2024,
+    "reference": 4500000
+  },
+  {
+    "id": "m44",
+    "brand": "Renault",
+    "name": "Oroch",
+    "category": "Picape",
+    "yearFrom": 2015,
+    "yearTo": 2024,
+    "reference": 8500000
+  },
+  {
+    "id": "m45",
+    "brand": "Renault",
+    "name": "Master",
+    "category": "Utilitário",
+    "yearFrom": 2002,
+    "yearTo": 2024,
+    "reference": 16000000
+  },
+  {
+    "id": "m46",
+    "brand": "Renault",
+    "name": "Duster",
+    "category": "SUV",
+    "yearFrom": 2011,
+    "yearTo": 2024,
+    "reference": 8500000
+  },
+  {
+    "id": "m47",
+    "brand": "Renault",
+    "name": "Fluence",
+    "category": "Sedã",
+    "yearFrom": 2011,
+    "yearTo": 2018,
+    "reference": 5500000
+  },
+  {
+    "id": "m48",
+    "brand": "Renault",
+    "name": "Captur",
+    "category": "SUV",
+    "yearFrom": 2017,
+    "yearTo": 2023,
+    "reference": 9000000
+  },
+  {
+    "id": "m49",
+    "brand": "Renault",
+    "name": "Mégane",
+    "category": "Hatchback",
+    "yearFrom": 2006,
+    "yearTo": 2013,
+    "reference": 4500000
+  },
+  {
+    "id": "m50",
+    "brand": "Toyota",
+    "name": "Etios",
+    "category": "Popular",
+    "yearFrom": 2013,
+    "yearTo": 2021,
+    "reference": 4000000
+  },
+  {
+    "id": "m51",
+    "brand": "Toyota",
+    "name": "Yaris",
+    "category": "Hatchback",
+    "yearFrom": 2018,
+    "yearTo": 2024,
+    "reference": 7500000
+  },
+  {
+    "id": "m52",
+    "brand": "Toyota",
+    "name": "Corolla",
+    "category": "Sedã",
+    "yearFrom": 2003,
+    "yearTo": 2024,
+    "reference": 11000000
+  },
+  {
+    "id": "m53",
+    "brand": "Toyota",
+    "name": "Corolla Cross",
+    "category": "SUV",
+    "yearFrom": 2021,
+    "yearTo": 2024,
+    "reference": 16000000
+  },
+  {
+    "id": "m54",
+    "brand": "Toyota",
+    "name": "Hilux",
+    "category": "Picape",
+    "yearFrom": 2005,
+    "yearTo": 2024,
+    "reference": 19000000
+  },
+  {
+    "id": "m55",
+    "brand": "Toyota",
+    "name": "Bandeirante",
+    "category": "Utilitário",
+    "yearFrom": 1980,
+    "yearTo": 2001,
+    "reference": 10000000
+  },
+  {
+    "id": "m56",
+    "brand": "Toyota",
+    "name": "RAV4",
+    "category": "SUV",
+    "yearFrom": 2013,
+    "yearTo": 2024,
+    "reference": 19000000
+  },
+  {
+    "id": "m57",
+    "brand": "Toyota",
+    "name": "Camry",
+    "category": "Luxo",
+    "yearFrom": 2007,
+    "yearTo": 2022,
+    "reference": 18000000
+  },
+  {
+    "id": "m58",
+    "brand": "Toyota",
+    "name": "Land Cruiser",
+    "category": "SUV",
+    "yearFrom": 1998,
+    "yearTo": 2024,
+    "reference": 35000000
+  },
+  {
+    "id": "m59",
+    "brand": "Toyota",
+    "name": "Supra",
+    "category": "Esportivo",
+    "yearFrom": 2019,
+    "yearTo": 2024,
+    "reference": 65000000
+  },
+  {
+    "id": "m60",
+    "brand": "Honda",
+    "name": "Fit",
+    "category": "Hatchback",
+    "yearFrom": 2003,
+    "yearTo": 2021,
+    "reference": 4200000
+  },
+  {
+    "id": "m61",
+    "brand": "Honda",
+    "name": "City",
+    "category": "Sedã",
+    "yearFrom": 2009,
+    "yearTo": 2024,
+    "reference": 8000000
+  },
+  {
+    "id": "m62",
+    "brand": "Honda",
+    "name": "Civic",
+    "category": "Sedã",
+    "yearFrom": 2001,
+    "yearTo": 2024,
+    "reference": 11000000
+  },
+  {
+    "id": "m63",
+    "brand": "Honda",
+    "name": "HR-V",
+    "category": "SUV",
+    "yearFrom": 2015,
+    "yearTo": 2024,
+    "reference": 12000000
+  },
+  {
+    "id": "m64",
+    "brand": "Honda",
+    "name": "WR-V",
+    "category": "SUV",
+    "yearFrom": 2017,
+    "yearTo": 2021,
+    "reference": 8500000
+  },
+  {
+    "id": "m65",
+    "brand": "Honda",
+    "name": "CR-V",
+    "category": "SUV",
+    "yearFrom": 2007,
+    "yearTo": 2024,
+    "reference": 18000000
+  },
+  {
+    "id": "m66",
+    "brand": "Honda",
+    "name": "Accord",
+    "category": "Luxo",
+    "yearFrom": 2008,
+    "yearTo": 2022,
+    "reference": 18000000
+  },
+  {
+    "id": "m67",
+    "brand": "Honda",
+    "name": "Civic Type R",
+    "category": "Esportivo",
+    "yearFrom": 2017,
+    "yearTo": 2024,
+    "reference": 40000000
+  },
+  {
+    "id": "m68",
+    "brand": "Honda",
+    "name": "Prelude",
+    "category": "Clássico",
+    "yearFrom": 1992,
+    "yearTo": 2001,
+    "reference": 13000000
+  },
+  {
+    "id": "m69",
+    "brand": "Honda",
+    "name": "NSX",
+    "category": "Superesportivo",
+    "yearFrom": 1990,
+    "yearTo": 2005,
+    "reference": 90000000
+  },
+  {
+    "id": "m70",
+    "brand": "Hyundai",
+    "name": "HB20",
+    "category": "Popular",
+    "yearFrom": 2012,
+    "yearTo": 2024,
+    "reference": 4500000
+  },
+  {
+    "id": "m71",
+    "brand": "Hyundai",
+    "name": "HB20S",
+    "category": "Sedã",
+    "yearFrom": 2013,
+    "yearTo": 2024,
+    "reference": 6500000
+  },
+  {
+    "id": "m72",
+    "brand": "Hyundai",
+    "name": "i30",
+    "category": "Hatchback",
+    "yearFrom": 2009,
+    "yearTo": 2016,
+    "reference": 6000000
+  },
+  {
+    "id": "m73",
+    "brand": "Hyundai",
+    "name": "Creta",
+    "category": "SUV",
+    "yearFrom": 2017,
+    "yearTo": 2024,
+    "reference": 11000000
+  },
+  {
+    "id": "m74",
+    "brand": "Hyundai",
+    "name": "Tucson",
+    "category": "SUV",
+    "yearFrom": 2005,
+    "yearTo": 2018,
+    "reference": 6500000
+  },
+  {
+    "id": "m75",
+    "brand": "Hyundai",
+    "name": "HR",
+    "category": "Utilitário",
+    "yearFrom": 2005,
+    "yearTo": 2024,
+    "reference": 10000000
+  },
+  {
+    "id": "m76",
+    "brand": "Hyundai",
+    "name": "Santa Fe",
+    "category": "SUV",
+    "yearFrom": 2007,
+    "yearTo": 2023,
+    "reference": 14000000
+  },
+  {
+    "id": "m77",
+    "brand": "Hyundai",
+    "name": "Azera",
+    "category": "Luxo",
+    "yearFrom": 2008,
+    "yearTo": 2017,
+    "reference": 9000000
+  },
+  {
+    "id": "m78",
+    "brand": "Hyundai",
+    "name": "Elantra",
+    "category": "Sedã",
+    "yearFrom": 2011,
+    "yearTo": 2018,
+    "reference": 8500000
+  },
+  {
+    "id": "m79",
+    "brand": "Hyundai",
+    "name": "Veloster",
+    "category": "Esportivo",
+    "yearFrom": 2011,
+    "yearTo": 2013,
+    "reference": 9500000
+  },
+  {
+    "id": "m80",
+    "brand": "Nissan",
+    "name": "March",
+    "category": "Popular",
+    "yearFrom": 2011,
+    "yearTo": 2020,
+    "reference": 3500000
+  },
+  {
+    "id": "m81",
+    "brand": "Nissan",
+    "name": "Versa",
+    "category": "Sedã",
+    "yearFrom": 2011,
+    "yearTo": 2024,
+    "reference": 6500000
+  },
+  {
+    "id": "m82",
+    "brand": "Nissan",
+    "name": "Sentra",
+    "category": "Sedã",
+    "yearFrom": 2007,
+    "yearTo": 2024,
+    "reference": 9500000
+  },
+  {
+    "id": "m83",
+    "brand": "Nissan",
+    "name": "Kicks",
+    "category": "SUV",
+    "yearFrom": 2016,
+    "yearTo": 2024,
+    "reference": 10000000
+  },
+  {
+    "id": "m84",
+    "brand": "Nissan",
+    "name": "Frontier",
+    "category": "Picape",
+    "yearFrom": 2008,
+    "yearTo": 2024,
+    "reference": 16000000
+  },
+  {
+    "id": "m85",
+    "brand": "Nissan",
+    "name": "Livina",
+    "category": "Utilitário",
+    "yearFrom": 2009,
+    "yearTo": 2014,
+    "reference": 4000000
+  },
+  {
+    "id": "m86",
+    "brand": "Nissan",
+    "name": "X-Trail",
+    "category": "SUV",
+    "yearFrom": 2008,
+    "yearTo": 2024,
+    "reference": 14000000
+  },
+  {
+    "id": "m87",
+    "brand": "Nissan",
+    "name": "Altima",
+    "category": "Sedã",
+    "yearFrom": 2013,
+    "yearTo": 2016,
+    "reference": 8500000
+  },
+  {
+    "id": "m88",
+    "brand": "Nissan",
+    "name": "350Z",
+    "category": "Esportivo",
+    "yearFrom": 2003,
+    "yearTo": 2009,
+    "reference": 19000000
+  },
+  {
+    "id": "m89",
+    "brand": "Nissan",
+    "name": "GT-R",
+    "category": "Superesportivo",
+    "yearFrom": 2009,
+    "yearTo": 2024,
+    "reference": 90000000
+  },
+  {
+    "id": "m90",
+    "brand": "Peugeot",
+    "name": "206",
+    "category": "Popular",
+    "yearFrom": 2001,
+    "yearTo": 2010,
+    "reference": 2000000
+  },
+  {
+    "id": "m91",
+    "brand": "Peugeot",
+    "name": "207",
+    "category": "Hatchback",
+    "yearFrom": 2008,
+    "yearTo": 2014,
+    "reference": 2800000
+  },
+  {
+    "id": "m92",
+    "brand": "Peugeot",
+    "name": "208",
+    "category": "Hatchback",
+    "yearFrom": 2013,
+    "yearTo": 2024,
+    "reference": 6500000
+  },
+  {
+    "id": "m93",
+    "brand": "Peugeot",
+    "name": "2008",
+    "category": "SUV",
+    "yearFrom": 2015,
+    "yearTo": 2024,
+    "reference": 8500000
+  },
+  {
+    "id": "m94",
+    "brand": "Peugeot",
+    "name": "3008",
+    "category": "SUV",
+    "yearFrom": 2011,
+    "yearTo": 2024,
+    "reference": 15000000
+  },
+  {
+    "id": "m95",
+    "brand": "Peugeot",
+    "name": "Partner",
+    "category": "Utilitário",
+    "yearFrom": 2000,
+    "yearTo": 2024,
+    "reference": 7000000
+  },
+  {
+    "id": "m96",
+    "brand": "Peugeot",
+    "name": "Hoggar",
+    "category": "Picape",
+    "yearFrom": 2010,
+    "yearTo": 2014,
+    "reference": 3500000
+  },
+  {
+    "id": "m97",
+    "brand": "Peugeot",
+    "name": "408",
+    "category": "Sedã",
+    "yearFrom": 2011,
+    "yearTo": 2019,
+    "reference": 6500000
+  },
+  {
+    "id": "m98",
+    "brand": "Peugeot",
+    "name": "508",
+    "category": "Luxo",
+    "yearFrom": 2012,
+    "yearTo": 2015,
+    "reference": 9000000
+  },
+  {
+    "id": "m99",
+    "brand": "Peugeot",
+    "name": "RCZ",
+    "category": "Esportivo",
+    "yearFrom": 2011,
+    "yearTo": 2015,
+    "reference": 18000000
+  }
+]

@@ -134,3 +134,15 @@ describe("economia controlada no servidor", () => {
     expect(act(g, { type: "demo-plan", choice: "Black" }, 1).cash).toBe(g.cash);
   });
 });
+
+describe("catálogo de modelos reais", () => {
+  it("identifica marcas/modelos reais e mantém anos dentro da geração", () => {
+    expect(catalog[0].brand + " " + catalog[0].name).toBe("Fiat Uno");
+    expect(new Set(catalog.map((m) => m.brand + " " + m.name)).size).toBe(100);
+    for (const car of createGame(0).cars) {
+      const model = catalog.find((m) => m.id === car.modelId)!;
+      expect(car.year).toBeGreaterThanOrEqual(model.yearFrom);
+      expect(car.year).toBeLessThanOrEqual(model.yearTo);
+    }
+  });
+});
