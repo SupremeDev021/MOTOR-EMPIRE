@@ -1,3 +1,10 @@
+import {
+  ensureConversation,
+  addMessage,
+  talk,
+  Conversation,
+} from "./negotiation";
+import { money } from "./config";
 import { RULES } from "./config";
 import { Car, makeCar } from "./catalog";
 export type Entry = {
@@ -32,6 +39,7 @@ export type Game = {
   claimed: string[];
   cars: Car[];
   ledger: Entry[];
+  conversations: Record<string, Conversation>;
   messages: string[];
   favorites: string[];
   auction: Auction;
@@ -63,6 +71,7 @@ export function createGame(now = Date.now()): Game {
         balance: RULES.startingCash,
       },
     ],
+    conversations: {},
     messages: ["Bem-vindo! Seu capital inicial já está disponível."],
     favorites: [],
     auction: {
@@ -173,6 +182,20 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
         ? g.favorites.filter((id) => id !== c!.id)
         : [...g.favorites, c!.id];
       break;
+    case "chat-open":
+      check(
+        c?.status === "market" || c?.status === "listed",
+        "Veículo indisponível para negociação.",
+      );
+      ensureConversation(g, c!, c!.status === "market" ? "buy" : "sell", now);
+      break;
+    case "chat-reply":
+      check(
+        c?.status === "market" || c?.status === "listed",
+        "Negociação encerrada.",
+      );
+      talk(g, c!, a.choice ?? "", now);
+      break;
     case "negotiate":
       check(c?.status === "market", "Anúncio indisponível.");
       check(Number.isSafeInteger(amount) && amount! > 0, "Proposta inválida.");
@@ -185,11 +208,41 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
         g.messages.unshift(
           `Marina • NPC: Já considerei o estado do carro. Aceito a partir de ${c!.negotiationFloor / 100} reais. Sem pressa: analise sua margem.`,
         );
+      {
+        const chat = ensureConversation(g, c!, "buy", now);
+        addMessage(
+          chat,
+          "player",
+          `Minha proposta é ${money(amount!)}. Podemos fechar nesse valor?`,
+          now,
+        );
+        addMessage(
+          chat,
+          "npc",
+          g.messages[0].replace("Marina • NPC: ", ""),
+          now,
+        );
+      }
       break;
     case "buy":
       check(c?.status === "market", "Anúncio indisponível.");
       check(space(), "Garagem cheia. Inclua o espaço reservado no leilão.");
       entry(g, -(c!.price + RULES.transferFee), "Compra + transferência", now);
+      {
+        const chat = ensureConversation(g, c!, "buy", now);
+        addMessage(
+          chat,
+          "player",
+          `Fechado. Vou comprar por ${money(c!.price)}.`,
+          now,
+        );
+        addMessage(
+          chat,
+          "system",
+          `Compra concluída. ${money(c!.price + RULES.transferFee)} debitados com transferência; veículo enviado para sua garagem.`,
+          now,
+        );
+      }
       c!.cost = c!.price;
       c!.expenses = RULES.transferFee;
       c!.status = "garage";
@@ -216,22 +269,59 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       );
       entry(g, -RULES.listingFee, "Publicação do anúncio", now);
       c!.expenses += RULES.listingFee;
+      c!.listingRound = (c!.listingRound ?? 0) + 1;
       c!.asking = amount;
       c!.offer = Math.min(amount!, Math.round(c!.market * 0.97));
       c!.status = "listed";
+      ensureConversation(g, c!, "sell", now);
       g.messages.unshift(
         "Rafael • NPC: Gostei do veículo! Minha proposta já está na sua garagem.",
       );
       break;
     case "counter":
       check(c?.status === "listed", "Não há negociação ativa.");
-      c!.offer = Math.min(c!.asking!, Math.round(c!.market * 0.99));
+      if (amount !== undefined)
+        check(
+          Number.isSafeInteger(amount) && amount > 0,
+          "Contraproposta inválida.",
+        );
+      c!.offer = Math.max(
+        c!.offer!,
+        Math.min(
+          c!.asking!,
+          amount ?? Math.round(c!.market * 0.99),
+          Math.round(c!.market * 0.99),
+        ),
+      );
+      {
+        const chat = ensureConversation(g, c!, "sell", now);
+        addMessage(
+          chat,
+          "player",
+          amount
+            ? `Você consegue chegar a ${money(amount)}?`
+            : "Consegue melhorar a oferta? O veículo tem potencial.",
+          now,
+        );
+        addMessage(
+          chat,
+          "npc",
+          `Revisei os números. Consigo oferecer ${money(c!.offer)}; esse valor respeita meu orçamento. Você pode aceitar ou continuar analisando.`,
+          now,
+        );
+      }
       g.messages.unshift(
         "Rafael • NPC: Consigo melhorar a oferta. Esse é meu limite, já considerando o mercado.",
       );
       break;
     case "unlist":
       check(c?.status === "listed", "Anúncio indisponível.");
+      addMessage(
+        ensureConversation(g, c!, "sell", now),
+        "system",
+        "Anúncio retirado. Esta negociação foi encerrada sem venda.",
+        now,
+      );
       c!.status = "garage";
       c!.offer = undefined;
       break;
@@ -240,6 +330,27 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       {
         const fee = Math.ceil((c!.offer! * RULES.saleFee) / 100);
         entry(g, c!.offer! - fee, "Venda para NPC (líquida de taxa)", now);
+        {
+          const chat = ensureConversation(g, c!, "sell", now);
+          addMessage(
+            chat,
+            "player",
+            `Aceito sua proposta de ${money(c!.offer!)}. Negócio fechado!`,
+            now,
+          );
+          addMessage(
+            chat,
+            "npc",
+            "Combinado! A transferência e o pagamento são feitos pelo jogo.",
+            now,
+          );
+          addMessage(
+            chat,
+            "system",
+            `Venda concluída. ${money(c!.offer! - fee)} creditados após a taxa de venda.`,
+            now,
+          );
+        }
         c!.expenses += fee;
         g.profit += c!.offer! - c!.cost - c!.expenses;
         c!.status = "sold";

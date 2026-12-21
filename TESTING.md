@@ -17,3 +17,7 @@ Validação complementar de produção: respostas HTTP 200 pelo endereço não l
 ## Atualização 0.1.1
 
 34 testes Vitest e 8 testes Playwright de produção passaram. Regressões cobrem a origem pública com Host interno do proxy, o Host direto quando Next usa bind 0.0.0.0, rejeição de origem externa/esquema/porta/sufixos falsos, compra seguida de abertura da garagem em desktop/mobile e faixas de ano do catálogo real. Build e lint aprovados. O importador de fotos foi verificado sintaticamente com py_compile; consulta/download reais continuam bloqueados pela política de rede e não foram classificados como operacionais.
+
+## Negociações em conversa
+
+43 testes Vitest e 10 Playwright passaram. Os novos testes de regras verificam abertura idempotente de conversa, dados/horários do servidor, respostas inválidas incluindo chaves de protótipo, recusa/aceite/compra, orçamento de contraproposta, venda única, nova rodada de anúncio e limite de 120 mensagens. E2E desktop/mobile exercita conversa de compra e venda, perguntas rápidas, proposta numérica, transferência para garagem, recebimento da venda, seletor de respostas no repasse e retenção do histórico ao reabrir. Capturas desktop/mobile abertas e inspecionadas. Build, tipos e lint aprovados. Conversas da demo não são persistência Supabase nem integração WhatsApp.

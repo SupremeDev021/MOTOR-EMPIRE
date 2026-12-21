@@ -20,6 +20,8 @@ const schema = z
   .object({
     type: z.enum([
       "favorite",
+      "chat-open",
+      "chat-reply",
       "negotiate",
       "buy",
       "repair",

@@ -15,12 +15,35 @@ test("landing e ciclo jogável completo", async ({ page }) => {
     .getByRole("button", { name: "Detalhes Fiat Uno", exact: true })
     .click();
   const modal = page.getByRole("dialog");
+  await modal
+    .getByRole("button", {
+      name: /^(Conversar com vendedor|Negociar repasse)$/,
+    })
+    .click();
+  await expect(
+    modal.getByRole("log", { name: "Histórico da negociação" }),
+  ).toBeVisible();
+  await modal
+    .getByRole("button", { name: "Quantos donos teve?", exact: true })
+    .click();
+  await expect(
+    modal.getByRole("log").getByText(/O histórico virtual registra/),
+  ).toBeVisible();
+  await modal
+    .getByRole("button", { name: "Fazer proposta", exact: true })
+    .click();
   await modal.getByLabel("Sua proposta (R$)").fill("12860");
-  await modal.getByRole("button", { name: "Fazer proposta ao NPC" }).click();
-  await expect(modal.getByText(/Marina • NPC:/)).toBeVisible();
+  await modal.getByRole("button", { name: "Enviar proposta" }).click();
+  await expect(
+    modal.getByRole("log").getByText(/Fechado! Atualizei o anúncio/),
+  ).toBeVisible();
   await modal
     .getByRole("button", { name: "Comprar veículo", exact: true })
     .click();
+  await expect(
+    modal.getByText("Compra concluída!", { exact: true }),
+  ).toBeVisible();
+  await modal.getByRole("button", { name: "Ver veículo na garagem" }).click();
   await expect(
     modal.getByRole("button", { name: /Revisão geral/ }),
   ).toBeVisible();
@@ -42,10 +65,20 @@ test("landing e ciclo jogável completo", async ({ page }) => {
   await modal
     .getByRole("button", { name: "Anunciar veículo", exact: true })
     .click();
-  await expect(modal.getByText("Rafael • Comprador NPC")).toBeVisible();
+  await expect(
+    modal.getByRole("log").getByText(/Posso oferecer/),
+  ).toBeVisible();
+  await modal
+    .getByRole("button", { name: "Como será o pagamento?", exact: true })
+    .click();
+  await expect(
+    modal.getByRole("log").getByText(/Pagamento integral em moeda virtual/),
+  ).toBeVisible();
   await modal.getByRole("button", { name: "Pedir uma oferta melhor" }).click();
   await modal.getByRole("button", { name: "Aceitar e concluir venda" }).click();
-  await expect(modal.getByText("Negócio fechado!")).toBeVisible();
+  await expect(
+    modal.getByRole("heading", { name: "Negócio fechado!", exact: true }),
+  ).toBeVisible();
   await modal.getByRole("button", { name: /Consultar financeiro/ }).click();
   await expect(
     page.getByRole("cell", {
@@ -156,4 +189,60 @@ test("compra por origem pública configurada com Host interno", async ({
     "garage",
   );
   expect(bought.cash).toBeLessThan(g.cash);
+});
+
+test("repasse abre conversa, envia respostas e preserva histórico ao reabrir", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  const menu = page.getByRole("button", { name: "Abrir menu" });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("button", { name: "Repasses", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Detalhes Chevrolet Celta", exact: true })
+    .click();
+  const modal = page.getByRole("dialog");
+  await modal
+    .getByRole("button", { name: "Negociar repasse", exact: true })
+    .click();
+  const log = modal.getByRole("log", { name: "Histórico da negociação" });
+  await modal
+    .getByRole("button", { name: "Está tudo funcionando?", exact: true })
+    .click();
+  await expect(log.getByText(/A condição mecânica está em/)).toBeVisible();
+  await modal
+    .getByLabel("Escolha uma resposta", { exact: true })
+    .selectOption("owners");
+  await modal
+    .getByRole("button", { name: "Enviar resposta", exact: true })
+    .click();
+  await expect(log.getByText(/O histórico virtual registra/)).toBeVisible();
+  await page.screenshot({
+    path: `test-results/negociacao-${test.info().project.name}.png`,
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await modal
+    .getByRole("button", { name: "Voltar aos detalhes", exact: true })
+    .click();
+  await modal
+    .getByRole("button", { name: "Negociar repasse", exact: true })
+    .click();
+  await expect(log.getByText(/A condição mecânica está em/)).toHaveCount(1);
+  await modal
+    .getByRole("button", { name: "Fazer proposta", exact: true })
+    .click();
+  await modal.getByLabel("Sua proposta (R$)").fill("1");
+  await modal
+    .getByRole("button", { name: "Enviar proposta", exact: true })
+    .click();
+  await expect(log.getByText(/Aceito a partir de/)).toBeVisible();
+  const state = await (await page.request.get("/api/game")).json();
+  expect(state.cash).toBe(3000000);
 });

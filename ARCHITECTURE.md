@@ -12,3 +12,5 @@
 Não há um serviço distribuído escondido atrás do protótipo. A `Map` global é apenas armazenamento demo de instância única; Vercel serverless pode alternar instâncias e perder a partida. O próximo adaptador deve usar PostgreSQL e operações atômicas completas, sem aceitar saldo, XP ou preços calculados pelo cliente. Nenhum servidor local é proposto como produção.
 
 Páginas informativas são estáticas. Recursos financeiros não entram em cache do navegador/service worker. A UI atual agrupa as seções demo no GameClient; dividir em componentes de domínio ao ampliar cada área, preservando o motor puro.
+
+Negociações: `src/game/negotiation.ts` define conversas e respostas contextuais; `NegotiationChat.tsx` apresenta os balões e envia apenas ações permitidas. A API valida chat-open/chat-reply; textos e horários são gerados pelo servidor. O motor registra também propostas e desfechos financeiros. O histórico da demo não é uma tabela Supabase nem um serviço de mensagens externas.

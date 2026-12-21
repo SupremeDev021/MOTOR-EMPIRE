@@ -54,3 +54,9 @@ Instalação reproduzida com `npm ci`; build de produção iniciado em 0.0.0.0:3
 Por pedido do proprietário, o catálogo demo agora contém 100 nomes reais e faixas de ano, com valores/atributos explicitamente simulados. A política de origem aceita a origem exata configurada por CODEX_PREVIEW_HOST ou NEXT_PUBLIC_SITE_URL, sem confiar em headers forwarded enviados pelo cliente. Limpa-se o aviso anterior ao trocar de seção. Foi preparado importador de fotos locais com autor/licença e página de créditos; nenhuma foto foi baixada, pois o acesso ao Wikimedia Commons foi negado pela política de rede (403 no túnel). Os domínios commons.wikimedia.org e upload.wikimedia.org e o hostname exato de preview foram salvos no rascunho, ainda sem comprovação de aplicação.
 
 A correção 0.1.1 foi iniciada em produção com o hostname exato de preview configurado e verificada por compra HTTP 200, débito e presença do veículo na garagem. A instrução reutilizável start_skill também foi atualizada no rascunho para configurar a origem em toda inicialização, inclusive produção.
+
+## Negociações em conversa
+
+Compra/repasse e venda usam uma interface própria de mensagens: contato NPC, resumo do veículo, balões com hora do servidor, respostas rápidas, proposta em centavos e confirmação financeira. O histórico é separado por veículo e por rodada de anúncio, mantido na sessão demo e limitado a 120 mensagens por conversa. Perguntar não altera saldo ou XP. Reabrir não duplica a saudação. Contrapropostas respeitam orçamento e aceitar usa as operações financeiras atômicas existentes. Não há integração com WhatsApp, gravação de áudio, consulta de placa real ou IA paga.
+
+43 testes Vitest e 10 testes Playwright de produção passaram nesta etapa, com compra/repasse/venda em desktop e mobile. Build, verificação de tipos e lint aprovados; capturas do chat desktop/mobile foram inspecionadas. Fotos reais e persistência Supabase continuam pendentes conforme as seções anteriores.

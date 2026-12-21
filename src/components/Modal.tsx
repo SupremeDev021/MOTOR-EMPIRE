@@ -35,6 +35,11 @@ export default function Modal({
         e.preventDefault();
         return;
       }
+      if (!ref.current?.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first)?.focus();
+        return;
+      }
       if (
         e.shiftKey &&
         (document.activeElement === first ||

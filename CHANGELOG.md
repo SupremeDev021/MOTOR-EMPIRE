@@ -23,3 +23,12 @@
 - Ilustrações temporárias identificadas, importador Commons e créditos preparados. Fotos reais não foram importadas: acesso bloqueado pela rede do ambiente.
 
 - Validação da correção: 34 testes Vitest e 8 Playwright de produção passaram, incluindo compra e acesso à garagem em desktop/mobile.
+
+## Negociações em conversa
+
+- Nova tela de mensagens original para compra/repasse e venda, com resumo do veículo, horários, respostas rápidas e propostas/contrapropostas.
+- Histórico por veículo/rodada de anúncio no servidor da demo, sem duplicar mensagens ao reabrir. Respostas de condição, documentação e proprietários usam os dados da instância.
+- Aceite financeiro e notificações de conclusão no histórico, respeitando saldo, taxas, capacidade e validações existentes.
+- Proteção contra sobrescrita por polling antigo e melhorias de foco ao alternar entre detalhes e conversa.
+
+- Validação: 43 testes Vitest, 10 Playwright desktop/mobile, build, tipos e lint aprovados; capturas do chat inspecionadas.

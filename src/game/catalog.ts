@@ -63,6 +63,7 @@ export type Car = {
   expenses: number;
   status: "market" | "garage" | "repair" | "listed" | "sold";
   repairEnd?: number;
+  listingRound?: number;
   asking?: number;
   offer?: number;
   history: string[];

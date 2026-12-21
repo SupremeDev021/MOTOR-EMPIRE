@@ -30,6 +30,7 @@ import {
 import Link from "next/link";
 import { Brand } from "./Brand";
 import Modal from "./Modal";
+import NegotiationChat, { conversationKey } from "./NegotiationChat";
 import { Game, Action } from "@/game/engine";
 import { Car, catalog, modelOf } from "@/game/catalog";
 import { money, level, title, RULES, PLANS } from "@/game/config";
@@ -66,6 +67,7 @@ export default function GameClient() {
   const [fav, setFav] = useState(false);
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
+  const [chatOpen, setChatOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [mobile, setMobile] = useState(false);
   const [step, setStep] = useState<number | null>(null);
@@ -76,7 +78,9 @@ export default function GameClient() {
       const res = await fetch("/api/game", { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) throw Error(data.error);
-      setG(data);
+      setG((previous) =>
+        !previous || data.revision >= previous.revision ? data : previous,
+      );
     } catch (e) {
       setError((e as Error).message);
     }
@@ -86,7 +90,9 @@ export default function GameClient() {
       .then(async (res) => {
         const data = await res.json();
         if (!res.ok) throw Error(data.error);
-        setG(data);
+        setG((previous) =>
+          !previous || data.revision >= previous.revision ? data : previous,
+        );
       })
       .catch((e) => setError(e.message));
     const i = setInterval(() => {
@@ -96,7 +102,7 @@ export default function GameClient() {
     return () => clearInterval(i);
   }, [refresh]);
   async function run(a: Action) {
-    if (!g || busy) return;
+    if (!g || busy) return false;
     setBusy(true);
     setError("");
     setNotice("");
@@ -112,20 +118,26 @@ export default function GameClient() {
       });
       const data = await res.json();
       if (!res.ok) throw Error(data.error);
-      setG(data);
+      setG((previous) =>
+        !previous || data.revision >= previous.revision ? data : previous,
+      );
+      if (a.type === "list") setChatOpen(true);
       setNotice(
-        a.type === "negotiate" || a.type === "counter"
-          ? data.messages[0]
+        ["chat-open", "chat-reply", "negotiate", "counter"].includes(a.type)
+          ? ""
           : "Operação concluída. Seu patrimônio foi atualizado.",
       );
+      return true;
     } catch (e) {
       setError((e as Error).message);
       await refresh();
+      return false;
     } finally {
       setBusy(false);
     }
   }
   function go(t: string) {
+    setChatOpen(false);
     setError("");
     setTab(t);
     setMobile(false);
@@ -134,6 +146,9 @@ export default function GameClient() {
     setNotice("");
   }
   function open(c: Car) {
+    setChatOpen(false);
+    setError("");
+    setNotice("");
     setSelected(c.id);
     setAmount(
       String(
@@ -934,283 +949,270 @@ export default function GameClient() {
           ))}
       </nav>
       {car && (
-        <Modal label="Detalhes do veículo" onClose={() => setSelected(null)}>
-          <button
-            className="modal-close icon-button"
-            aria-label="Fechar detalhes"
-            onClick={() => setSelected(null)}
-          >
-            <X />
-          </button>
-          <div className="modal-art">
-            <img src={modelOf(car).image} alt={modelOf(car).name} />
-          </div>
-          <div className="modal-content">
-            <span className="eyebrow">
-              {car.origin} / IDENTIDADE {car.id}
-            </span>
-            <p className="muted">
-              Modelo real. Preços, potência, condição e histórico são simulados;
-              não representam cotação FIPE ou dados de um veículo à venda.
-            </p>
-            <h2 id="vehicle-title">
-              {modelOf(car).brand} {modelOf(car).name}
-            </h2>
-            <p>
-              {car.year} · {car.km.toLocaleString("pt-BR")} km ·{" "}
-              {modelOf(car).power} cv · {car.location}
-            </p>
-            <div className="detail-grid">
-              <div>
-                <small>Preço / investido</small>
-                <strong>
-                  {money(
-                    car.status === "market"
-                      ? car.price
-                      : car.cost + car.expenses,
-                  )}
-                </strong>
+        <Modal
+          label={chatOpen ? "Negociação do veículo" : "Detalhes do veículo"}
+          className={chatOpen ? "negotiation-modal" : ""}
+          onClose={() => {
+            if (!busy) setSelected(null);
+          }}
+        >
+          {chatOpen ? (
+            <NegotiationChat
+              key={`${car.id}:${car.listingRound ?? 0}:${car.status === "market" ? "buy" : "owned"}`}
+              car={car}
+              chat={
+                g.conversations?.[
+                  conversationKey(
+                    car,
+                    car.status === "market" || car.status === "garage"
+                      ? "buy"
+                      : "sell",
+                  )
+                ]
+              }
+              busy={busy}
+              error={error}
+              onAction={run}
+              onBack={() => {
+                setChatOpen(false);
+                setError("");
+              }}
+              onClose={() => {
+                if (!busy) setSelected(null);
+              }}
+              onFinance={() => go("Financeiro")}
+            />
+          ) : (
+            <>
+              <button
+                className="modal-close icon-button"
+                disabled={busy}
+                aria-label="Fechar detalhes"
+                onClick={() => setSelected(null)}
+              >
+                <X />
+              </button>
+              <div className="modal-art">
+                <img src={modelOf(car).image} alt={modelOf(car).name} />
               </div>
-              <div>
-                <small>Tabela ME</small>
-                <strong>{money(car.market)}</strong>
-              </div>
-              <div>
-                <small>Condição mecânica</small>
-                <strong>{car.condition}%</strong>
-              </div>
-              <div>
-                <small>Demanda / prazo estimado</small>
-                <strong>
-                  {car.demand}% / {car.daysToSell} dias
-                </strong>
-              </div>
-            </div>
-            <details>
-              <summary>Vistoria e histórico virtual</summary>
-              {modelOf(car).photo ? (
-                <p>
-                  Foto ilustrativa: {modelOf(car).photo!.author} ·{" "}
-                  <a
-                    href={modelOf(car).photo!.licenseUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {modelOf(car).photo!.license}
-                  </a>{" "}
-                  ·{" "}
-                  <a
-                    href={modelOf(car).photo!.source}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Fonte e créditos
-                  </a>
-                </p>
-              ) : (
-                <p>
-                  Ilustração genérica temporária. A foto real deste modelo ainda
-                  não foi importada.
-                </p>
-              )}
-              <p>
-                {car.color} · {car.owners} proprietário(s) · {car.documents}
-              </p>
-              <p>
-                Carroceria {car.body}% · Pintura {car.paint}% · Interior{" "}
-                {car.interior}% · Pneus {car.tires}%
-              </p>
-              {car.history.map((h, i) => (
-                <p key={i}>• {h}</p>
-              ))}
-            </details>
-            {car.status === "market" && (
-              <>
-                <div className="npc-chat">
-                  <span className="avatar small">MN</span>
-                  <p>
-                    <b>Marina • Vendedora NPC</b>
-                    <br />O carro está disponível. Já considerei a condição no
-                    preço, mas podemos conversar.
-                  </p>
-                </div>
-                <label className="input-label">
-                  Sua proposta (R$)
-                  <input
-                    type="number"
-                    min="1"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                  />
-                </label>
-                <button
-                  className="button subtle"
-                  disabled={busy}
-                  onClick={() =>
-                    run({
-                      type: "negotiate",
-                      carId: car.id,
-                      amount: Math.round(Number(amount) * 100),
-                    })
-                  }
-                >
-                  Fazer proposta ao NPC
-                </button>
-                <div className="cost-note">
-                  <span>
-                    Transferência <b>{money(RULES.transferFee)}</b>
-                  </span>
-                  <span>
-                    Total da compra{" "}
-                    <b>{money(car.price + RULES.transferFee)}</b>
-                  </span>
-                  <small>
-                    Potencial antes da venda:{" "}
-                    {money(car.market - car.price - RULES.transferFee)}. Não é
-                    garantia de lucro.
-                  </small>
-                </div>
-                <button
-                  className="button primary full"
-                  disabled={busy}
-                  onClick={() => run({ type: "buy", carId: car.id })}
-                >
-                  Comprar veículo <ArrowUpRight size={18} />
-                </button>
-              </>
-            )}
-            {car.status === "garage" && (
-              <>
-                <button
-                  className="button subtle full"
-                  disabled={busy}
-                  onClick={() => run({ type: "repair", carId: car.id })}
-                >
-                  Revisão geral · {money(RULES.repairCost)}
-                </button>
-                <label className="input-label">
-                  Preço do anúncio (R$)
-                  <input
-                    type="number"
-                    min="1"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                  />
-                </label>
+              <div className="modal-content">
+                <span className="eyebrow">
+                  {car.origin} / IDENTIDADE {car.id}
+                </span>
                 <p className="muted">
-                  Publicação: {money(RULES.listingFee)} · Venda: {RULES.saleFee}
-                  %
+                  Modelo real. Preços, potência, condição e histórico são
+                  simulados; não representam cotação FIPE ou dados de um veículo
+                  à venda.
                 </p>
-                <button
-                  className="button primary full"
-                  disabled={busy}
-                  onClick={() =>
-                    run({
-                      type: "list",
-                      carId: car.id,
-                      amount: Math.round(Number(amount) * 100),
-                    })
-                  }
-                >
-                  Anunciar veículo <ArrowUpRight size={18} />
-                </button>
-              </>
-            )}
-            {car.status === "repair" && (
-              <div className="panel">
-                <Wrench />
-                <h3>Seu veículo está na oficina.</h3>
+                <h2 id="vehicle-title">
+                  {modelOf(car).brand} {modelOf(car).name}
+                </h2>
                 <p>
-                  Conclusão em{" "}
-                  {Math.max(
-                    0,
-                    Math.ceil((car.repairEnd! - (now || g.started)) / 1000),
-                  )}{" "}
-                  segundos. O servidor confirma o resultado.
+                  {car.year} · {car.km.toLocaleString("pt-BR")} km ·{" "}
+                  {modelOf(car).power} cv · {car.location}
                 </p>
-                <progress
-                  max={RULES.repairMs}
-                  value={Math.max(
-                    0,
-                    RULES.repairMs - (car.repairEnd! - (now || g.started)),
-                  )}
-                />
-              </div>
-            )}
-            {car.status === "listed" && (
-              <>
-                <div className="npc-chat">
-                  <span className="avatar small">RF</span>
-                  <p>
-                    <b>Rafael • Comprador NPC</b>
-                    <br />
-                    Tenho interesse. Minha proposta:{" "}
-                    <strong>{money(car.offer!)}</strong>
-                  </p>
+                <div className="detail-grid">
+                  <div>
+                    <small>Preço / investido</small>
+                    <strong>
+                      {money(
+                        car.status === "market"
+                          ? car.price
+                          : car.cost + car.expenses,
+                      )}
+                    </strong>
+                  </div>
+                  <div>
+                    <small>Tabela ME</small>
+                    <strong>{money(car.market)}</strong>
+                  </div>
+                  <div>
+                    <small>Condição mecânica</small>
+                    <strong>{car.condition}%</strong>
+                  </div>
+                  <div>
+                    <small>Demanda / prazo estimado</small>
+                    <strong>
+                      {car.demand}% / {car.daysToSell} dias
+                    </strong>
+                  </div>
                 </div>
-                <p>
-                  Lucro líquido estimado:{" "}
-                  <strong className="green">
-                    {money(
-                      car.offer! -
-                        Math.ceil((car.offer! * RULES.saleFee) / 100) -
-                        car.cost -
-                        car.expenses,
-                    )}
-                  </strong>
-                </p>
-                <button
-                  className="button subtle full"
-                  disabled={busy}
-                  onClick={() => run({ type: "counter", carId: car.id })}
-                >
-                  Pedir uma oferta melhor
-                </button>
-                <button
-                  className="button primary full"
-                  disabled={busy}
-                  onClick={() => run({ type: "sell", carId: car.id })}
-                >
-                  Aceitar e concluir venda <Check size={18} />
-                </button>
-                <button
-                  className="text-button"
-                  disabled={busy}
-                  onClick={() => run({ type: "unlist", carId: car.id })}
-                >
-                  Retirar anúncio
-                </button>
-              </>
-            )}
-            {car.status === "sold" && (
-              <div className="panel">
-                <Check />
-                <h3>Negócio fechado!</h3>
-                <p>
-                  O saldo, a experiência e o histórico financeiro foram
-                  atualizados.
-                </p>
-                <button
-                  onClick={() => {
-                    setSelected(null);
-                    go("Financeiro");
-                  }}
-                >
-                  Consultar financeiro ↗
-                </button>
+                <details>
+                  <summary>Vistoria e histórico virtual</summary>
+                  {modelOf(car).photo ? (
+                    <p>
+                      Foto ilustrativa: {modelOf(car).photo!.author} ·{" "}
+                      <a
+                        href={modelOf(car).photo!.licenseUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {modelOf(car).photo!.license}
+                      </a>{" "}
+                      ·{" "}
+                      <a
+                        href={modelOf(car).photo!.source}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Fonte e créditos
+                      </a>
+                    </p>
+                  ) : (
+                    <p>
+                      Ilustração genérica temporária. A foto real deste modelo
+                      ainda não foi importada.
+                    </p>
+                  )}
+                  <p>
+                    {car.color} · {car.owners} proprietário(s) · {car.documents}
+                  </p>
+                  <p>
+                    Carroceria {car.body}% · Pintura {car.paint}% · Interior{" "}
+                    {car.interior}% · Pneus {car.tires}%
+                  </p>
+                  {car.history.map((h, i) => (
+                    <p key={i}>• {h}</p>
+                  ))}
+                </details>
+                {car.status === "market" && (
+                  <section className="negotiation-entry">
+                    <h3>Converse com Marina • Vendedora NPC</h3>
+                    <button
+                      className="button primary full"
+                      disabled={busy}
+                      onClick={async () => {
+                        if (await run({ type: "chat-open", carId: car.id }))
+                          setChatOpen(true);
+                      }}
+                    >
+                      {car.origin === "Repasse"
+                        ? "Negociar repasse"
+                        : "Conversar com vendedor"}{" "}
+                      <ArrowUpRight size={18} />
+                    </button>
+                    <p>
+                      Transferência: {money(RULES.transferFee)} · Total atual:{" "}
+                      {money(car.price + RULES.transferFee)}. Confirme a compra
+                      dentro da conversa.
+                    </p>
+                  </section>
+                )}
+                {car.status === "garage" && (
+                  <>
+                    <button
+                      className="button subtle full"
+                      disabled={busy}
+                      onClick={() => run({ type: "repair", carId: car.id })}
+                    >
+                      Revisão geral · {money(RULES.repairCost)}
+                    </button>
+                    <label className="input-label">
+                      Preço do anúncio (R$)
+                      <input
+                        type="number"
+                        min="1"
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                      />
+                    </label>
+                    <p className="muted">
+                      Publicação: {money(RULES.listingFee)} · Venda:{" "}
+                      {RULES.saleFee}%
+                    </p>
+                    <button
+                      className="button primary full"
+                      disabled={busy}
+                      onClick={() =>
+                        run({
+                          type: "list",
+                          carId: car.id,
+                          amount: Math.round(Number(amount) * 100),
+                        })
+                      }
+                    >
+                      Anunciar veículo <ArrowUpRight size={18} />
+                    </button>
+                  </>
+                )}
+                {car.status === "repair" && (
+                  <div className="panel">
+                    <Wrench />
+                    <h3>Seu veículo está na oficina.</h3>
+                    <p>
+                      Conclusão em{" "}
+                      {Math.max(
+                        0,
+                        Math.ceil((car.repairEnd! - (now || g.started)) / 1000),
+                      )}{" "}
+                      segundos. O servidor confirma o resultado.
+                    </p>
+                    <progress
+                      max={RULES.repairMs}
+                      value={Math.max(
+                        0,
+                        RULES.repairMs - (car.repairEnd! - (now || g.started)),
+                      )}
+                    />
+                  </div>
+                )}
+                {car.status === "listed" && (
+                  <section className="negotiation-entry">
+                    <h3>Rafael • Comprador NPC</h3>
+                    <p>
+                      Você recebeu uma proposta de {money(car.offer!)}. Abra a
+                      conversa para negociar ou concluir a venda.
+                    </p>
+                    <button
+                      className="button primary full"
+                      disabled={busy}
+                      onClick={async () => {
+                        if (await run({ type: "chat-open", carId: car.id }))
+                          setChatOpen(true);
+                      }}
+                    >
+                      Conversar com comprador <ArrowUpRight size={18} />
+                    </button>
+                    <button
+                      className="text-button"
+                      disabled={busy}
+                      onClick={() => run({ type: "unlist", carId: car.id })}
+                    >
+                      Retirar anúncio
+                    </button>
+                  </section>
+                )}
+                {car.status === "sold" && (
+                  <div className="panel">
+                    <Check />
+                    <h3>Negócio fechado!</h3>
+                    <p>
+                      O saldo, a experiência e o histórico financeiro foram
+                      atualizados.
+                    </p>
+                    <button
+                      onClick={() => {
+                        setSelected(null);
+                        go("Financeiro");
+                      }}
+                    >
+                      Consultar financeiro ↗
+                    </button>
+                  </div>
+                )}
+                {error && (
+                  <p role="alert" className="inline-error">
+                    {error}
+                  </p>
+                )}
+                {notice && (
+                  <p role="status" className="green">
+                    {notice}
+                  </p>
+                )}
               </div>
-            )}
-            {error && (
-              <p role="alert" className="inline-error">
-                {error}
-              </p>
-            )}
-            {notice && (
-              <p role="status" className="green">
-                {notice}
-              </p>
-            )}
-          </div>
+            </>
+          )}
         </Modal>
       )}
       {step !== null && (
