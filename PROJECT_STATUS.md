@@ -41,6 +41,10 @@ Sessões demo residem em um processo por até 24h, somem ao reiniciar e não sup
 
 Configurar um projeto de homologação Supabase, aplicar migrations e seed e fornecer URL + chave pública no ambiente. Conectar repositório à Vercel e definir origem HTTPS. Nenhuma credencial foi solicitada em chat ou incluída no código. Para preview Cloud, falta habilitar HTTP 3000 nas configurações do ambiente.
 
-Último commit relevante: implementação inicial desta versão; identificador será registrado após o primeiro commit. Consulte também `git log`.
+Último commit relevante de implementação: `8a01674fa37952975c8238f9851e6ab0abaf0b8a` — demonstração jogável e fundação Supabase. Consulte `git log` para o registro posterior da validação.
 
 Próxima tarefa recomendada: integrar a carteira, garagem e compra NPC persistentes com Supabase em homologação e completar o ciclo persistente sem reaproveitar capital demo. Validar RLS em usuários reais e concorrência com conexões distintas antes de abrir multiplayer.
+
+## Ambiente reutilizável
+
+Instalação reproduzida com `npm ci`; build de produção iniciado em 0.0.0.0:3000, com `/`, `/jogar` e sessão inicial da API verificados também pelo endereço não loopback. Service worker de produção e fallback offline verificados em Chromium. `install_script`, `start_skill` e os nomes NEXT_PUBLIC_SITE_URL / NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY foram salvos no rascunho Cloud. O proprietário ainda precisa revisar/salvar e publicar o ambiente; salvar o rascunho não publica o jogo nem aplica variáveis. Valores ausentes não impedem a demo.

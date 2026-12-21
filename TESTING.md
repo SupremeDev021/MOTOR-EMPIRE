@@ -11,3 +11,5 @@ Modo padrão inicia `next dev` em 3000 quando não existe servidor. Não execute
 Cloud usa `/usr/bin/chromium`. Outros ambientes: instale Chromium do Playwright (`npx playwright install chromium`) e configure o executor; no CI a configuração usa o navegador gerenciado. O CI instala dependências do browser com `--with-deps`.
 
 Limites da evidência: mobile é emulação, não aparelho físico; PGlite é PostgreSQL embutido em uma conexão, não prova concorrência entre servidores; Supabase hospedado, OAuth, e-mail, Stripe, testes de carga e deploy Vercel não foram executados. A auditoria `npm audit --omit=dev --audit-level=high` retornou zero vulnerabilidades conhecidas. Não há testes financeiros multiplayer porque essa integração ainda está pendente.
+
+Validação complementar de produção: respostas HTTP 200 pelo endereço não loopback em `/`, `/jogar` e `/api/game`; API nova com R$ 30.000, 100 veículos e 2 vagas, campos internos NPC omitidos e ferramentas de desenvolvimento desabilitadas. Worker registrado e navegação offline exibe a página de reconexão; não há operações financeiras offline. `npm ci` repetido com sucesso usando o lockfile.
