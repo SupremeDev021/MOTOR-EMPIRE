@@ -41,7 +41,7 @@ Sessões demo residem em um processo por até 24h, somem ao reiniciar e não sup
 
 Configurar um projeto de homologação Supabase, aplicar migrations e seed e fornecer URL + chave pública no ambiente. Conectar repositório à Vercel e definir origem HTTPS. Nenhuma credencial foi solicitada em chat ou incluída no código. Preview HTTP 3000 habilitado. As duas variáveis públicas Supabase foram declaradas prontas pelo ambiente; integração hospedada ainda exige homologação. Para fotos reais, falta aplicar os domínios Commons/upload salvos no rascunho.
 
-Último commit relevante de implementação: `8a01674fa37952975c8238f9851e6ab0abaf0b8a` — demonstração jogável e fundação Supabase. Consulte `git log` para o registro posterior da validação.
+Último commit relevante de implementação: `0f31c46` — correção de origem de preview, navegação de garagem e catálogo de 100 nomes reais. O commit inicial da demonstração e fundação Supabase é `8a01674`. Consulte `git log` para o registro posterior da validação.
 
 Próxima tarefa recomendada: integrar a carteira, garagem e compra NPC persistentes com Supabase em homologação e completar o ciclo persistente sem reaproveitar capital demo. Validar RLS em usuários reais e concorrência com conexões distintas antes de abrir multiplayer.
 
@@ -52,3 +52,5 @@ Instalação reproduzida com `npm ci`; build de produção iniciado em 0.0.0.0:3
 ## Correção de preview e catálogo real
 
 Por pedido do proprietário, o catálogo demo agora contém 100 nomes reais e faixas de ano, com valores/atributos explicitamente simulados. A política de origem aceita a origem exata configurada por CODEX_PREVIEW_HOST ou NEXT_PUBLIC_SITE_URL, sem confiar em headers forwarded enviados pelo cliente. Limpa-se o aviso anterior ao trocar de seção. Foi preparado importador de fotos locais com autor/licença e página de créditos; nenhuma foto foi baixada, pois o acesso ao Wikimedia Commons foi negado pela política de rede (403 no túnel). Os domínios commons.wikimedia.org e upload.wikimedia.org e o hostname exato de preview foram salvos no rascunho, ainda sem comprovação de aplicação.
+
+A correção 0.1.1 foi iniciada em produção com o hostname exato de preview configurado e verificada por compra HTTP 200, débito e presença do veículo na garagem. A instrução reutilizável start_skill também foi atualizada no rascunho para configurar a origem em toda inicialização, inclusive produção.
