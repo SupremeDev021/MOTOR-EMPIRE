@@ -12,4 +12,14 @@ Migrations 001 e 002 foram executadas em PostgreSQL via PGlite com emulação m�
 
 Administrador inicial: conta confirmada e UUID obtido pelo operador no Supabase; pelo SQL Editor privilegiado, `insert into public.admin_roles(player_id,role) values ('UUID_CONFIRMADO','admin');`. Nunca há senha fixa ou promoção por metadados do navegador. A RPC de configuração registra auditoria e afeta capital de novas contas, não saldos existentes. A taxa da compra RPC permanece constante em R$ 250 nesta versão.
 
-Tabelas de leilão persistente, negociações, reparos, missões recorrentes, reservas distribuídas e pagamentos completos serão adicionadas em novas migrations; não reutilizar a demonstração como banco de produção.
+## Expansão V2
+
+Migration 003 adiciona versões econômicas, configurações/funcionários, empréstimos/parcelas, casas/eventos/lotes/lances/reservas, gravames com índice único ativo, componentes privados e descobertas, oficina, contas e tarefas agendadas, snapshots e operações idempotentes. RLS habilitada, sem escrita financeira de navegador. Estado bruto e fila não têm leitura por cliente.
+
+commit_v2_state é exclusivo de service_role e faz compare-and-set de revisão, lock da carteira, conservação de centavos/ledger e replay. Não é endpoint público. Testado como serviço e como usuário negado em PGlite. O adaptador Node autenticado e projeções das tabelas ainda não estão conectados; a migration não substitui implementação. Não foi aplicada no Supabase hospedado.
+
+## Persistência real da demo
+
+SQLite em .data/motor-demo-v2.sqlite guarda snapshots privados em demo_sessions e sala em demo_rooms. WAL, busy_timeout e BEGIN IMMEDIATE serializam transações. Chaves/revisão/expiração salvas junto com estado. next_due indexado permite worker recuperar jobs. Prazo de sessão 24h. Testes usam memória ou arquivos temporários próprios. Nunca colocar arquivo em public/ ou versioná-lo.
+
+É persistência funcional para um serviço Node em volume local; não oferece contas autenticadas duráveis, replicação, alta disponibilidade ou prova de restauração. Para migração PostgreSQL, gerar nova economia sem levar capital demo.

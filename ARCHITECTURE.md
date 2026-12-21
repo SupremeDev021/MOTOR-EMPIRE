@@ -1,16 +1,19 @@
-# Arquitetura
+# Arquitetura V2
 
-- `src/app`: App Router, páginas públicas, conta/admin opcionais, endpoint demo Node.
-- `src/components`: apresentação, shell responsivo, modal com Escape/trava de foco e registro opcional do service worker.
-- `src/game/config.ts`: valores em centavos e progressão centralizados na demo.
-- `src/game/catalog.ts`: 100 modelos e fábricas de instâncias com identidade própria.
-- `src/game/engine.ts`: regras determinísticas, cópia antes de mutação, tick de reparos/leilões e livro financeiro. Sem React ou acesso a rede.
-- `/api/game`: sessão HttpOnly isolada, Zod, origem verificada, idempotência, controle de revisão e rate limit por sessão.
-- `src/services/supabase.ts`: cliente público opcional. Autoridade financeira persistente é das RPCs SQL.
-- `supabase/`: migrations e seed. Essa economia ainda não é a persistência da demo.
+`src/game/engine.ts` coordena ações sobre cópias privadas e um livro financeiro único. `src/game/accounting.ts` registra movimentos em centavos com saldo não negativo. Não há duplicação de carteira por módulo.
 
-Não há um serviço distribuído escondido atrás do protótipo. A `Map` global é apenas armazenamento demo de instância única; Vercel serverless pode alternar instâncias e perder a partida. O próximo adaptador deve usar PostgreSQL e operações atômicas completas, sem aceitar saldo, XP ou preços calculados pelo cliente. Nenhum servidor local é proposto como produção.
+- `src/game/v2/rules.ts`: regras econômicas; contratos guardam juros, parcelas e condições próprios.
+- `market.ts`, `vehicles.ts`: geração estável por semente de gameplay, componentes e projeção pública sem defeitos desconhecidos/pisos privados.
+- `bank.ts`, `shop.ts`, `workshop.ts`, `auctions.ts`: regras de domínio sem React ou rede. `simulation.ts` coordena calendário e jobs.
+- `src/server/store.ts`: SQLite/WAL, transações `BEGIN IMMEDIATE`, snapshots privados, revisão, chaves idempotentes e filas por `next_due`.
+- `src/server/rooms.ts`: sala compartilhada com liquidação de carteiras e propriedade na mesma transação SQLite. IDs de sessão não aparecem na projeção pública.
+- `src/instrumentation.ts`: inicia worker Node de um segundo no startup; tarefas permanecem vencidas após falhas e são tentadas novamente. Não exige navegador conectado. Recuperação limitada e idempotente.
+- `/api/game`, `/api/auction-room`: validação Zod, origem exata e cookie V2 HttpOnly; nunca aceitam saldo/defeitos/propriedade calculados pelo cliente.
+- `src/components/v2`: interfaces separadas por domínio; GameClient preserva navegação e chat de negociação.
+- `src/game/v2/scenarios.ts`: cenários disponíveis apenas quando a flag de homologação é habilitada no servidor, uma vez em sessão inicial.
 
-Páginas informativas são estáticas. Recursos financeiros não entram em cache do navegador/service worker. A UI atual agrupa as seções demo no GameClient; dividir em componentes de domínio ao ampliar cada área, preservando o motor puro.
+SQLite persiste a demo local por até 24h de sessão, desde que o arquivo/volume sejam preservados. Não é backend distribuído nem adequada persistência serverless. O worker depende de processo ativo; após suspensão/reinício recupera tarefas pelo estado salvo.
 
-Negociações: `src/game/negotiation.ts` define conversas e respostas contextuais; `NegotiationChat.tsx` apresenta os balões e envia apenas ações permitidas. A API valida chat-open/chat-reply; textos e horários são gerados pelo servidor. O motor registra também propostas e desfechos financeiros. O histórico da demo não é uma tabela Supabase nem um serviço de mensagens externas.
+`supabase/migrations/003` prepara tabelas/RLS e commit de snapshot+carteira+ledger exclusivo do serviço. O adaptador de jogo PostgreSQL e a projeção transacional das tabelas de domínio ainda faltam. Configurar as chaves públicas não conecta automaticamente o jogo demo ao Supabase.
+
+Conta e administração usam cliente Supabase opcional; nenhuma chave privilegiada vai para o browser. Service worker não armazena respostas financeiras e offline não executa operações.

@@ -1,13 +1,19 @@
-# Economia
+# Economia V2
 
-Valores demo em `RULES`, centavos inteiros. Capital inicial 3.000.000; transferência 25.000; revisão 120.000; anúncio 5.000; venda 3% arredondado para cima; leilão 5% com incremento 10.000; expansão 500.000; missão única 50.000. Nenhum dinheiro real é usado.
+Valores em centavos inteiros. `src/game/config.ts` contém regras preservadas de progressão/taxas; `src/game/v2/rules.ts` concentra expansão. Valores são fictícios, sem conversão/saldo real.
 
-Lucro realizado = valor da proposta aceita − taxa de venda − aquisição − transferência − revisões − publicações. Retirar e refazer um anúncio cobra uma nova publicação. Patrimônio = saldo livre + referência dos veículos possuídos + reservas de leilão. Valor de estoque é estimativa, não preço garantido de venda.
+Capital inicial R$ 30.000; transferência R$ 250; anúncio R$ 50; venda 3%; leilão 5% + transporte R$ 450 + documentação R$ 200. Caução R$ 1.000 é reserva, abatida do compromisso ou devolvida; não é comissão. Lance automático reserva todo o teto com custos. Ganho de leilão vira ativo com aquisição+despesas, não faturamento.
 
-A revisão melhora condição em até 20 pontos e referência em 8%; pode gerar prejuízo após custo. O preço mínimo NPC é fixado na criação; negociar repetidamente não aplica descontos compostos. O comprador NPC melhora a proposta até 99% da referência, limitada ao pedido do jogador. Recompensas só são resgatadas uma vez na partida.
+Marketplace gera condições e defeitos uma vez; preço é referência ajustada por condição, danos, urgência e variação controlada. Piso privado não aparece na API. NPC compra anúncios por relógio e novas ofertas entram a cada minuto; refresh não sorteia novamente. Uma venda depende da procura, localização, marketing e orçamento. Contrapropostas não multiplicam preços. Nem compra nem reparo garantem lucro.
 
-Entradas: capital demo, vendas NPC, missões. Retiradas: compra NPC, taxas, reparos e expansão. Reserva de leilão não destrói dinheiro: ao ser superado, devolve integralmente; ao vencer, vira custo do ativo. O extrato registra os movimentos.
+Proposta de compra: 70% do pedido até min(pedido, saldo−transferência). Faixa válida pode ser recusada pelo piso NPC. Venda: oferta atual até pedido, respeitando orçamento. BRL com duas casas e parser direto em centavos.
 
-Tabela ME atual é referência fictícia por modelo/condição, sem integração de terceiros. Oferta, demanda dinâmica, inflação global, eventos e controle de wash trading ainda não foram implementados. Não apresentar esta economia local como balanceamento comercial aprovado.
+ME Bank: score 0–1000, limite por ativos/faturamento/dívidas/atrasos, até dois contratos ativos. Capital de giro 3,5%/dia econômico, garantido 2%; tarifa inicial 1% retida, sem devolução. Prazos 3/6/12 dias, juros fixos no contrato. Quitação remove juros futuros; amortização recalcula juros futuros do saldo. Multa única 2% do principal de parcela atrasada. Renegociação uma vez com 2% sobre saldo. Garantia de até 60% da avaliação bloqueia anúncio, venda e outro penhor. Após quatro dias de inadimplência, retomada virtual abate dívida e devolve eventual excedente. Crédito não é receita.
 
-Propostas: a faixa de envio na compra é de 70% do preço pedido até o menor valor entre o pedido e o saldo disponível após a transferência. Essa faixa não revela nem substitui o piso de aceite do NPC: uma proposta válida pode ser recusada. Na venda, a contraproposta vai da oferta atual do NPC até o preço do anúncio; o orçamento NPC continua limitando o valor aceito. Percentual mínimo centralizado em RULES.minimumOfferPercent, com validação na interface e no servidor. Todos os valores aparecem em BRL com duas casas decimais, sem converter a moeda virtual em dinheiro real.
+Diagnóstico R$ 100 por grupo ou R$ 500 completo, prazo 5s. Reparo por componente/custo real do orçamento, prazo base 8s. Quatro qualidades alteram preço/condição/garantia/risco; reincidência usa parâmetro predefinido na geração, nunca sorteio arbitrário pós-compra. Origem e desvalorização de sinistro permanecem.
+
+Dia econômico: 10 minutos reais. Despesa por imóvel+estoque+salários+marketing gera conta, sem débito automático. Proteção de ausência limita sete dias econômicos no total até a próxima atividade, inclusive quando worker fica ativo. Calendário econômico pausa após teto; leilões/serviços continuam pelo relógio real. Contas existentes e contratos não são apagados ao voltar.
+
+Resultado realizado = margem efetiva das vendas/destinações − despesas operacionais pagas − juros/tarifas/multas pagos. Aquisição, transferência, diagnóstico do próprio ativo, reparo e anúncio integram custo; receita de venda é separada do lucro. Patrimônio líquido estimado = caixa+reservas+referência do estoque−dívidas/contas. Referência é estimativa, não valor garantido nem FIPE oficial. Imóveis entram como desembolso na demo; não há depreciação/avaliação patrimonial imobiliária completa.
+
+Recuperação paga R$ 350 por serviço NPC, uma vez por dia apenas com caixa <R$ 1.000; não perdoa dívidas. Missões únicas não podem ser repetidas. Cenários injetam capital identificado somente em homologação. Ver resultados e limitações do simulador em `docs/BALANCING_V2.md`.

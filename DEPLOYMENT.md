@@ -11,7 +11,7 @@ O portal HTTP 3000 já foi habilitado nesta instância. Para outras instâncias,
 1. Importar `SupremeDev021/MOTOR-EMPIRE` pelo GitHub na conta Vercel autorizada. Framework Next.js, diretório raiz do repositório, Node 24, instalação `npm ci`, build `npm run build`.
 2. Configurar branch de produção `main`; usar PRs/branches para deployments Preview. O GitHub Actions valida build e testes, mas não publica nem manipula credenciais.
 3. Definir `NEXT_PUBLIC_SITE_URL` como a origem HTTPS real do ambiente. Usar `.env.example` como catálogo, sem copiar segredos para o Git.
-4. O protótipo demo pode ser homologado sem Supabase. **Memória em serverless não garante continuidade entre requisições/instâncias**: persistência deve ser concluída antes de divulgar partidas duráveis ou multiplayer.
+4. O protótipo demo pode ser homologado sem Supabase. **SQLite local em serverless não garante continuidade entre requisições/instâncias e o timer não é scheduler hospedado**. A V2 atual requer Node contínuo com volume persistente; para Vercel, concluir adaptador PostgreSQL e worker/cron antes de habilitar jogo público.
 5. Verificar `/`, `/jogar`, compra/venda, leilões, mobile e `/api/game` pelo domínio efetivo. Só então registrar uma URL como publicada.
 
 ## Supabase de homologação
@@ -24,6 +24,14 @@ Testar contas distintas, confirmação, recuperação, UUIDs/papéis e RPCs com 
 
 Manter projetos Supabase separados para homologação e produção; não promover dados demo. Antes de produção comercial: ciclo persistente completo, leilões/locks, rate limit compartilhado, backup/restauração, monitoramento, políticas jurídicas e pagamentos testados. Pagamentos reais não estão autorizados por este protótipo.
 
-Não houve acesso a Vercel, Supabase hospedado ou Stripe; nenhum deploy, migration remota ou cobrança foi realizado.
+Não houve acesso operacional a Vercel ou Stripe; a conexão ao Supabase hospedado foi tentada e bloqueada com 403 pelo proxy Cloud; nenhum deploy, migration remota ou cobrança foi realizado.
 
 Origem atrás do proxy: configure `CODEX_PREVIEW_HOST` com o hostname exato retornado pelo portal (sem esquema/caminho). A API aceita essa origem HTTPS e NEXT_PUBLIC_SITE_URL, além da origem direta do servidor. Não use wildcard nem desative a verificação CSRF. Reinicie o processo após alterar variáveis de origem.
+
+## Operação V2 no Cloud
+
+Node 24+; preservar .data/ no volume e definir MOTOR_DB_PATH quando necessário. MOTOR_DEMO_SCENARIOS=1 habilita cenários de homologação, nunca usar na economia autenticada. Worker inicia no startup via instrumentation e roda enquanto Node estiver ativo. Reinício com mesmo banco recupera tarefas; suspensão da máquina interrompe o processamento até retorno. Sem /run/codex/preview.py, reiniciar manualmente após wake conforme instrução salva.
+
+E2E usa porta 3001/banco separado. Para backup experimental, parar o servidor e copiar banco e arquivos WAL/SHM juntos; validar restauração antes de considerar durável. Nenhuma política automática de backup foi implantada. Não publicar SQLite local como multiplayer distribuído.
+
+Domínio do Supabase e Commons estão salvos no rascunho Cloud; salvar o rascunho não aplica as regras ao ambiente atual. Revisar/salvar e aplicar em Edit Environment; publicar configuração para reutilização futura. Credenciais públicas presentes não autorizam migrations privilegiadas.

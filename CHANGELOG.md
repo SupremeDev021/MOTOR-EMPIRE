@@ -1,3 +1,14 @@
+# 0.2.0 — Núcleo empresarial V2 (homologação)
+
+- Marketplace procedural com estados estáveis, concorrência por tempo e filtros; retirados indicadores de lucro automático.
+- ME Bank com crédito/contratos/score/parcelas/garantias, multas e renegociação, despesas e resultado unificados.
+- Leilões com edital/caução/reserva, NPCs finitos, prorrogação, lance automático, vistoria, contrato/transporte e sala compartilhada entre sessões reais.
+- Oficina por 39 componentes, diagnóstico, danos estruturais, peças/garantia/reincidência e histórico permanente na sessão.
+- Loja configurável, imóveis, quatro cargos e salários; cinco cenários demo opcionais.
+- Demo deixa Map e usa SQLite transacional, worker recuperável, idempotência e teto de custos por ausência.
+- Migration 003 prepara PostgreSQL/RLS/service commit; integração hospedada ainda pendente, não aplicada remotamente.
+- Simulador de seis perfis, testes de persistência/reinício, crédito e concorrência de sala; suíte desktop/mobile atualizada.
+
 # Changelog
 
 ## 0.1.0 — 2026-12-21

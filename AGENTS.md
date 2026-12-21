@@ -22,10 +22,19 @@ Antes de alterar o projeto, leia README.md, PROJECT_STATUS.md, ROADMAP.md, CHANG
 
 - Cada tarefa Cloud já é isolada. Use este checkout; não crie worktrees sem pedido explícito.
 - Preserve alterações existentes. Não trate o protótipo demo como economia multiplayer pronta.
-- Regras financeiras em src/game/config.ts e src/game/engine.ts, valores sempre em centavos inteiros. Toda operação sensível é do servidor.
+- Regras financeiras em src/game/config.ts, src/game/v2/ e src/game/engine.ts, valores sempre em centavos inteiros. Toda operação sensível é do servidor.
 - O motor usa cópia privada e só efetiva ações válidas. Não remova validações de saldo, capacidade, estado ou idempotência para fazer testes passarem.
-- Sessões demo são efêmeras e isoladas; nunca sincronize capital demo para conta real. Benefícios VIP simulados não são assinaturas.
+- Sessões demo V2 são isoladas, expiram em 24h e persistem em SQLite no volume local; nunca sincronize capital demo para conta real. Benefícios VIP simulados não são assinaturas.
 - Autorização persistente é do PostgreSQL/RLS/RPC, não de user_metadata nem de esconder componentes. Não envie service-role keys ao navegador.
 - Antes de considerar uma etapa concluída: typecheck, lint, testes relevantes, build e E2E para alterações do ciclo jogável. Atualize status e changelog. Não afirme deploy sem evidência.
 - Por pedido do proprietário, nomes reais de veículos são permitidos. Use fotos próprias ou com licença comercial verificada e créditos; sem hotlinks ou dinheiro real em veículos. Preserve a identidade visual original.
 - Não habilite pagamentos ou publique produção comercial sem homologar persistência, concorrência, RLS e webhooks.
+
+## Continuidade V2
+
+- Ler também docs/GAMEPLAY_V2_BRIEF.md e docs/BALANCING_V2.md. Não declarar as 22 seções integralmente prontas.
+- Node 24+ obrigatório por node:sqlite. Demo usa .data/motor-demo-v2.sqlite (MOTOR_DB_PATH), WAL e transações. Não apagar .data para testar; E2E usa banco separado e porta 3001.
+- Worker de src/instrumentation.ts deve concluir tarefas sem navegador e preservar vencidas para retry. Manter teto total de sete dias por ausência mesmo com worker contínuo.
+- Defeitos e durabilidade nascem na geração. Projeção pública omite condição desconhecida, pisos, tetos e parâmetros privados. Diagnóstico/reparo não apagam histórico nem gravames.
+- Caução é reserva; não contar como taxa ou receita. Capacidade inclui trânsito e vagas reservadas. Não misturar sala online com NPCs na contagem de presença.
+- Supabase migration 003 é fundação preparada; faltam adaptador e worker hospedado. SQLite local não é produção distribuída. MOTOR_DEMO_SCENARIOS só em homologação, nunca promover capital de cenário.

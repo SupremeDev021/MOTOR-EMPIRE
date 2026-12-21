@@ -1,21 +1,23 @@
 # Motor Empire · Supreme Tech
 
-Simulador automotivo original em português. **Protótipo jogável de demonstração, não lançamento comercial concluído.** Compre barato, negocie, repare e revenda com moeda exclusivamente virtual.
+Simulador automotivo empresarial em português. Versão **0.2.0, homologação jogável**, com dinheiro exclusivamente virtual. O escopo completo V2 permanece em [docs/GAMEPLAY_V2_BRIEF.md](docs/GAMEPLAY_V2_BRIEF.md); esta entrega implementa o núcleo, não todos os módulos comerciais do briefing.
 
-## Executar na nuvem
+## Executar
 
-Node 24 (veja `.nvmrc`) e npm. Na pasta `/workspace/MOTOR-EMPIRE`:
+Node **24+** (`.nvmrc`) é obrigatório para `node:sqlite`.
 
 ```sh
 npm ci
 npm run dev -- --port 3000
 ```
 
-Rotas: `/` apresentação; `/jogar` demonstração; `/planos` apresentação VIP; `/conta` Supabase Auth opcional; `/admin` interface administrativa com autorização no banco; `/termos` e `/privacidade` documentos provisórios.
+Produção local: `npm run build` e `npm run start -- --port 3000`. Rotas: `/`, `/jogar`, `/conta`, `/admin`, `/planos`, `/creditos`, `/termos`, `/privacidade`. A demo funciona sem Supabase.
 
-A demonstração funciona sem credenciais. Há R$ 30.000 iniciais, duas vagas, 100 modelos reais com valores simulados, filtros, favoritos, conversas com NPCs por veículo (respostas rápidas e propostas), compra, revisão, anúncio, contraproposta, venda, livro financeiro, XP, missões, expansão e leilões contra NPC. As imagens atuais são ilustrações temporárias; fotos reais estão pendentes de liberação da fonte e importação com créditos. Veja docs/VEHICLE_MEDIA.md.
+Marketplace procedural, negociações em conversa, garagem, ME Bank, oficina por componentes, leilão NPC e sala compartilhada entre sessões, loja e funcionários compartilham a carteira do servidor. Começo: R$ 30 mil, duas vagas. Um dia econômico equivale a dez minutos reais. Não há indicação de lucro garantido.
 
-**Persistência:** sessão em memória do processo, cookie HttpOnly, até 24 horas; reinícios e múltiplas instâncias podem reiniciar a partida. Nenhum progresso demo é levado para contas persistentes. Não usar esse armazenamento como economia multiplayer ou produção comercial.
+A demo agora persiste em SQLite (`.data/motor-demo-v2.sqlite`, ou `MOTOR_DB_PATH`), com transações, controle de revisão e worker recuperável. Reiniciar o processo preserva sessões enquanto o arquivo e o cookie existirem; sessões expiram em 24h. Precisa de um servidor Node contínuo e disco persistente. Não suporta economia distribuída em Vercel/serverless.
+
+`MOTOR_DEMO_SCENARIOS=1` habilita cinco cenários apenas na demo isolada. Escolha única antes da primeira operação, capital identificado no extrato, sem promoção para contas reais. VIP continua apresentação sem cobrança.
 
 ## Verificar
 
@@ -24,15 +26,13 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
-npm run test:e2e
+E2E_PRODUCTION=1 npm run test:e2e
 ```
 
-Na máquina Cloud, Playwright usa `/usr/bin/chromium`. Em outros ambientes, defina `PLAYWRIGHT_CHROMIUM_EXECUTABLE` ou use o navegador instalado pelo Playwright como no CI. Veja [TESTING.md](TESTING.md).
+E2E usa porta **3001** e banco separado, sem consumir o progresso da demo em 3000. Cloud: Chromium em `/usr/bin/chromium`; CI: Playwright gerenciado. Veja [TESTING.md](TESTING.md).
 
-Para executar o build: `npm run start -- --port 3000`. Para E2E de produção, após build: `E2E_PRODUCTION=1 npm run test:e2e` sem outro servidor na porta.
+## Integrações
 
-## Integrações e continuidade
+`.env.example` documenta nomes; nunca versionar credenciais. Auth/admin Supabase são opcionais e independentes da demo. Três migrations e seed foram executados em PGlite; **não aplicados no projeto hospedado**. Migration 003 prepara RLS, contratos, componentes, tarefas e commit transacional exclusivo do serviço; falta o adaptador PostgreSQL completo.
 
-`.env.example` contém somente nomes de configuração e comentários. As credenciais Supabase são opcionais para a demonstração; necessárias para `/conta` e operações administrativas. Migrations e seed em `supabase/` foram testados com PostgreSQL via PGlite, **não aplicados em um Supabase hospedado**. O jogo demo ainda não chama as RPCs persistentes.
-
-Não há cobrança, checkout Stripe ou deploy confirmado. [PROJECT_STATUS.md](PROJECT_STATUS.md) distingue implementado, preparado e pendente; [DEPLOYMENT.md](DEPLOYMENT.md) descreve a publicação. Requisitos completos preservados em [docs/PRODUCT_BRIEF.md](docs/PRODUCT_BRIEF.md).
+O acesso ao Supabase e Wikimedia foi bloqueado pelo proxy Cloud (403). Domínios foram salvos no rascunho de configuração, ainda dependem de aplicação. Nomes dos veículos são reais, atributos são fictícios, imagens permanecem placeholders identificados. Status detalhado em [PROJECT_STATUS.md](PROJECT_STATUS.md), publicação em [DEPLOYMENT.md](DEPLOYMENT.md).

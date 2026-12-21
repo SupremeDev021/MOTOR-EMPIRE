@@ -1,11 +1,17 @@
-# Design do jogo
+# Design V2
 
-O jogador começa como revendedor autônomo com R$ 30 mil e duas vagas. A diversão vem de observar preço, condição e custos antes de imobilizar capital. A moeda nunca pode ser sacada ou convertida em reais.
+Revendedor começa com R$ 30 mil e duas vagas. Precisa pesquisar preço, histórico, condição e custo financeiro antes de imobilizar capital. O saldo só existe no jogo e não pode ser sacado.
 
-Na demonstração, negócios terminam em minutos: negociar com Marina, comprar, revisar (8 s), anunciar, discutir com Rafael e aceitar a venda. Comprar concede 20 XP; reparar 25; vender 65; missão 30. Há 100 níveis derivados de XP e dez títulos. Expansão do pátio custa R$ 5 mil por duas vagas.
+O ciclo é pesquisar, conversar, avaliar risco, contratar diagnóstico quando necessário, comprar, reparar componentes selecionados, anunciar, negociar e vender. Agora há oportunidade ruim e prejuízo real após taxas; nenhuma marcação indica melhor lucro automaticamente. Componentes não mudam arbitrariamente depois da compra.
 
-Leilões duram 45 s e o NPC Augusto pode superar um lance após 6 s, até seu orçamento. O servidor reserva o total mais taxa e uma vaga; ao ser superado, libera o dinheiro. O encerramento ocorre por horário do servidor, no próximo tick de uma requisição.
+ME Bank torna o caixa uma decisão: crédito com aceite e tarifa, garantia vinculada, prazo econômico, multa, execução e renegociação limitada. Apoio de recuperação oferece trabalho NPC pequeno e limitado, sem apagar dívida. Estoque, imóvel, funcionários e marketing geram despesas.
 
-Os nomes dos modelos são reais por pedido do proprietário. Referências da Tabela ME e atributos de gameplay são fictícios. Não há lucro garantido, aleatoriedade paga ou espera monetizada. Missões atuais são conquistas únicas. Missões recorrentes, reputação, temporadas e eventos estão planejados.
+Leilões pessoais duram 90s, três NPCs com especializações e tetos finitos; lances finais estendem 15s até limite de cinco minutos. Caução exige dinheiro ou bem livre. Toda obrigação tem reserva de valor/capacidade. Arrematação cria contrato e transporte, com custos conhecidos. Sala online reúne sessões reais do mesmo servidor, sem NPC disfarçado de jogador.
 
-A negociação acontece em conversa com NPC identificado. O jogador escolhe perguntas rápidas ou envia uma proposta numérica; o NPC responde com base na condição, histórico e orçamento. Na compra, aceitar cobra preço + transferência; na venda, aceitar credita a proposta líquida da taxa. Sair da conversa não realiza negócio e o histórico pode ser reaberto durante a sessão.
+Oficina mostra grupos selecionáveis e só revela peças diagnosticadas. Reparo tem duração, custo e qualidade. Histórico de leilão e desconto de sinistro não somem ao recuperar. Grande monta virtual não pode circular e tem destino para peças; média monta precisa sanar estrutura/segurança. Classificação fictícia, sem equivalência jurídica.
+
+Um dia econômico = dez minutos. Até sete dias de despesas por ausência; relógio de leilões é real. XP/missões/títulos existentes continuam. Benefícios VIP não removem juros, dívidas ou limites e não dão lances prioritários. Planos ainda não são assinaturas efetivas.
+
+Cinco cenários opcionais de homologação: iniciante, endividado, lojista, leiloeiro e premium. São condições iniciais locais, sem ranking de produção ou transferência de capital. Produtos futuros não aparecem como operações financeiras funcionais.
+
+Escopo e pendências em PROJECT_STATUS.md; briefing integral em docs/GAMEPLAY_V2_BRIEF.md.
