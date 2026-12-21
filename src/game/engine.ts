@@ -1,3 +1,20 @@
+import { staffLevel } from "./v2/rules";
+import { scenarioAction } from "./v2/scenarios";
+import { postLedger } from "./accounting";
+import type { Simulation } from "./v2/types";
+import {
+  createSimulation,
+  simulationAction,
+  simulationTick,
+} from "./v2/simulation";
+import { proceduralCar } from "./v2/market";
+import { circulationBlocked } from "./v2/vehicles";
+import {
+  auctionFactory,
+  auctionAction,
+  auctionTick,
+  AuctionV2,
+} from "./v2/auctions";
 import { validateOffer } from "./offers";
 import {
   ensureConversation,
@@ -7,28 +24,20 @@ import {
 } from "./negotiation";
 import { money } from "./config";
 import { RULES } from "./config";
-import { Car, makeCar } from "./catalog";
+import { Car } from "./catalog";
 export type Entry = {
   id: number;
   at: number;
   description: string;
   amount: number;
   balance: number;
+  category?: string;
 };
-export type Auction = {
-  id: string;
-  car: Car;
-  ends: number;
-  bid: number;
-  reserved: number;
-  won: boolean;
-  closed: boolean;
-  participants: number;
-  npcBudget: number;
-  npcNext: number;
-  history: string[];
-};
+export type Auction = AuctionV2;
 export type Game = {
+  onlineReserved?: number;
+  onlineSlot?: boolean;
+  simulation: Simulation;
   cash: number;
   xp: number;
   capacity: number;
@@ -46,11 +55,13 @@ export type Game = {
   auction: Auction;
   started: number;
   demoTools: boolean;
+  scenarioTools?: boolean;
   plan: string;
   revision: number;
 };
-export function createGame(now = Date.now()): Game {
+export function createGame(now = Date.now(), seed = 12345): Game {
   return {
+    simulation: createSimulation(seed, now),
     cash: RULES.startingCash,
     xp: 0,
     capacity: RULES.capacity,
@@ -61,7 +72,12 @@ export function createGame(now = Date.now()): Game {
     wins: 0,
     claimed: [],
     cars: Array.from({ length: 100 }, (_, i) =>
-      makeCar((i % 10) * 10 + Math.floor(i / 10), `v${i}`),
+      proceduralCar(
+        (i % 10) * 10 + Math.floor(i / 10),
+        `v${i}`,
+        seed + i * 997,
+        now,
+      ),
     ),
     ledger: [
       {
@@ -75,19 +91,7 @@ export function createGame(now = Date.now()): Game {
     conversations: {},
     messages: ["Bem-vindo! Seu capital inicial já está disponível."],
     favorites: [],
-    auction: {
-      id: "a1",
-      car: makeCar(10, "lot1"),
-      ends: now + RULES.auctionMs,
-      bid: 900_000,
-      reserved: 0,
-      won: false,
-      closed: false,
-      participants: 4,
-      npcBudget: 980_000,
-      npcNext: 0,
-      history: ["Lote aberto por R$ 9.000"],
-    },
+    auction: auctionFactory(seed, now),
     started: now,
     demoTools: false,
     plan: "Gratuito",
@@ -98,75 +102,46 @@ const check = (ok: unknown, message: string) => {
   if (!ok) throw Error(message);
 };
 const garage = (g: Game) =>
-  g.cars.filter((c) => ["garage", "repair", "listed"].includes(c.status));
-function entry(g: Game, amount: number, description: string, now: number) {
-  check(Number.isSafeInteger(amount), "Valor inválido.");
-  check(g.cash + amount >= 0, "Saldo insuficiente.");
-  g.cash += amount;
-  g.ledger.unshift({
-    id: g.ledger.length + 1,
-    at: now,
-    description,
-    amount,
-    balance: g.cash,
-  });
-}
+  g.cars.filter((c) =>
+    ["garage", "repair", "listed", "transit"].includes(c.status),
+  );
+const entry = postLedger;
 export function tick(g: Game, now = Date.now()) {
-  for (const c of g.cars)
-    if (c.status === "repair" && c.repairEnd! <= now) {
-      c.status = "garage";
-      c.condition = Math.min(100, c.condition + 20);
-      c.market = Math.round(c.market * 1.08);
-      c.history.push("Revisão concluída");
-      g.repairs++;
-      g.xp += 25;
-      g.messages.unshift("Oficina: revisão concluída.");
-    }
-  const a = g.auction;
-  if (
-    !a.closed &&
-    a.reserved &&
-    a.npcNext > 0 &&
-    a.npcNext < a.ends &&
-    now >= a.npcNext &&
-    a.bid < a.npcBudget
-  ) {
-    a.bid += RULES.bidStep;
-    entry(g, a.reserved, "Liberação de reserva: lance superado por NPC", now);
-    a.reserved = 0;
-    a.npcNext = 0;
-    a.history.push("Augusto • NPC: novo lance de " + a.bid / 100 + " reais");
-    g.messages.unshift(
-      "Seu lance foi superado por Augusto • NPC. A reserva foi devolvida.",
-    );
-  }
-  if (!a.closed && a.ends <= now) {
-    a.closed = true;
-    if (a.reserved) {
-      a.won = true;
-      const c = {
-        ...a.car,
-        status: "garage" as const,
-        cost: a.bid,
-        expenses: Math.ceil((a.bid * RULES.auctionFee) / 100),
-        history: [...a.car.history, "Arrematado na demonstração"],
-      };
-      g.cars.push(c);
-      g.wins++;
-      g.buys++;
-      g.xp += 40;
-      g.messages.unshift(
-        "Leilão arrematado! Veículo transferido para a garagem.",
-      );
-      a.reserved = 0;
-    } else g.messages.unshift("Leilão encerrado sem lances seus.");
-  }
+  const stamp = () =>
+    [
+      g.cash,
+      g.simulation.day,
+      g.simulation.lastMarket,
+      g.simulation.completedJobs.length,
+      g.cars.filter((c) => c.status === "transit").length,
+      g.auction.reserved,
+      g.auction.closed,
+      g.auction.bid,
+      g.auction.ends,
+      g.auction.leading,
+    ].join("|");
+  const before = stamp();
+  simulationTick(g, now);
+  auctionTick(g, now);
+  g.messages = g.messages.slice(0, 60);
+  if (stamp() !== before) g.revision++;
 }
 export type Action = {
   type: string;
   carId?: string;
   amount?: number;
   choice?: string;
+  term?: number;
+  componentIds?: string[];
+  settings?: {
+    name?: string;
+    city?: string;
+    specialty?: string;
+    accent?: string;
+    targetMargin?: number;
+    discountLimit?: number;
+    marketing?: number;
+  };
 };
 // Mutate a private copy; callers commit only on success. All prices derive from server state.
 export function act(original: Game, a: Action, now = Date.now()): Game {
@@ -175,7 +150,18 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
   const c = g.cars.find((c) => c.id === a.carId);
   const amount = a.amount;
   const space = () =>
-    garage(g).length + (g.auction.reserved ? 1 : 0) < g.capacity;
+    garage(g).length +
+      (g.onlineSlot ? 1 : 0) +
+      (g.auction.leading && !g.auction.collected ? 1 : 0) <
+    g.capacity;
+  if (
+    scenarioAction(g, a, now) ||
+    simulationAction(g, a, now) ||
+    auctionAction(g, a, now)
+  ) {
+    g.revision++;
+    return g;
+  }
   switch (a.type) {
     case "favorite":
       check(c, "Veículo inexistente.");
@@ -207,7 +193,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
         );
       } else
         g.messages.unshift(
-          `Marina • NPC: Já considerei o estado do carro. Aceito a partir de ${money(c!.negotiationFloor)}. Sem pressa: analise sua margem.`,
+          `Marina • NPC: Essa proposta não atende à minha margem. Considere a procura pelo modelo e os custos antes de insistir. Não posso garantir desconto.`,
         );
       {
         const chat = ensureConversation(g, c!, "buy", now);
@@ -252,16 +238,19 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       g.xp += 20;
       break;
     case "repair":
-      check(c?.status === "garage", "Veículo indisponível para reparo.");
-      check(c!.condition < 100, "Veículo já revisado.");
-      entry(g, -RULES.repairCost, "Revisão geral", now);
-      c!.expenses += RULES.repairCost;
-      c!.status = "repair";
-      c!.repairEnd = now + RULES.repairMs;
-      c!.history.push("Entrada na oficina");
-      break;
+      throw Error(
+        "Use a oficina: diagnostique os componentes e selecione os reparos.",
+      );
     case "list":
       check(c?.status === "garage", "Veículo indisponível para anúncio.");
+      check(
+        !c!.loanLien && !c!.auctionLien,
+        "Veículo vinculado a garantia ou penhor. Quite/libere o vínculo.",
+      );
+      check(
+        !circulationBlocked(c!),
+        "Restrições estruturais/de segurança impedem anúncio. Diagnostique e recupere os componentes ou destine a peças.",
+      );
       check(
         Number.isSafeInteger(amount) &&
           amount! >= c!.market * 0.5 &&
@@ -272,7 +261,25 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       c!.expenses += RULES.listingFee;
       c!.listingRound = (c!.listingRound ?? 0) + 1;
       c!.asking = amount;
-      c!.offer = Math.min(amount!, Math.round(c!.market * 0.97));
+      const saleDemand = Math.min(
+        100,
+        c!.demand +
+          Math.min(
+            15,
+            staffLevel(g.simulation.company.employees, "seller") * 5,
+          ) +
+          (g.simulation.company.city === c!.location ? 3 : 0) +
+          (g.simulation.company.specialty === "Populares" &&
+          c!.modelId.endsWith("0")
+            ? 2
+            : 0),
+      );
+      c!.saleCeiling = Math.round(
+        c!.market * (0.8 + (saleDemand / 100) * 0.16) +
+          g.simulation.company.marketing * 0.2,
+      );
+      c!.offer = Math.min(amount!, Math.round(c!.saleCeiling * 0.96));
+      c!.offerExpires = now + 180_000;
       c!.status = "listed";
       ensureConversation(g, c!, "sell", now);
       g.messages.unshift(
@@ -286,8 +293,8 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
         c!.offer!,
         Math.min(
           c!.asking!,
-          amount ?? Math.round(c!.market * 0.99),
-          Math.round(c!.market * 0.99),
+          amount ?? c!.saleCeiling ?? Math.round(c!.market * 0.94),
+          c!.saleCeiling ?? Math.round(c!.market * 0.94),
         ),
       );
       {
@@ -324,6 +331,15 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       break;
     case "sell":
       check(c?.status === "listed" && c!.offer, "Não há proposta disponível.");
+      check(!c!.loanLien && !c!.auctionLien, "Garantia impede a venda.");
+      check(
+        !circulationBlocked(c!),
+        "Restrição de segurança/estrutura impede concluir a venda.",
+      );
+      check(
+        !c!.offerExpires || c!.offerExpires > now,
+        "Proposta expirada. Retire e republique para receber novo cliente.",
+      );
       {
         const fee = Math.ceil((c!.offer! * RULES.saleFee) / 100);
         entry(g, c!.offer! - fee, "Venda para NPC (líquida de taxa)", now);
@@ -350,12 +366,32 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
         }
         c!.expenses += fee;
         g.profit += c!.offer! - c!.cost - c!.expenses;
+        c!.saleProceeds = c!.offer!;
+        g.simulation.revenue += c!.offer!;
         c!.status = "sold";
         c!.history.push("Transferido para Rafael • NPC");
         g.sales++;
         g.xp += 65;
       }
       break;
+    case "scrap": {
+      check(c?.status === "garage", "Veículo indisponível.");
+      check(!c!.loanLien && !c!.auctionLien, "Garantia impede destinação.");
+      check(
+        c!.damageClass === "grande",
+        "Descarte restrito a veículos de grande monta nesta etapa.",
+      );
+      const proceeds = Math.floor(c!.market * 0.35);
+      entry(g, proceeds, "ME Peças • destinação de salvado", now, "salvage");
+      g.profit += proceeds - c!.cost - c!.expenses;
+      c!.saleProceeds = proceeds;
+      c!.status = "scrapped";
+      c!.history.push(
+        "Destinação para peças/descarte virtual, sem apagar origem",
+      );
+      g.xp += 15;
+      break;
+    }
     case "upgrade":
       check(g.capacity < 20, "Capacidade máxima atingida.");
       entry(g, -RULES.upgradeCost, "Ampliação do pátio (+2 vagas)", now);
@@ -382,43 +418,6 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       g.xp += 30;
       break;
     }
-    case "bid": {
-      const lot = g.auction;
-      check(!lot.closed, "Leilão encerrado.");
-      check(lot.reserved || space(), "Garagem cheia.");
-      const bid = lot.bid + RULES.bidStep;
-      const reserved = bid + Math.ceil((bid * RULES.auctionFee) / 100);
-      entry(
-        g,
-        -(reserved - lot.reserved),
-        "Reserva de lance e taxa de arrematação",
-        now,
-      );
-      lot.bid = bid;
-      lot.reserved = reserved;
-      lot.npcNext = now + RULES.npcBidDelayMs;
-      lot.history.push(`Seu lance: ${bid / 100} reais`);
-      break;
-    }
-    case "new-auction":
-      check(g.auction.closed, "Aguarde o encerramento atual.");
-      {
-        const i = g.wins + g.buys + 1;
-        g.auction = {
-          id: `a${now}`,
-          car: makeCar((i % 10) * 10, `lot${now}`),
-          ends: now + RULES.auctionMs,
-          bid: 900_000 + i * 20_000,
-          reserved: 0,
-          won: false,
-          closed: false,
-          participants: 3 + (i % 5),
-          npcBudget: 980_000 + i * 20_000,
-          npcNext: 0,
-          history: ["Novo lote aberto"],
-        };
-      }
-      break;
     case "demo-plan":
       check(
         g.demoTools,

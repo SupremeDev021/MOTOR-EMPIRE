@@ -1,4 +1,5 @@
 "use client";
+import { DEMO_SCENARIOS } from "@/game/v2/scenario-labels";
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState, useCallback } from "react";
 import {
@@ -30,6 +31,14 @@ import {
 import Link from "next/link";
 import { Brand } from "./Brand";
 import Modal from "./Modal";
+import BankPanel from "./v2/BankPanel";
+import AuctionPanel from "./v2/AuctionPanel";
+import ShopPanel from "./v2/ShopPanel";
+import WorkshopPanel from "./v2/WorkshopPanel";
+import WorkshopHub from "./v2/WorkshopHub";
+import { debt } from "@/game/v2/bank";
+import { circulationBlocked } from "@/game/v2/vehicles";
+import { parseBRL, maskBRL } from "@/game/currency";
 import NegotiationChat, { conversationKey } from "./NegotiationChat";
 import { Game, Action } from "@/game/engine";
 import { Car, catalog, modelOf } from "@/game/catalog";
@@ -63,6 +72,11 @@ export default function GameClient() {
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Todas");
+  const [minYear, setMinYear] = useState(0),
+    [maxKm, setMaxKm] = useState(0),
+    [maxPrice, setMaxPrice] = useState(""),
+    [marketOrigin, setMarketOrigin] = useState("Todas"),
+    [order, setOrder] = useState("recent");
   const [budget, setBudget] = useState(false);
   const [fav, setFav] = useState(false);
   const [page, setPage] = useState(0);
@@ -152,7 +166,13 @@ export default function GameClient() {
     setSelected(c.id);
     setAmount(
       String(
-        Math.round((c.status === "market" ? c.price * 0.95 : c.market) / 100),
+        Math.round(
+          (c.status === "market"
+            ? c.price * 0.95
+            : ((c.cost + c.expenses) *
+                (100 + (g?.simulation.company.targetMargin ?? 12))) /
+              100) / 100,
+        ),
       ),
     );
   }
@@ -166,30 +186,36 @@ export default function GameClient() {
       </main>
     );
   const owned = g.cars.filter((c) =>
-    ["garage", "repair", "listed"].includes(c.status),
+    ["garage", "repair", "listed", "transit"].includes(c.status),
   );
   const stock = owned.reduce((s, c) => s + c.market, 0);
-  const net = g.cash + stock + g.auction.reserved;
+  const net =
+    g.cash + stock + g.auction.reserved + (g.onlineReserved ?? 0) - debt(g);
   const car = g.cars.find((c) => c.id === selected);
-  const filtered = g.cars.filter(
-    (c) =>
-      c.status === "market" &&
-      (tab !== "Repasses" || c.origin === "Repasse") &&
-      (!query ||
-        `${modelOf(c).brand} ${modelOf(c).name}`
-          .toLowerCase()
-          .includes(query.toLowerCase())) &&
-      (category === "Todas" || modelOf(c).category === category) &&
-      (!budget || c.price + RULES.transferFee <= g.cash) &&
-      (!fav || g.favorites.includes(c.id)),
-  );
-  const countdown = Math.max(
-    0,
-    Math.ceil((g.auction.ends - (now || g.started)) / 1000),
-  );
+  const filtered = g.cars
+    .filter(
+      (c) =>
+        (c.status === "market" || (fav && c.status === "withdrawn")) &&
+        (!minYear || c.year >= minYear) &&
+        (!maxKm || c.km <= maxKm) &&
+        (!parseBRL(maxPrice) || c.price <= parseBRL(maxPrice)!) &&
+        (marketOrigin === "Todas" || c.origin === marketOrigin) &&
+        (tab !== "Repasses" || c.origin === "Repasse") &&
+        (!query ||
+          `${modelOf(c).brand} ${modelOf(c).name}`
+            .toLowerCase()
+            .includes(query.toLowerCase())) &&
+        (category === "Todas" || modelOf(c).category === category) &&
+        (!budget || c.price + RULES.transferFee <= g.cash) &&
+        (!fav || g.favorites.includes(c.id)),
+    )
+    .sort((a, b) =>
+      order === "price"
+        ? a.price - b.price
+        : (b.createdAt ?? 0) - (a.createdAt ?? 0),
+    );
   function card(c: Car) {
     const m = modelOf(c);
-    const margin = c.market - c.price - RULES.transferFee;
     return (
       <article className="car-card" key={c.id}>
         <div className={`car-art art-${Number(c.modelId.slice(1)) % 3}`}>
@@ -251,7 +277,7 @@ export default function GameClient() {
             <span className="discount">
               <TrendingUp size={13} />
               {c.status === "market"
-                ? `${Math.round((1 - c.price / c.market) * 100)}% abaixo`
+                ? "Analise o histórico"
                 : `${c.condition}% condição`}
             </span>
           </div>
@@ -259,7 +285,7 @@ export default function GameClient() {
             <span>
               {c.status === "market" ? (
                 <>
-                  Margem bruta <b>{money(margin)}</b>
+                  Vendedor NPC <b>{c.seller?.profile ?? c.origin}</b>
                 </>
               ) : (
                 <>
@@ -293,7 +319,7 @@ export default function GameClient() {
               className={tab === label ? "active" : ""}
             >
               <Icon size={18} />
-              {label}
+              {label === "Financeiro" ? "ME Bank" : label}
               {label === "Leilões" && !g.auction.closed && (
                 <i className="live-dot" />
               )}
@@ -362,7 +388,11 @@ export default function GameClient() {
                     : "CENTRAL DO JOGADOR"}
               </span>
               <h1>
-                {tab === "Visão geral" ? "Seu império começa aqui." : tab}
+                {tab === "Visão geral"
+                  ? "Seu império começa aqui."
+                  : tab === "Financeiro"
+                    ? "ME Bank"
+                    : tab}
               </h1>
               <p>
                 {tab === "Marketplace"
@@ -410,12 +440,37 @@ export default function GameClient() {
           )}
           {tab === "Visão geral" && (
             <>
+              {g.scenarioTools && (
+                <section className="panel">
+                  <h3>Cenários de homologação</h3>
+                  <p>
+                    {g.simulation.scenarioName ??
+                      "Escolha uma vez, antes da primeira operação. Capital exclusivo desta demo; não é transferido para contas reais."}
+                  </p>
+                  {!g.simulation.scenarioName && (
+                    <div className="filter-row">
+                      {DEMO_SCENARIOS.map(([id, label]) => (
+                        <button
+                          key={id}
+                          className="button subtle"
+                          disabled={busy || g.ledger.length !== 1}
+                          onClick={() =>
+                            run({ type: "demo-scenario", choice: id })
+                          }
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
               <div className="stats-grid">
                 {[
                   [
                     "Patrimônio líquido",
                     money(net),
-                    "Saldo + estoque + reservas",
+                    "Saldo + estoque + reservas − dívidas",
                   ],
                   [
                     "Saldo disponível",
@@ -424,7 +479,11 @@ export default function GameClient() {
                   ],
                   [
                     "Lucro realizado",
-                    money(g.profit),
+                    money(
+                      g.profit -
+                        g.simulation.operatingPaid -
+                        g.simulation.interestPaid,
+                    ),
                     "Todas as taxas incluídas",
                   ],
                   [
@@ -503,12 +562,13 @@ export default function GameClient() {
                   <span className="eyebrow">TABELA ME / BOLETIM</span>
                   <h2>O popular continua em alta.</h2>
                   <p>
-                    Índice fictício da demonstração. Demanda e referência variam
-                    entre modelos; eventos econômicos dinâmicos serão
-                    adicionados em uma próxima etapa.
+                    Índice fictício da demonstração. Preço pedido não garante
+                    margem. Demanda e referência variam entre modelos; eventos
+                    econômicos dinâmicos serão adicionados em uma próxima etapa.
                   </p>
                   <small>
-                    100 modelos reais · Valores e atributos simulados
+                    100 modelos reais · Defeitos predefinidos, preços variáveis
+                    e concorrência
                   </small>
                 </section>
               </div>
@@ -572,11 +632,89 @@ export default function GameClient() {
                   <Heart size={15} /> Favoritos
                 </button>
               </section>
+              <div className="advanced-filters">
+                <label>
+                  Origem
+                  <select
+                    value={marketOrigin}
+                    onChange={(e) => {
+                      setMarketOrigin(e.target.value);
+                      setPage(0);
+                    }}
+                  >
+                    {[
+                      "Todas",
+                      "Particular",
+                      "Repasse",
+                      "Frota",
+                      "Importado",
+                      "Colecionável",
+                    ].map((v) => (
+                      <option key={v}>{v}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Preço máximo
+                  <input
+                    aria-label="Preço máximo"
+                    inputMode="decimal"
+                    placeholder="R$ sem limite"
+                    value={maxPrice}
+                    onChange={(e) => {
+                      setMaxPrice(maskBRL(e.target.value));
+                      setPage(0);
+                    }}
+                  />
+                </label>
+                <label>
+                  Ano mínimo
+                  <input
+                    type="number"
+                    min="1950"
+                    max="2026"
+                    value={minYear || ""}
+                    onChange={(e) => {
+                      setMinYear(Number(e.target.value));
+                      setPage(0);
+                    }}
+                  />
+                </label>
+                <label>
+                  Km máximo
+                  <input
+                    type="number"
+                    min="0"
+                    value={maxKm || ""}
+                    onChange={(e) => {
+                      setMaxKm(Number(e.target.value));
+                      setPage(0);
+                    }}
+                  />
+                </label>
+                <label>
+                  Ordenar
+                  <select
+                    value={order}
+                    onChange={(e) => setOrder(e.target.value)}
+                  >
+                    <option value="recent">Mais recentes</option>
+                    <option value="price">Menor preço</option>
+                  </select>
+                </label>
+              </div>
+              <div className="market-events">
+                <strong>Mercado em movimento</strong>
+                <p>
+                  {g.simulation.marketEvents[0] ??
+                    "Anúncios gerados no servidor. Concorrentes NPC podem comprar; atualizar a página não recria as ofertas."}
+                </p>
+              </div>
               <div className="section-heading">
                 <h2>Encontre seu próximo negócio</h2>
                 <span>
-                  {page * 9 + 1}–{Math.min(page * 9 + 9, filtered.length)} de{" "}
-                  {filtered.length}
+                  {filtered.length ? page * 9 + 1 : 0}–
+                  {Math.min(page * 9 + 9, filtered.length)} de {filtered.length}
                 </span>
               </div>
               <div className="car-grid">
@@ -603,13 +741,11 @@ export default function GameClient() {
               </div>
             </>
           )}
-          {(tab === "Minha garagem" || tab === "Oficina") && (
+          {tab === "Minha garagem" && (
             <>
               <div className="section-heading">
                 <h2>
-                  {tab === "Oficina"
-                    ? "Cuide do próximo negócio"
-                    : "Seus veículos"}{" "}
+                  Seus veículos{" "}
                   <span>
                     {owned.length} / {g.capacity} VAGAS
                   </span>
@@ -618,16 +754,6 @@ export default function GameClient() {
                   Comprar veículo <Plus size={16} />
                 </button>
               </div>
-              {tab === "Oficina" && (
-                <div className="panel">
-                  <h3>Revisão geral • {money(RULES.repairCost)}</h3>
-                  <p>
-                    8 segundos na demonstração · +20 pontos de condição (até
-                    100%) · valorização de 8%. O custo pode superar o retorno.
-                    Abra um veículo disponível para iniciar.
-                  </p>
-                </div>
-              )}
               <div className="car-grid">{owned.map(card)}</div>
               {!owned.length && (
                 <div className="empty">
@@ -644,118 +770,17 @@ export default function GameClient() {
               )}
             </>
           )}
+          {tab === "Oficina" && <WorkshopHub g={g} busy={busy} run={run} />}
           {tab === "Leilões" && (
-            <div className="auction-layout">
-              <section className="auction-stage">
-                <span className="pill">
-                  {g.auction.closed ? "ENCERRADO" : "LEILÃO DEMONSTRAÇÃO"}
-                </span>
-                <img src={modelOf(g.auction.car).image} alt="Veículo do lote" />
-                <h2>
-                  {modelOf(g.auction.car).brand} {modelOf(g.auction.car).name}
-                </h2>
-                <p>
-                  {g.auction.car.year} · {g.auction.car.condition}% de condição
-                  · Documentação regular
-                </p>
-              </section>
-              <section className="panel auction-bids">
-                <span className="eyebrow">
-                  LOTE {g.auction.id} / PREÇO ABERTO
-                </span>
-                <h2>
-                  {g.auction.closed
-                    ? "Resultado do lote"
-                    : "O próximo lance é seu."}
-                </h2>
-                <p>
-                  Encerramento em{" "}
-                  <strong>
-                    {g.auction.closed ? "Encerrado" : `${countdown}s`}
-                  </strong>
-                </p>
-                <small>LANCE ATUAL</small>
-                <strong className="big-money">{money(g.auction.bid)}</strong>
-                <p>
-                  Taxa de arrematação: {RULES.auctionFee}% · Transporte incluído
-                  neste lote. Uma vaga será reservada.
-                </p>
-                <button
-                  className="button primary"
-                  disabled={busy || g.auction.closed}
-                  onClick={() => run({ type: "bid" })}
-                >
-                  Dar lance de {money(g.auction.bid + RULES.bidStep)}{" "}
-                  <Gavel size={18} />
-                </button>
-                {g.auction.reserved > 0 && (
-                  <p className="green">
-                    Você lidera · {money(g.auction.reserved)} reservados com a
-                    taxa.
-                  </p>
-                )}
-                {g.auction.closed && (
-                  <>
-                    <p>
-                      {g.auction.won
-                        ? "Arrematado! Confira a garagem."
-                        : "Você não arrematou este lote."}
-                    </p>
-                    <button
-                      className="button subtle"
-                      onClick={() => run({ type: "new-auction" })}
-                      disabled={busy}
-                    >
-                      Abrir próximo lote
-                    </button>
-                  </>
-                )}
-                <p className="muted">
-                  Augusto • NPC pode cobrir seu lance após 6 segundos, até seu
-                  orçamento secreto. Reservas são devolvidas ao ser superado.
-                  Sem lance automático ou Realtime nesta versão. O servidor
-                  liquida o lote no primeiro acesso após o prazo.
-                </p>
-                <details>
-                  <summary>Histórico de lances</summary>
-                  {g.auction.history.map((h, i) => (
-                    <p key={i}>{h}</p>
-                  ))}
-                </details>
-              </section>
-            </div>
+            <AuctionPanel
+              g={g}
+              busy={busy}
+              run={run}
+              now={now}
+              refresh={refresh}
+            />
           )}
-          {tab === "Minha loja" && (
-            <section className="panel shop-panel">
-              <Building2 size={50} />
-              <span className="eyebrow">SEU ENDEREÇO NO MERCADO</span>
-              <h2>
-                {g.capacity === 2
-                  ? "Revendedor autônomo"
-                  : g.capacity < 8
-                    ? "Pequeno pátio"
-                    : "Loja de veículos"}
-              </h2>
-              <p>
-                {g.capacity} vagas · {owned.length} ocupadas · {g.sales} vendas
-                concluídas
-              </p>
-              <p>
-                Uma expansão adiciona duas vagas por {money(RULES.upgradeCost)}.
-                A demonstração não cobra aluguel ou salários.
-              </p>
-              <button
-                className="button primary"
-                disabled={busy || g.capacity >= 20}
-                onClick={() => run({ type: "upgrade" })}
-              >
-                Ampliar meu pátio <Plus size={18} />
-              </button>
-              <p className="muted">
-                Equipe e concessionárias avançadas: futuras atualizações.
-              </p>
-            </section>
-          )}
+          {tab === "Minha loja" && <ShopPanel g={g} busy={busy} run={run} />}
           {(tab === "Missões" || tab === "Conquistas") && (
             <div className="mission-grid">
               {[
@@ -800,72 +825,7 @@ export default function GameClient() {
               ))}
             </div>
           )}
-          {tab === "Financeiro" && (
-            <>
-              <div className="stats-grid">
-                {[
-                  ["Saldo", g.cash],
-                  ["Estoque estimado", stock],
-                  ["Lucro realizado", g.profit],
-                  ["Reservado em leilão", g.auction.reserved],
-                ].map(([n, v]) => (
-                  <div className="stat" key={n}>
-                    <span>{n}</span>
-                    <strong>{money(Number(v))}</strong>
-                  </div>
-                ))}
-              </div>
-              <section className="panel">
-                <h2>Evolução do saldo</h2>
-                <div className="chart" aria-label="Histórico do saldo">
-                  {g.ledger
-                    .slice(0, 20)
-                    .reverse()
-                    .map((l) => (
-                      <div
-                        key={l.id}
-                        title={`${l.description}: ${money(l.balance)}`}
-                        style={{
-                          height: `${Math.max(3, (l.balance / Math.max(...g.ledger.map((x) => x.balance))) * 100)}%`,
-                        }}
-                      />
-                    ))}
-                </div>
-                <p className="muted">
-                  Saldo após cada operação. Patrimônio = saldo + Tabela ME dos
-                  veículos em estoque + reservas.
-                </p>
-              </section>
-              <section className="panel ledger">
-                <h2>Seu dinheiro, movimento por movimento.</h2>
-                <div className="table-scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Operação</th>
-                        <th>Horário</th>
-                        <th>Valor</th>
-                        <th>Saldo após</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {g.ledger.map((l) => (
-                        <tr key={l.id}>
-                          <td>{l.description}</td>
-                          <td>{new Date(l.at).toLocaleTimeString("pt-BR")}</td>
-                          <td className={l.amount > 0 ? "green" : "muted"}>
-                            {l.amount > 0 ? "+" : ""}
-                            {money(l.amount)}
-                          </td>
-                          <td>{money(l.balance)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            </>
-          )}
+          {tab === "Financeiro" && <BankPanel g={g} busy={busy} run={run} />}
           {tab === "Clube VIP" && (
             <>
               <div className="panel vip-intro">
@@ -1078,6 +1038,12 @@ export default function GameClient() {
                 </details>
                 {car.status === "market" && (
                   <section className="negotiation-entry">
+                    <details>
+                      <summary>
+                        Solicitar vistoria e consultar sistemas (serviço pago)
+                      </summary>
+                      <WorkshopPanel g={g} car={car} busy={busy} run={run} />
+                    </details>
                     <h3>Converse com Marina • Vendedora NPC</h3>
                     <button
                       className="button primary full"
@@ -1101,13 +1067,15 @@ export default function GameClient() {
                 )}
                 {car.status === "garage" && (
                   <>
-                    <button
-                      className="button subtle full"
-                      disabled={busy}
-                      onClick={() => run({ type: "repair", carId: car.id })}
-                    >
-                      Revisão geral · {money(RULES.repairCost)}
-                    </button>
+                    <WorkshopPanel g={g} car={car} busy={busy} run={run} />
+                    {(car.loanLien ||
+                      car.auctionLien ||
+                      circulationBlocked(car)) && (
+                      <p className="inline-error">
+                        Anúncio bloqueado por garantia, penhor ou restrição
+                        estrutural/de segurança.
+                      </p>
+                    )}
                     <label className="input-label">
                       Preço do anúncio (R$)
                       <input
@@ -1123,7 +1091,12 @@ export default function GameClient() {
                     </p>
                     <button
                       className="button primary full"
-                      disabled={busy}
+                      disabled={
+                        busy ||
+                        !!car.loanLien ||
+                        !!car.auctionLien ||
+                        circulationBlocked(car)
+                      }
                       onClick={() =>
                         run({
                           type: "list",
@@ -1137,25 +1110,22 @@ export default function GameClient() {
                   </>
                 )}
                 {car.status === "repair" && (
-                  <div className="panel">
-                    <Wrench />
-                    <h3>Seu veículo está na oficina.</h3>
+                  <WorkshopPanel g={g} car={car} busy={busy} run={run} />
+                )}
+                {car.status === "transit" && (
+                  <section className="panel">
+                    <h3>Transporte em andamento</h3>
                     <p>
-                      Conclusão em{" "}
-                      {Math.max(
-                        0,
-                        Math.ceil((car.repairEnd! - (now || g.started)) / 1000),
-                      )}{" "}
-                      segundos. O servidor confirma o resultado.
+                      Guincho/entrega contratada. Disponibilidade prevista:{" "}
+                      {new Date(car.transportEnd!).toLocaleTimeString("pt-BR")}.
                     </p>
-                    <progress
-                      max={RULES.repairMs}
-                      value={Math.max(
-                        0,
-                        RULES.repairMs - (car.repairEnd! - (now || g.started)),
-                      )}
-                    />
-                  </div>
+                  </section>
+                )}
+                {car.status === "withdrawn" && (
+                  <p>
+                    Este anúncio foi negociado por um concorrente NPC e está
+                    encerrado.
+                  </p>
                 )}
                 {car.status === "listed" && (
                   <section className="negotiation-entry">

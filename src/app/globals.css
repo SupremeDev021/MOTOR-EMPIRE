@@ -2570,3 +2570,578 @@ td:first-child {
 .chat-offer-form input[aria-invalid="true"] {
   border-color: #b07852;
 }
+/* V2 business simulation modules */
+.v2-panel {
+  min-width: 0;
+}
+.v2-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.v2-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+.v2-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+.v2-checkbox {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  color: #b7c7b7;
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 18px 0;
+}
+.v2-checkbox input {
+  margin-top: 4px;
+  accent-color: var(--green);
+  flex-shrink: 0;
+}
+.bank-hero,
+.shop-hero {
+  background: linear-gradient(120deg, #14372d, #12221d);
+  border: 1px solid #3c5c47;
+  border-radius: 12px;
+  padding: 30px;
+  display: flex;
+  gap: 25px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.bank-hero h2,
+.shop-hero h2 {
+  font-size: 30px;
+  margin: 13px 0 10px;
+}
+.bank-hero p,
+.shop-hero p {
+  margin: 0;
+}
+.bank-hero > svg,
+.shop-hero > svg {
+  color: var(--green);
+  flex-shrink: 0;
+}
+.shop-hero {
+  justify-content: flex-start;
+}
+.shop-hero.accent-gold {
+  background: linear-gradient(120deg, #42351d, #201b13);
+  border-color: #7d6034;
+}
+.shop-hero.accent-blue {
+  background: linear-gradient(120deg, #173445, #132028);
+  border-color: #345e77;
+}
+.shop-monogram {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  background: #ffffff0b;
+  border: 1px solid #ffffff20;
+  border-radius: 15px;
+  font-size: 25px;
+}
+.contract-quote {
+  margin-top: 20px;
+  border: 1px solid #466742;
+  background: #9dcc6910;
+  border-radius: 8px;
+  padding: 20px;
+}
+.contract-quote dl,
+.financial-dl {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+}
+.contract-quote dl > div,
+.financial-dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+}
+.financial-dl dt,
+.contract-quote dt {
+  color: var(--muted);
+}
+dd {
+  margin: 0;
+  text-align: right;
+}
+.contract-quote p {
+  font-size: 11px;
+}
+.manager-messages {
+  display: grid;
+  gap: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.manager-messages p {
+  background: #1d3029;
+  border-radius: 8px;
+  padding: 14px;
+  margin: 0;
+  font-size: 12px;
+}
+.bank-panel hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 25px 0;
+}
+.loan-card {
+  border-top: 1px solid #3b4b38;
+  margin-top: 22px;
+  padding-top: 6px;
+}
+.loan-card h3 {
+  margin: 0;
+}
+.pill-inline {
+  display: inline-block;
+  border: 1px solid #49613e;
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 10px;
+  color: var(--green);
+}
+.bill-row {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 15px 0;
+  font-size: 12px;
+}
+.bill-row > span {
+  flex: 1;
+}
+.bill-row small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.bill-row .button {
+  font-size: 10px;
+  padding: 8px 12px;
+}
+.employee-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.employee-card {
+  border: 1px solid var(--line);
+  background: #162019;
+  border-radius: 9px;
+  padding: 19px;
+}
+.employee-card h3 {
+  font-size: 20px;
+  margin-top: 16px;
+}
+.employee-card p {
+  font-size: 11px;
+}
+.employee-card > strong {
+  font-size: 13px;
+  color: #cfdfbf;
+}
+.employee-card .button {
+  width: 100%;
+  font-size: 11px;
+  padding: 11px;
+}
+.employee-row {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.employee-row > div {
+  flex: 1;
+}
+.employee-row p {
+  font-size: 11px;
+  margin: 6px 0 0;
+}
+.premise-card {
+  padding: 20px;
+  background: #21311b33;
+  border: 1px solid #4f674033;
+  border-radius: 8px;
+  margin: 25px 0;
+}
+.premise-card > svg {
+  color: var(--green);
+  margin-bottom: 15px;
+}
+.premise-card p {
+  font-size: 12px;
+}
+.advanced-filters {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin: 15px 0;
+}
+.advanced-filters label {
+  display: grid;
+  gap: 6px;
+  font-size: 9px;
+  color: var(--muted);
+}
+.advanced-filters input,
+.advanced-filters select {
+  width: 100%;
+  font-size: 11px;
+  padding: 10px;
+}
+.market-events {
+  border: 1px solid #334c35;
+  background: #111f15;
+  padding: 12px 15px;
+  border-radius: 7px;
+  font-size: 10px;
+}
+.market-events strong {
+  color: var(--green);
+  font-size: 10px;
+}
+.market-events p {
+  margin: 6px 0 0;
+  font-size: 11px;
+}
+.v2-section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 25px 0 15px;
+}
+.v2-section-title > svg {
+  color: var(--green);
+}
+.v2-section-title h2 {
+  margin: 7px 0 0;
+  font-size: 24px;
+}
+.workshop-panel > p {
+  font-size: 12px;
+  line-height: 1.8;
+}
+.damage-warning {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 15px;
+  border: 1px solid #af7e3b50;
+  background: #9f6a1515;
+  border-radius: 8px;
+  margin: 18px 0;
+  color: #e0bd79;
+}
+.damage-warning > svg {
+  flex-shrink: 0;
+}
+.damage-warning p {
+  font-size: 11px;
+  color: #c0ad88;
+  margin: 5px 0 0;
+}
+.vehicle-diagram {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: radial-gradient(ellipse at 30% 50%, #234e3444, transparent);
+  padding: 15px;
+  margin: 20px 0;
+}
+.vehicle-diagram svg {
+  width: 100%;
+  max-height: 240px;
+}
+.diagram-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.diagram-buttons button {
+  padding: 10px 8px;
+  font-size: 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #16271d;
+}
+.diagram-buttons .selected {
+  border-color: var(--green);
+  color: var(--green);
+  background: #273c26;
+}
+.diagnosis-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+.diagnosis-controls .button {
+  font-size: 10px;
+  padding: 10px 12px;
+}
+.component-list {
+  display: grid;
+  gap: 8px;
+}
+.component-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  background: #162019;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 12px;
+}
+.component-row label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex: 1;
+  font-size: 12px;
+}
+.component-row input {
+  accent-color: var(--green);
+}
+.component-row small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 5px;
+  line-height: 1.7;
+}
+.component-row > span {
+  font-size: 10px;
+  color: #b6c9aa;
+  text-align: right;
+}
+.repair-quote {
+  background: #1c2d2044;
+  border: 1px solid #42673a44;
+  padding: 18px;
+  border-radius: 8px;
+  margin: 18px 0;
+}
+.repair-quote p {
+  font-size: 11px;
+}
+.workshop-panel > details {
+  margin: 20px 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.workshop-panel details p {
+  font-size: 11px;
+}
+.auction-mode {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.auction-mode button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: #152019;
+}
+.auction-mode .selected {
+  color: var(--green);
+  border-color: #709855;
+  background: #22381d;
+}
+.auction-clock {
+  font-size: 34px;
+  color: var(--gold);
+  margin: 20px 0;
+}
+.auction-clock small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+.bidder-list {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  text-align: left;
+}
+.bidder-list > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.bidder-list small {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.auction-history {
+  max-height: 300px;
+  overflow-y: auto;
+}
+.auction-history p {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.online-auction img {
+  width: 100%;
+  max-height: 250px;
+  object-fit: contain;
+}
+.online-auction .big-money {
+  display: block;
+  font-size: 35px;
+  color: var(--green);
+  margin: 20px 0;
+}
+.online-auction .button {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+.v2-auction .damage-warning {
+  text-align: left;
+}
+.media-label {
+  display: block;
+  font-size: 8px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+@media (max-width: 1100px) {
+  .employee-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .v2-columns {
+    grid-template-columns: 1fr;
+  }
+  .advanced-filters {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .bank-hero,
+  .shop-hero {
+    padding: 22px;
+    gap: 14px;
+  }
+  .bank-hero h2,
+  .shop-hero h2 {
+    font-size: 25px;
+  }
+  .bank-hero > svg {
+    display: none;
+  }
+  .shop-monogram {
+    display: none;
+  }
+  .v2-form-row {
+    grid-template-columns: 1fr;
+  }
+  .v2-actions .button {
+    font-size: 11px;
+    flex: 1 1 45%;
+    padding: 12px;
+  }
+  .employee-grid {
+    grid-template-columns: 1fr;
+  }
+  .employee-row {
+    flex-wrap: wrap;
+  }
+  .employee-row > div {
+    flex-basis: 100%;
+  }
+  .employee-row > .button {
+    flex: 1;
+    font-size: 10px;
+  }
+  .advanced-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .vehicle-diagram {
+    grid-template-columns: 1fr;
+  }
+  .vehicle-diagram svg {
+    max-height: 150px;
+  }
+  .diagram-buttons {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .diagram-buttons button {
+    font-size: 9px;
+    padding: 10px 5px;
+  }
+  .component-row {
+    align-items: flex-start;
+    gap: 8px;
+    padding: 11px;
+  }
+  .component-row > span {
+    max-width: 95px;
+    font-size: 9px;
+  }
+  .component-row small {
+    font-size: 9px;
+  }
+  .bill-row {
+    flex-wrap: wrap;
+  }
+  .bill-row > span {
+    min-width: 140px;
+  }
+  .contract-quote {
+    padding: 15px;
+  }
+  .auction-mode {
+    gap: 8px;
+  }
+  .auction-mode button {
+    font-size: 10px;
+    padding: 12px 10px;
+    flex: 1;
+    justify-content: center;
+  }
+  .financial-dl > div {
+    font-size: 11px;
+  }
+  .auction-bids .big-money {
+    font-size: 31px;
+  }
+  .workshop-panel .v2-section-title h2 {
+    font-size: 22px;
+  }
+}

@@ -6,13 +6,16 @@ const player = "00000000-0000-4000-8000-000000000001";
 const other = "00000000-0000-4000-8000-000000000002";
 beforeAll(async () => {
   await db.exec(
-    `create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,raw_user_meta_data jsonb);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;`,
+    `create role anon;create role authenticated;create role service_role;create schema auth;create table auth.users(id uuid primary key,raw_user_meta_data jsonb);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;`,
   );
   await db.exec(
     readFileSync("supabase/migrations/202612210001_foundation.sql", "utf8"),
   );
   await db.exec(
     readFileSync("supabase/migrations/202612210002_admin.sql", "utf8"),
+  );
+  await db.exec(
+    readFileSync("supabase/migrations/202612210003_gameplay_v2.sql", "utf8"),
   );
   await db.exec(readFileSync("supabase/seed.sql", "utf8"));
   await db.query(
@@ -142,4 +145,60 @@ describe("migration Postgres em PGlite (não substitui Supabase hospedado)", () 
       await db.exec("reset role");
     }
   });
+});
+
+it("V2 privado não expõe defeitos ou snapshots e recusa commit financeiro no navegador", async () => {
+  await db.exec(
+    `set role authenticated;select set_config('request.jwt.claim.sub','${player}',false);`,
+  );
+  try {
+    await expect(db.exec("select * from v2_private_state")).rejects.toThrow(
+      "permission denied",
+    );
+    await expect(db.exec("select * from vehicle_components")).rejects.toThrow(
+      "permission denied",
+    );
+    await expect(
+      db.query(`select commit_v2_state($1,0,$2,'{"cash":9999999}','[]')`, [
+        player,
+        crypto.randomUUID(),
+      ]),
+    ).rejects.toThrow("permission denied");
+  } finally {
+    await db.exec("reset role");
+  }
+});
+
+it("commit V2 service-only conserva ledger, rejeita alteração sem lançamento e faz replay", async () => {
+  const key = crypto.randomUUID();
+  await db.exec("set role service_role");
+  try {
+    const args = [
+      other,
+      key,
+      JSON.stringify({ cash: 2990000 }),
+      JSON.stringify([{ amount: -10000, description: "Diagnóstico V2" }]),
+    ];
+    const call = () =>
+      db.query<{ commit_v2_state: number }>(
+        "select commit_v2_state($1,0,$2,$3,$4)",
+        args,
+      );
+    expect((await call()).rows[0].commit_v2_state).toBe(1);
+    expect((await call()).rows[0].commit_v2_state).toBe(1);
+    await expect(
+      db.query("select commit_v2_state($1,1,$2,$3,'[]')", [
+        other,
+        crypto.randomUUID(),
+        JSON.stringify({ cash: 9999999 }),
+      ]),
+    ).rejects.toThrow("conserve");
+  } finally {
+    await db.exec("reset role");
+  }
+  const r = await db.query<{ balance: string }>(
+    "select balance from wallets where player_id=$1",
+    [other],
+  );
+  expect(Number(r.rows[0].balance)).toBe(2990000);
 });

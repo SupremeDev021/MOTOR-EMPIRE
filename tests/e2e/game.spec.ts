@@ -1,5 +1,37 @@
-import { test, expect } from "@playwright/test";
-test("landing e ciclo jogável completo", async ({ page }) => {
+import { test, expect, Page, Locator } from "@playwright/test";
+import { money } from "../../src/game/config";
+import { parseBRL } from "../../src/game/currency";
+const origin = `http://127.0.0.1:${process.env.E2E_PORT || "3001"}`;
+async function clickAction(page: Page, button: Locator) {
+  for (let i = 0; i < 3; i++) {
+    const response = page.waitForResponse(
+      (r) => r.url().endsWith("/api/game") && r.request().method() === "POST",
+    );
+    await button.click();
+    const r = await response;
+    if (r.status() === 409) {
+      await expect(button).toBeEnabled();
+      continue;
+    }
+    expect(r.status(), JSON.stringify(await r.json())).toBe(200);
+    return;
+  }
+  throw Error("Estado não estabilizou para a ação.");
+}
+async function nav(page: Page, label: string) {
+  const menu = page.getByRole("button", { name: "Abrir menu" });
+  if (
+    !(await page
+      .getByRole("button", { name: label, exact: true })
+      .isVisible()) &&
+    (await menu.isVisible())
+  )
+    await menu.click();
+  await page.getByRole("button", { name: label, exact: true }).click();
+}
+test("ciclo V2: conversa, compra, diagnóstico, reparo, anúncio e venda auditável", async ({
+  page,
+}) => {
   await page.goto("/");
   await expect(
     page.getByRole("heading", { name: /Todo império/ }),
@@ -15,71 +47,86 @@ test("landing e ciclo jogável completo", async ({ page }) => {
     .getByRole("button", { name: "Detalhes Fiat Uno", exact: true })
     .click();
   const modal = page.getByRole("dialog");
-  await modal
-    .getByRole("button", {
-      name: /^(Conversar com vendedor|Negociar repasse)$/,
-    })
-    .click();
-  await expect(
-    modal.getByRole("log", { name: "Histórico da negociação" }),
-  ).toBeVisible();
-  await modal
-    .getByRole("button", { name: "Quantos donos teve?", exact: true })
-    .click();
-  await expect(
-    modal.getByRole("log").getByText(/O histórico virtual registra/),
-  ).toBeVisible();
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: "Conversar com vendedor", exact: true }),
+  );
+  const log = modal.getByRole("log");
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: "Quantos donos teve?", exact: true }),
+  );
+  await expect(log.getByText(/O histórico virtual registra/)).toBeVisible();
+  let state = await (await page.request.get("/api/game")).json();
   await modal
     .getByRole("button", { name: "Fazer proposta", exact: true })
     .click();
-  await modal.getByLabel("Sua proposta (R$)").fill("12860");
-  await modal.getByRole("button", { name: "Enviar proposta" }).click();
-  await expect(
-    modal.getByRole("log").getByText(/Fechado! Atualizei o anúncio/),
-  ).toBeVisible();
   await modal
-    .getByRole("button", { name: "Comprar veículo", exact: true })
-    .click();
+    .getByLabel("Sua proposta (R$)")
+    .fill(money(Math.round(state.cars[0].price * 0.95)));
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: "Enviar proposta", exact: true }),
+  );
+  await expect(log.getByText(/Minha proposta é/)).toBeVisible();
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: "Comprar veículo", exact: true }),
+  );
   await expect(
-    modal.getByText("Compra concluída!", { exact: true }),
+    modal.getByRole("heading", { name: "Compra concluída!", exact: true }),
   ).toBeVisible();
   await modal.getByRole("button", { name: "Ver veículo na garagem" }).click();
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: /^Diagnosticar motor/ }),
+  );
+  const component = modal.getByRole("checkbox", { name: /^Cabeçote/ });
+  await expect(component).toBeEnabled({ timeout: 15000 });
+  await component.check();
+  await clickAction(
+    page,
+    modal.getByRole("button", {
+      name: "Contratar reparos selecionados",
+      exact: true,
+    }),
+  );
   await expect(
-    modal.getByRole("button", { name: /Revisão geral/ }),
+    modal.getByText("Reparo em andamento", { exact: true }),
   ).toBeVisible();
-  await modal.getByRole("button", { name: "Fechar detalhes" }).click();
-  await page.getByRole("button", { name: /^(Minha garagem|Garagem)$/ }).click();
-  await expect(
-    page.getByRole("heading", { name: "Minha garagem", exact: true }),
-  ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Detalhes Fiat Uno", exact: true })
-    .click();
-
-  await modal.getByRole("button", { name: /Revisão geral/ }).click();
-  await expect(modal.getByText("Seu veículo está na oficina.")).toBeVisible();
   await expect(modal.getByLabel("Preço do anúncio (R$)")).toBeVisible({
     timeout: 15000,
   });
-  await modal.getByLabel("Preço do anúncio (R$)").fill("19000");
+  state = await (await page.request.get("/api/game")).json();
   await modal
-    .getByRole("button", { name: "Anunciar veículo", exact: true })
-    .click();
+    .getByLabel("Preço do anúncio (R$)")
+    .fill(String(Math.round(state.cars[0].market / 100)));
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: "Anunciar veículo", exact: true }),
+  );
   await expect(
     modal.getByRole("log").getByText(/Posso oferecer/),
   ).toBeVisible();
-  await modal
-    .getByRole("button", { name: "Como será o pagamento?", exact: true })
-    .click();
-  await expect(
-    modal.getByRole("log").getByText(/Pagamento integral em moeda virtual/),
-  ).toBeVisible();
-  await modal.getByRole("button", { name: "Pedir uma oferta melhor" }).click();
-  await modal.getByRole("button", { name: "Aceitar e concluir venda" }).click();
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: "Como será o pagamento?", exact: true }),
+  );
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: "Pedir uma oferta melhor", exact: true }),
+  );
+  await clickAction(
+    page,
+    modal.getByRole("button", {
+      name: "Aceitar e concluir venda",
+      exact: true,
+    }),
+  );
   await expect(
     modal.getByRole("heading", { name: "Negócio fechado!", exact: true }),
   ).toBeVisible();
-  await modal.getByRole("button", { name: /Consultar financeiro/ }).click();
+  await modal.getByRole("button", { name: "Consultar financeiro" }).click();
   await expect(
     page.getByRole("cell", {
       name: "Venda para NPC (líquida de taxa)",
@@ -92,16 +139,16 @@ test("landing e ciclo jogável completo", async ({ page }) => {
     ),
   ).toBe(true);
 });
-test("API isola sessões e rejeita replay financeiro e origem cruzada", async ({
+test("API preserva idempotência, limites, revisão, origem e isolamento", async ({
   request,
   playwright,
 }) => {
-  const first = await request.get("/api/game");
-  const state = await first.json();
-  const key = crypto.randomUUID();
+  const state = await (await request.get("/api/game")).json();
+  expect(state.cars[0].components[0]).not.toHaveProperty("condition");
+  expect(state.simulation).not.toHaveProperty("seed");
   for (const amount of [1, 10000000000]) {
-    const rejected = await request.post("/api/game", {
-      headers: { Origin: "http://127.0.0.1:3000" },
+    const r = await request.post("/api/game", {
+      headers: { Origin: origin },
       data: {
         type: "negotiate",
         carId: "v0",
@@ -110,34 +157,42 @@ test("API isola sessões e rejeita replay financeiro e origem cruzada", async ({
         revision: state.revision,
       },
     });
-    expect(rejected.status()).toBe(400);
-    expect((await rejected.json()).error).toContain("Proposta permitida");
+    expect(r.status()).toBe(400);
   }
-  const body = { type: "buy", carId: "v0", key, revision: state.revision };
-  const opts = { headers: { Origin: "http://127.0.0.1:3000" }, data: body };
+  const data = {
+    type: "buy",
+    carId: "v0",
+    key: crypto.randomUUID(),
+    revision: state.revision,
+  };
+  const opts = { headers: { Origin: origin }, data };
   const bought = await request.post("/api/game", opts);
-  expect(bought.ok()).toBeTruthy();
-  const result = await bought.json();
-  const repeated = await request.post("/api/game", opts);
-  expect((await repeated.json()).cash).toBe(result.cash);
-  const stale = await request.post("/api/game", {
-    ...opts,
-    data: { ...body, key: crypto.randomUUID() },
-  });
-  expect(stale.status()).toBe(409);
-  const crossed = await request.post("/api/game", {
-    ...opts,
-    headers: { Origin: "https://attacker.invalid" },
-  });
-  expect(crossed.status()).toBe(403);
-  const second = await playwright.request.newContext({
-    baseURL: "http://127.0.0.1:3000",
-  });
-  expect((await (await second.get("/api/game")).json()).cash).toBe(3000000);
-  await second.dispose();
+  expect(bought.status()).toBe(200);
+  const cash = (await bought.json()).cash;
+  expect((await (await request.post("/api/game", opts)).json()).cash).toBe(
+    cash,
+  );
+  expect(
+    (
+      await request.post("/api/game", {
+        ...opts,
+        data: { ...data, key: crypto.randomUUID() },
+      })
+    ).status(),
+  ).toBe(409);
+  expect(
+    (
+      await request.post("/api/game", {
+        ...opts,
+        headers: { Origin: "https://attacker.invalid" },
+      })
+    ).status(),
+  ).toBe(403);
+  const other = await playwright.request.newContext({ baseURL: origin });
+  expect((await (await other.get("/api/game")).json()).cash).toBe(3000000);
+  await other.dispose();
 });
-
-test("filtros, leilão NPC e navegação sem erros de navegador", async ({
+test("filtros e leilão NPC exigem edital e caução e reservam custos", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -146,10 +201,6 @@ test("filtros, leilão NPC e navegação sem erros de navegador", async ({
   await expect(
     page.getByRole("heading", { name: "Seu império começa aqui." }),
   ).toBeVisible();
-  await page.screenshot({
-    path: `test-results/dashboard-${test.info().project.name}.png`,
-    fullPage: true,
-  });
   await page
     .getByRole("button", { name: "Explorar marketplace", exact: true })
     .click();
@@ -160,36 +211,41 @@ test("filtros, leilão NPC e navegação sem erros de navegador", async ({
     .getByRole("button", { name: "Cabe no meu saldo", exact: true })
     .click();
   await page.screenshot({
-    path: `test-results/marketplace-${test.info().project.name}.png`,
+    path: `test-results/marketplace-v2-${test.info().project.name}.png`,
     fullPage: true,
   });
+  await nav(page, "Leilões");
+  await expect(
+    page.getByRole("button", { name: "Entrar e prestar caução" }),
+  ).toBeDisabled();
+  await page.getByRole("checkbox", { name: /Aceito o edital/ }).check();
+  await clickAction(
+    page,
+    page.getByRole("button", { name: "Entrar e prestar caução" }),
+  );
+  await clickAction(page, page.getByRole("button", { name: /^Dar lance de/ }));
+  const g = await (await page.request.get("/api/game")).json();
+  expect(g.auction.reserved).toBeGreaterThan(100000);
+  expect(g.cash + g.auction.reserved).toBe(3000000);
+  await page.screenshot({
+    path: `test-results/leilao-v2-${test.info().project.name}.png`,
+    fullPage: true,
+  });
+  expect(errors).toEqual([]);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page.getByRole("button", { name: "Leilões", exact: true }).click();
-  await page.getByRole("button", { name: /Dar lance de/ }).click();
-  await expect(page.getByText(/Você lidera/)).toBeVisible();
-  await expect(page.getByText(/Você lidera/)).not.toBeVisible({
-    timeout: 12000,
-  });
-  await page.getByRole("button", { name: "Notificações", exact: true }).click();
-  await expect(
-    page.getByText(
-      "Seu lance foi superado por Augusto • NPC. A reserva foi devolvida.",
-    ),
-  ).toBeVisible();
-  expect(errors).toEqual([]);
 });
-
-test("compra por origem pública configurada com Host interno", async ({
+test("origem pública configurada permite compra com Host interno", async ({
   request,
 }) => {
   const g = await (await request.get("/api/game")).json();
-  const origin = `https://${process.env.CODEX_PREVIEW_HOST || "preview.motor-empire.test"}`;
-  const response = await request.post("/api/game", {
-    headers: { Origin: origin },
+  const r = await request.post("/api/game", {
+    headers: {
+      Origin: `https://${process.env.CODEX_PREVIEW_HOST || "preview.motor-empire.test"}`,
+    },
     data: {
       type: "buy",
       carId: "v0",
@@ -197,57 +253,44 @@ test("compra por origem pública configurada com Host interno", async ({
       revision: g.revision,
     },
   });
-  expect(response.status()).toBe(200);
-  const bought = await response.json();
-  expect(bought.cars.find((c: { id: string }) => c.id === "v0").status).toBe(
-    "garage",
-  );
-  expect(bought.cash).toBeLessThan(g.cash);
+  expect(r.status()).toBe(200);
+  expect((await r.json()).cars[0].status).toBe("garage");
 });
-
-test("repasse abre conversa, envia respostas e preserva histórico ao reabrir", async ({
+test("repasse preserva conversa e campo BRL rejeita propostas fora da faixa", async ({
   page,
 }) => {
   await page.goto("/jogar");
   await expect(
     page.getByRole("heading", { name: "Seu império começa aqui." }),
   ).toBeVisible();
-  const menu = page.getByRole("button", { name: "Abrir menu" });
-  if (await menu.isVisible()) await menu.click();
-  await page.getByRole("button", { name: "Repasses", exact: true }).click();
+  await nav(page, "Repasses");
   await page
     .getByRole("button", { name: "Detalhes Chevrolet Celta", exact: true })
     .click();
   const modal = page.getByRole("dialog");
-  await modal
-    .getByRole("button", { name: "Negociar repasse", exact: true })
-    .click();
-  const log = modal.getByRole("log", { name: "Histórico da negociação" });
-  await modal
-    .getByRole("button", { name: "Está tudo funcionando?", exact: true })
-    .click();
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: "Negociar repasse", exact: true }),
+  );
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: "Está tudo funcionando?", exact: true }),
+  );
+  const log = modal.getByRole("log");
   await expect(log.getByText(/A condição mecânica está em/)).toBeVisible();
   await modal
     .getByLabel("Escolha uma resposta", { exact: true })
     .selectOption("owners");
-  await modal
-    .getByRole("button", { name: "Enviar resposta", exact: true })
-    .click();
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: "Enviar resposta", exact: true }),
+  );
   await expect(log.getByText(/O histórico virtual registra/)).toBeVisible();
-  await page.screenshot({
-    path: `test-results/negociacao-${test.info().project.name}.png`,
-  });
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
-  await modal
-    .getByRole("button", { name: "Voltar aos detalhes", exact: true })
-    .click();
-  await modal
-    .getByRole("button", { name: "Negociar repasse", exact: true })
-    .click();
+  await modal.getByRole("button", { name: "Voltar aos detalhes" }).click();
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: "Negociar repasse", exact: true }),
+  );
   await expect(log.getByText(/A condição mecânica está em/)).toHaveCount(1);
   await modal
     .getByRole("button", { name: "Fazer proposta", exact: true })
@@ -256,7 +299,6 @@ test("repasse abre conversa, envia respostas e preserva histórico ao reabrir", 
   await expect(
     modal.getByRole("button", { name: "Enviar proposta", exact: true }),
   ).toBeDisabled();
-  await expect(modal.locator("#proposal-limits")).toContainText("Mínimo");
   await modal.getByLabel("Sua proposta (R$)").fill("238735");
   await modal.getByLabel("Sua proposta (R$)").press("Tab");
   await expect(modal.getByLabel("Sua proposta (R$)")).toHaveValue(
@@ -265,18 +307,130 @@ test("repasse abre conversa, envia respostas e preserva histórico ao reabrir", 
   await expect(
     modal.getByRole("button", { name: "Enviar proposta", exact: true }),
   ).toBeDisabled();
-  await modal.getByLabel("Sua proposta (R$)").fill("12.000,01");
-  await expect(modal.getByLabel("Sua proposta (R$)")).toHaveValue(
-    "R$ 12.000,01",
+  const g = await (await page.request.get("/api/game")).json();
+  const cents = Math.ceil(g.cars[1].price * 0.7) + 1;
+  await modal.getByLabel("Sua proposta (R$)").fill(money(cents));
+  expect(
+    parseBRL(await modal.getByLabel("Sua proposta (R$)").inputValue()),
+  ).toBe(cents);
+  await page.screenshot({
+    path: `test-results/proposta-v2-${test.info().project.name}.png`,
+  });
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: "Enviar proposta", exact: true }),
+  );
+  await expect(log.getByText(/Essa proposta não atende/)).toBeVisible();
+  expect((await (await page.request.get("/api/game")).json()).cash).toBe(
+    3000000,
+  );
+});
+test("loja e ME Bank persistem configuração, equipe, contrato e quitação", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  await nav(page, "Minha loja");
+  await page.getByLabel("Nome da loja", { exact: true }).fill("Auto Norte V2");
+  await clickAction(
+    page,
+    page.getByRole("button", { name: "Salvar configurações da loja" }),
+  );
+  await expect(
+    page.getByRole("heading", { name: "Auto Norte V2" }),
+  ).toBeVisible();
+  await clickAction(
+    page,
+    page.getByRole("button", { name: "Contratar mecânico", exact: true }),
   );
   await page.screenshot({
-    path: `test-results/proposta-${test.info().project.name}.png`,
+    path: `test-results/loja-v2-${test.info().project.name}.png`,
+    fullPage: true,
   });
-  await modal
-    .getByRole("button", { name: "Enviar proposta", exact: true })
-    .click();
-  await expect(log.getByText(/Aceito a partir de/)).toBeVisible();
-  await expect(log.getByText(/Minha proposta é/)).toContainText("12.000,01");
-  const state = await (await page.request.get("/api/game")).json();
-  expect(state.cash).toBe(3000000);
+  await nav(page, "ME Bank");
+  await page.getByLabel("Valor solicitado (R$)").fill("3.000,00");
+  await page.getByRole("checkbox", { name: /Li o custo total/ }).check();
+  const before = await (await page.request.get("/api/game")).json();
+  await clickAction(
+    page,
+    page.getByRole("button", { name: "Contratar crédito virtual" }),
+  );
+  const borrowed = await (await page.request.get("/api/game")).json();
+  expect(borrowed.cash).toBe(before.cash + 297000);
+  expect(borrowed.simulation.loans).toHaveLength(1);
+  await page.screenshot({
+    path: `test-results/banco-v2-${test.info().project.name}.png`,
+    fullPage: true,
+  });
+  await clickAction(
+    page,
+    page.getByRole("button", { name: "Quitar com desconto de juros futuros" }),
+  );
+  const settled = await (await page.request.get("/api/game")).json();
+  expect(settled.simulation.loans[0].status).toBe("paid");
+  expect(settled.cash).toBe(before.cash - 3000);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+test("sala online mostra sessões reais, valida revisão e devolve reserva de superado", async ({
+  playwright,
+}) => {
+  const a = await playwright.request.newContext({ baseURL: origin }),
+    b = await playwright.request.newContext({ baseURL: origin });
+  try {
+    let ra = await (await a.get("/api/auction-room")).json();
+    let rb = await (await b.get("/api/auction-room")).json();
+    expect(rb.online.length).toBeGreaterThanOrEqual(2);
+    expect(rb.mode).toBe("members-only");
+    const post = async (ctx: typeof a, type: string, revision: number) => {
+      const r = await ctx.post("/api/auction-room", {
+        headers: { Origin: origin },
+        data: { type, accepted: true, key: crypto.randomUUID(), revision },
+      });
+      expect(r.status(), JSON.stringify(await r.json())).toBe(200);
+      return r.json();
+    };
+    ra = await post(a, "join", ra.revision);
+    rb = await (await b.get("/api/auction-room")).json();
+    rb = await post(b, "join", rb.revision);
+    ra = await (await a.get("/api/auction-room")).json();
+    await post(a, "bid", ra.revision);
+    rb = await (await b.get("/api/auction-room")).json();
+    rb = await post(b, "bid", rb.revision);
+    expect(rb.leading).toBe(true);
+    const ga = await (await a.get("/api/game")).json();
+    expect(ga.onlineReserved).toBe(100000);
+    expect(ga.onlineSlot).toBe(false);
+  } finally {
+    await a.dispose();
+    await b.dispose();
+  }
+});
+
+test("cenário de homologação prepara empresa uma vez e permanece após recarregar", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  const button = page.getByRole("button", {
+    name: "Lojista estabelecido",
+    exact: true,
+  });
+  await expect(button).toBeVisible();
+  await clickAction(page, button);
+  await expect(button).toHaveCount(0);
+  const before = await (await page.request.get("/api/game")).json();
+  expect(before.simulation.company.premise).toBe("yard");
+  expect(before.simulation.company.employees).toHaveLength(1);
+  await page.reload();
+  await expect(
+    page.getByText("Lojista estabelecido", { exact: true }),
+  ).toBeVisible();
+  const after = await (await page.request.get("/api/game")).json();
+  expect(after.cash).toBe(before.cash);
+  expect(after.scenarioTools).toBe(true);
 });

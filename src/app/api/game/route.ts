@@ -1,21 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createGame, act, tick, Game } from "@/game/engine";
-import { RULES } from "@/game/config";
 import { isTrustedOrigin } from "@/security/origin";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-type Session = {
-  game: Game;
-  expires: number;
-  window: number;
-  count: number;
-  keys: Set<string>;
-};
-const globalStore = globalThis as typeof globalThis & {
-  motorSessions?: Map<string, Session>;
-};
-const sessions = (globalStore.motorSessions ??= new Map());
+import { getStore, gameView, StoredSession } from "@/server/store";
 const schema = z
   .object({
     type: z.enum([
@@ -34,55 +22,56 @@ const schema = z
       "bid",
       "new-auction",
       "demo-plan",
+      "demo-scenario",
+      "credit-review",
+      "bank-talk",
+      "take-loan",
+      "pay-installment",
+      "settle-loan",
+      "amortize",
+      "renegotiate",
+      "pay-bill",
+      "recovery-work",
+      "shop-settings",
+      "lease-premise",
+      "hire",
+      "fire",
+      "train",
+      "diagnose",
+      "repair-components",
+      "auction-inspect",
+      "scrap",
+      "auction-join",
+      "auto-bid",
+      "collect-auction",
+      "leave-auction",
     ]),
     carId: z.string().max(50).optional(),
     amount: z.number().int().positive().max(1e12).optional(),
     choice: z.string().max(30).optional(),
+    term: z.number().int().min(1).max(12).optional(),
+    componentIds: z.array(z.string().max(40)).max(40).optional(),
+    settings: z
+      .object({
+        name: z.string().max(40).optional(),
+        city: z.string().max(30).optional(),
+        specialty: z.string().max(30).optional(),
+        accent: z.string().max(20).optional(),
+        targetMargin: z.number().int().optional(),
+        discountLimit: z.number().int().optional(),
+        marketing: z.number().int().optional(),
+      })
+      .strict()
+      .optional(),
     key: z.uuid(),
     revision: z.number().int().nonnegative(),
   })
   .strict();
-function session(req: NextRequest) {
-  const now = Date.now();
-  for (const [k, s] of sessions) if (s.expires < now) sessions.delete(k);
-  let id = req.cookies.get("me_demo")?.value;
-  let s = id ? sessions.get(id) : undefined;
-  if (!s) {
-    if (sessions.size >= 1000)
-      throw Error("Demonstração temporariamente lotada.");
-    id = crypto.randomUUID();
-    s = {
-      game: {
-        ...createGame(now),
-        demoTools: process.env.NODE_ENV !== "production",
-      },
-      expires: now + RULES.sessionMs,
-      window: now,
-      count: 0,
-      keys: new Set(),
-    };
-    sessions.set(id, s);
-  }
-  if (now - s.window > 60000) {
-    s.count = 0;
-    s.window = now;
-  }
-  if (++s.count > 180) throw Error("Muitas requisições. Aguarde um minuto.");
-  tick(s.game, now);
-  return { id: id!, s };
-}
-function response(id: string, s: Session) {
-  const res = NextResponse.json(
-    {
-      ...s.game,
-      cars: s.game.cars.map((c) => ({ ...c, negotiationFloor: undefined })),
-      auction: { ...s.game.auction, npcBudget: undefined, npcNext: undefined },
-    },
-    {
-      headers: { "Cache-Control": "no-store" },
-    },
-  );
-  res.cookies.set("me_demo", id, {
+function response(id: string, s: StoredSession) {
+  const res = NextResponse.json(gameView(s.game), {
+    headers: { "Cache-Control": "no-store" },
+  });
+  res.cookies.set("me_demo_v2", id, {
     httpOnly: true,
     sameSite: "strict",
     secure: process.env.NODE_ENV === "production",
@@ -93,10 +82,12 @@ function response(id: string, s: Session) {
 }
 export async function GET(req: NextRequest) {
   try {
-    const { id, s } = session(req);
-    return response(id, s);
+    const r = getStore().request(req.cookies.get("me_demo_v2")?.value);
+    if (r.error)
+      return NextResponse.json({ error: r.error }, { status: r.status });
+    return response(r.id, r.session);
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 429 });
+    return NextResponse.json({ error: (e as Error).message }, { status: 503 });
   }
 }
 export async function POST(req: NextRequest) {
@@ -119,17 +110,16 @@ export async function POST(req: NextRequest) {
         { status: 413 },
       );
     const action = schema.parse(await req.json());
-    const { id, s } = session(req);
-    if (s.keys.has(action.key)) return response(id, s);
-    if (action.revision !== s.game.revision)
+    const result = getStore().request(
+      req.cookies.get("me_demo_v2")?.value,
+      action,
+    );
+    if (result.error)
       return NextResponse.json(
-        { error: "Seu estado foi atualizado em outra aba. Tente novamente." },
-        { status: 409 },
+        { error: result.error },
+        { status: result.status },
       );
-    s.game = act(s.game, action);
-    s.keys.add(action.key);
-    if (s.keys.size > 2000) s.keys.delete(s.keys.values().next().value!);
-    return response(id, s);
+    return response(result.id, result.session);
   } catch (e) {
     return NextResponse.json(
       {

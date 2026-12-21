@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { act, createGame, tick } from "../src/game/engine";
 import { RULES } from "../src/game/config";
+import { established, repaired, fundedBid } from "./helpers";
+import { V2_RULES } from "../src/game/v2/rules";
+import { auctionTotal } from "../src/game/v2/auctions";
 import { catalog } from "../src/game/catalog";
 const buy = (g = createGame(0)) => act(g, { type: "buy", carId: "v0" }, 1);
 describe("economia controlada no servidor", () => {
@@ -30,7 +33,7 @@ describe("economia controlada no servidor", () => {
     expect(poor.cars[0].status).toBe("market");
   });
   it("impede compra quando garagem cheia", () => {
-    let g = buy();
+    let g = buy(established());
     g = act(g, { type: "buy", carId: "v1" }, 2);
     expect(() => act(g, { type: "buy", carId: "v2" }, 3)).toThrow("Garagem");
   });
@@ -50,31 +53,43 @@ describe("economia controlada no servidor", () => {
       );
     expect(g.cars[0].price).toBe(floor);
   });
-  it("reparo respeita relógio e só conclui uma vez", () => {
-    const g = act(buy(), { type: "repair", carId: "v0" }, 2);
-    expect(() => act(g, { type: "list", carId: "v0", amount: 1 }, 3)).toThrow();
-    tick(g, 3);
+  it("diagnóstico e reparo respeitam relógio e concluem uma vez", () => {
+    const { g, ends } = repaired();
+    const expenses = g.cars[0].expenses;
+    expect(() =>
+      act(g, { type: "list", carId: "v0", amount: g.cars[0].market }, ends - 1),
+    ).toThrow();
+    tick(g, ends - 1);
     expect(g.repairs).toBe(0);
-    tick(g, 8002);
-    tick(g, 9000);
+    tick(g, ends);
+    tick(g, ends + 1);
     expect(g.repairs).toBe(1);
-    expect(g.cars[0].expenses).toBe(RULES.transferFee + RULES.repairCost);
+    expect(g.cars[0].expenses).toBe(expenses);
+    expect(expenses).toBeGreaterThan(
+      RULES.transferFee + V2_RULES.diagnosisCost,
+    );
   });
-  it("completa compra, reparo, anúncio, contraproposta e venda com lucro exato", () => {
-    let g = act(buy(), { type: "repair", carId: "v0" }, 2);
-    tick(g, 8002);
-    g = act(g, { type: "list", carId: "v0", amount: g.cars[0].market }, 8003);
-    g = act(g, { type: "counter", carId: "v0" }, 8004);
-    const c = g.cars[0];
-    const sale = c.offer!;
-    g = act(g, { type: "sell", carId: "v0" }, 8005);
+  it("completa compra, diagnóstico, reparo e venda com lucro ou prejuízo exato", () => {
+    const result = repaired();
+    let g = result.g;
+    const ends = result.ends;
+    tick(g, ends);
+    g = act(
+      g,
+      { type: "list", carId: "v0", amount: g.cars[0].market },
+      ends + 1,
+    );
+    g = act(g, { type: "counter", carId: "v0" }, ends + 2);
+    const c = g.cars[0],
+      sale = c.offer!;
+    g = act(g, { type: "sell", carId: "v0" }, ends + 3);
     expect(g.profit).toBe(
       sale - c.cost - c.expenses - Math.ceil((sale * RULES.saleFee) / 100),
     );
     expect(g.cash).toBe(RULES.startingCash + g.profit);
     expect(g.sales).toBe(1);
-    expect(() => act(g, { type: "sell", carId: "v0" }, 8006)).toThrow();
-    expect(g.ledger.reduce((sum, l) => sum + l.amount, 0)).toBe(g.cash);
+    expect(() => act(g, { type: "sell", carId: "v0" }, ends + 4)).toThrow();
+    expect(g.ledger.reduce((sum, e) => sum + e.amount, 0)).toBe(g.cash);
   });
   it("valida preços e tipos de operação", () => {
     const g = buy();
@@ -91,38 +106,55 @@ describe("economia controlada no servidor", () => {
       act(createGame(0), { type: "claim", choice: "sale" }, 1),
     ).toThrow("concluída");
   });
-  it("reserva lance e taxa, impede excesso de vagas e liquida uma única vez", () => {
-    let g = createGame(0);
-    for (let i = 0; i < 9; i++) g = act(g, { type: "bid" }, i + 1);
-    expect(g.cash + g.auction.reserved).toBe(RULES.startingCash);
+  it("reserva custo total e vaga, liquida uma vez e exige transporte", () => {
+    let g = fundedBid();
+    const initial = established().cash;
+    expect(g.cash + g.auction.reserved).toBe(initial);
     g = buy(g);
-    expect(() => act(g, { type: "buy", carId: "v1" }, 2)).toThrow("Garagem");
-    tick(g, 45000);
-    tick(g, 45001);
+    expect(() => act(g, { type: "buy", carId: "v1" }, 3)).toThrow("Garagem");
+    const ends = g.auction.ends;
+    tick(g, ends + 1);
+    tick(g, ends + 2);
     expect(g.wins).toBe(1);
-    expect(g.cars.filter((c) => c.id === "lot1")).toHaveLength(1);
     expect(g.auction.reserved).toBe(0);
-    expect(() => act(g, { type: "bid" }, 45002)).toThrow("encerrado");
+    expect(g.simulation.auctionContracts[0].total).toBe(
+      auctionTotal(g.auction, g.auction.bid),
+    );
+    expect(g.cars.some((c) => c.id === g.auction.car.id)).toBe(false);
+    g = act(g, { type: "collect-auction" }, ends + 3);
+    expect(g.cars.find((c) => c.id === g.auction.car.id)?.status).toBe(
+      "transit",
+    );
+    tick(g, ends + 3 + V2_RULES.transportMs);
+    expect(g.cars.filter((c) => c.id === g.auction.car.id)).toHaveLength(1);
+    expect(() =>
+      act(g, { type: "collect-auction" }, ends + 4 + V2_RULES.transportMs),
+    ).toThrow();
   });
-  it("NPC supera um lance e libera toda a reserva uma única vez", () => {
-    let g = createGame(0);
-    g = act(g, { type: "bid" }, 1);
-    tick(g, 6001);
-    expect(g.cash).toBe(RULES.startingCash);
-    expect(g.auction.reserved).toBe(0);
-    const count = g.ledger.length;
+  it("NPC supera lance; apenas caução permanece até fim e depois libera tudo", () => {
+    let g = act(createGame(0), { type: "auction-join", choice: "accept" }, 1);
+    g = act(g, { type: "bid" }, 2);
     tick(g, 6002);
-    expect(g.ledger).toHaveLength(count);
-    tick(g, 45001);
+    expect(g.auction.leading).toBe(false);
+    expect(g.auction.reserved).toBe(V2_RULES.auctionDeposit);
+    expect(g.cash + g.auction.reserved).toBe(RULES.startingCash);
+    const n = g.ledger.length;
+    tick(g, 6003);
+    expect(g.ledger).toHaveLength(n);
+    tick(g, g.auction.ends + 1);
+    expect(g.auction.reserved).toBe(0);
+    expect(g.cash).toBe(RULES.startingCash);
     expect(g.wins).toBe(0);
   });
-  it("lances subsequentes descontam apenas a diferença e sem saldo negativo", () => {
+  it("exige aceite e caução, reserva diferença e impede saldo negativo", () => {
     let g = createGame(0);
-    g = act(g, { type: "bid" }, 1);
+    expect(() => act(g, { type: "bid" }, 1)).toThrow("edital");
+    g = act(g, { type: "auction-join", choice: "accept" }, 1);
     g = act(g, { type: "bid" }, 2);
+    g = act(g, { type: "bid" }, 3);
     expect(g.cash + g.auction.reserved).toBe(RULES.startingCash);
     g.cash = 0;
-    expect(() => act(g, { type: "bid" }, 3)).toThrow("Saldo");
+    expect(() => act(g, { type: "bid" }, 4)).toThrow("Saldo");
   });
   it("expansão exige saldo e plano demo não altera a economia", () => {
     const g = createGame(0);

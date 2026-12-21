@@ -1,0 +1,80 @@
+begin;
+-- Hosted V2 persistence foundation. Cloud demo uses its own isolated SQLite store.
+create table public.economy_config_versions(id bigint generated always as identity primary key,version integer not null unique,config jsonb not null check(jsonb_typeof(config)='object'),active boolean not null default false,created_by uuid references public.profiles(id),created_at timestamptz not null default now());
+create unique index one_active_economy_version on public.economy_config_versions(active) where active;
+insert into public.economy_config_versions(version,config,active) values(2,'{"dayMs":600000,"offlineDayCap":7,"interestBps":250,"originationBps":100,"lateFeeBps":200,"auctionDeposit":100000,"marketMs":60000}',true);
+create table public.company_settings(player_id uuid primary key references public.profiles(id),name text not null check(length(name) between 2 and 40),city text not null,specialty text not null,premise text not null,settings jsonb not null default '{}');
+create table public.npc_employees(id uuid primary key default gen_random_uuid(),player_id uuid not null references public.profiles(id),role text not null,salary_cents bigint not null check(salary_cents>=0),level integer not null default 1 check(level>0),hired_at timestamptz not null default now(),dismissed_at timestamptz);
+create table public.bank_loans(id uuid primary key default gen_random_uuid(),player_id uuid not null references public.profiles(id),principal_cents bigint not null check(principal_cents>0),rate_bps integer not null check(rate_bps between 0 and 10000),terms jsonb not null,config_version bigint not null references public.economy_config_versions(id),status text not null check(status in('active','paid','defaulted')),accepted_at timestamptz not null,created_at timestamptz not null default now());
+create index loans_by_player_status on public.bank_loans(player_id,status);
+create table public.bank_installments(id uuid primary key default gen_random_uuid(),loan_id uuid not null references public.bank_loans(id),number integer not null check(number>0),principal_cents bigint not null check(principal_cents>=0),interest_cents bigint not null check(interest_cents>=0),penalty_cents bigint not null default 0 check(penalty_cents>=0),economic_due bigint not null,real_due timestamptz not null,paid_at timestamptz,unique(loan_id,number));
+create index installments_due on public.bank_installments(real_due) where paid_at is null;
+create table public.auction_houses(id text primary key,name text not null,rules jsonb not null);
+insert into public.auction_houses values('vertice','Casa Vértice','{"commissionPercent":5,"depositCents":100000,"antiSnipeSeconds":10,"extensionSeconds":15}');
+create table public.auction_events(id uuid primary key default gen_random_uuid(),house_id text not null references public.auction_houses(id),mode text not null check(mode in('npc','online','mixed')),starts_at timestamptz not null,ends_at timestamptz not null,status text not null check(status in('waiting','live','settled','cancelled')),rules jsonb not null,config_version bigint not null references public.economy_config_versions(id),check(ends_at>starts_at));
+create index auction_events_active on public.auction_events(status,ends_at);
+create table public.auction_lots(id uuid primary key default gen_random_uuid(),event_id uuid not null references public.auction_events(id),vehicle_id uuid not null references public.vehicles(id),starting_cents bigint not null check(starting_cents>0),current_cents bigint not null check(current_cents>0),increment_cents bigint not null check(increment_cents>0),winner_id uuid references public.profiles(id),settled_at timestamptz);
+create unique index vehicle_one_open_auction on public.auction_lots(vehicle_id) where settled_at is null;
+create table public.auction_room_members(event_id uuid not null references public.auction_events(id),player_id uuid not null references public.profiles(id),public_alias text not null check(length(public_alias)<=60),accepted_at timestamptz not null,last_seen_at timestamptz not null default now(),primary key(event_id,player_id));
+create table public.auction_bids(id bigint generated always as identity primary key,lot_id uuid not null references public.auction_lots(id),player_id uuid references public.profiles(id),npc_alias text,amount_cents bigint not null check(amount_cents>0),request_key uuid not null unique,created_at timestamptz not null default now(),check(num_nonnulls(player_id,npc_alias)=1));
+create index bids_by_lot on public.auction_bids(lot_id,created_at desc);
+create table public.auction_reservations(id uuid primary key default gen_random_uuid(),player_id uuid not null references public.profiles(id),lot_id uuid not null references public.auction_lots(id),deposit_cents bigint not null check(deposit_cents>=0),bid_cents bigint not null check(bid_cents>=0),released_at timestamptz,unique(player_id,lot_id));
+create table public.asset_liens(id uuid primary key default gen_random_uuid(),vehicle_id uuid not null references public.vehicles(id),player_id uuid not null references public.profiles(id),loan_id uuid references public.bank_loans(id),event_id uuid references public.auction_events(id),released_at timestamptz,created_at timestamptz not null default now(),check(num_nonnulls(loan_id,event_id)=1));
+create unique index vehicle_one_active_lien on public.asset_liens(vehicle_id) where released_at is null;
+create table public.vehicle_components(vehicle_id uuid not null references public.vehicles(id),component_key text not null,state jsonb not null,generated_at timestamptz not null default now(),primary key(vehicle_id,component_key));
+create table public.component_discoveries(player_id uuid not null references public.profiles(id),vehicle_id uuid not null,component_key text not null,report jsonb not null,diagnosed_at timestamptz not null default now(),primary key(player_id,vehicle_id,component_key),foreign key(vehicle_id,component_key) references public.vehicle_components(vehicle_id,component_key));
+create table public.workshop_jobs(id uuid primary key default gen_random_uuid(),player_id uuid not null references public.profiles(id),vehicle_id uuid not null references public.vehicles(id),kind text not null check(kind in('diagnosis','repair')),scope jsonb not null,cost_cents bigint not null check(cost_cents>=0),ends_at timestamptz not null,completed_at timestamptz,request_key uuid not null unique);
+create index workshop_due on public.workshop_jobs(ends_at) where completed_at is null;
+create table public.business_bills(id uuid primary key default gen_random_uuid(),player_id uuid not null references public.profiles(id),economic_day bigint not null,amount_cents bigint not null check(amount_cents>=0),description text not null,real_due timestamptz not null,paid_at timestamptz,unique(player_id,economic_day));
+create table public.scheduled_jobs(id uuid primary key default gen_random_uuid(),kind text not null,due_at timestamptz not null,payload jsonb not null,status text not null default 'pending' check(status in('pending','running','done','failed')),attempts integer not null default 0 check(attempts>=0),locked_until timestamptz,completed_at timestamptz,idempotency_key text not null unique);
+create index scheduled_jobs_due on public.scheduled_jobs(status,due_at);
+create table public.v2_private_state(player_id uuid primary key references public.profiles(id),revision bigint not null default 0 check(revision>=0),state jsonb not null,updated_at timestamptz not null default now());
+create table public.v2_operations(player_id uuid not null references public.profiles(id),request_key uuid not null,revision bigint not null,created_at timestamptz not null default now(),primary key(player_id,request_key));
+-- Raw component state, snapshots, reservations and job queue never have browser write access.
+do $$ declare t text;begin foreach t in array array['economy_config_versions','company_settings','npc_employees','bank_loans','bank_installments','auction_houses','auction_events','auction_lots','auction_room_members','auction_bids','auction_reservations','asset_liens','vehicle_components','component_discoveries','workshop_jobs','business_bills','scheduled_jobs','v2_private_state','v2_operations'] loop execute format('alter table public.%I enable row level security',t);execute format('revoke all on public.%I from anon,authenticated',t);end loop;end $$;
+create policy own_company_v2 on public.company_settings for select to authenticated using(player_id=auth.uid());
+create policy own_employees_v2 on public.npc_employees for select to authenticated using(player_id=auth.uid());
+create policy own_loans_v2 on public.bank_loans for select to authenticated using(player_id=auth.uid());
+create policy own_installments_v2 on public.bank_installments for select to authenticated using(exists(select 1 from public.bank_loans l where l.id=loan_id and l.player_id=auth.uid()));
+create policy own_members_v2 on public.auction_room_members for select to authenticated using(player_id=auth.uid());
+create policy own_reservations_v2 on public.auction_reservations for select to authenticated using(player_id=auth.uid());
+create policy own_liens_v2 on public.asset_liens for select to authenticated using(player_id=auth.uid());
+create policy own_discoveries_v2 on public.component_discoveries for select to authenticated using(player_id=auth.uid());
+create policy own_workshop_v2 on public.workshop_jobs for select to authenticated using(player_id=auth.uid());
+create policy own_bills_v2 on public.business_bills for select to authenticated using(player_id=auth.uid());
+create policy public_houses_v2 on public.auction_houses for select using(true);
+create policy public_events_v2 on public.auction_events for select using(true);
+create policy public_lots_v2 on public.auction_lots for select using(true);
+grant select on public.company_settings,public.npc_employees,public.bank_loans,public.bank_installments,public.auction_room_members,public.auction_reservations,public.asset_liens,public.component_discoveries,public.workshop_jobs,public.business_bills,public.auction_houses,public.auction_events,public.auction_lots to authenticated;
+grant select on public.auction_houses to anon;
+-- Service-only compare-and-set transaction for a future authenticated server adapter.
+create function public.commit_v2_state(player uuid,expected_revision bigint,request_key uuid,new_state jsonb,entries jsonb) returns bigint language plpgsql security definer set search_path='' as $$
+declare old_revision bigint; old_cash bigint; new_cash bigint; delta bigint:=0; event jsonb; running bigint; event_key uuid; result bigint;
+begin
+ if player is null or request_key is null or jsonb_typeof(new_state->'cash') is distinct from 'number' or jsonb_typeof(entries) is distinct from 'array' or jsonb_array_length(entries)>100 then raise exception 'Invalid state mutation'; end if;
+ if (new_state->>'cash')::numeric%1<>0 then raise exception 'Cash must use integer cents'; end if;
+ new_cash:=(new_state->>'cash')::bigint;if new_cash<0 then raise exception 'Negative balance'; end if;
+ select balance into old_cash from public.wallets where player_id=player for update;if not found then raise exception 'Wallet missing';end if;
+ select revision into result from public.v2_operations where player_id=player and v2_operations.request_key=commit_v2_state.request_key;if found then return result;end if;
+ select revision into old_revision from public.v2_private_state where player_id=player for update;
+ if not found then if expected_revision<>0 then raise exception 'Revision mismatch';end if;old_revision:=0;end if;
+ if old_revision<>expected_revision then raise exception 'Revision mismatch';end if;
+ foreach event in array array(select value from jsonb_array_elements(entries)) loop
+  if jsonb_typeof(event->'amount') is distinct from 'number' or (event->>'amount')::numeric%1<>0 or coalesce(length(event->>'description'),0) not between 1 and 180 then raise exception 'Invalid ledger entry';end if;
+  delta:=delta+(event->>'amount')::bigint;
+ end loop;
+ if old_cash+delta<>new_cash then raise exception 'Ledger does not conserve cash';end if;
+ running:=old_cash;
+ foreach event in array array(select value from jsonb_array_elements(entries)) loop
+  running:=running+(event->>'amount')::bigint;if running<0 then raise exception 'Intermediate negative balance';end if;
+  event_key:=gen_random_uuid();insert into public.wallet_ledger(player_id,amount,balance_after,reason,operation_key) values(player,(event->>'amount')::bigint,running,event->>'description',event_key);
+ end loop;
+ update public.wallets set balance=new_cash where player_id=player;
+ result:=old_revision+1;
+ insert into public.v2_private_state(player_id,revision,state) values(player,result,jsonb_set(new_state,'{revision}',to_jsonb(result))) on conflict(player_id) do update set revision=excluded.revision,state=excluded.state,updated_at=now();
+ insert into public.v2_operations(player_id,request_key,revision) values(player,request_key,result);
+ return result;
+end $$;
+revoke all on function public.commit_v2_state(uuid,bigint,uuid,jsonb,jsonb) from public,anon,authenticated;
+grant execute on function public.commit_v2_state(uuid,bigint,uuid,jsonb,jsonb) to service_role;
+commit;

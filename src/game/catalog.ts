@@ -1,3 +1,4 @@
+import type { Component, WorkshopJob } from "./v2/types";
 import realModels from "./real-models.json";
 import photos from "./photos.json";
 export type PhotoCredit = {
@@ -61,7 +62,34 @@ export type Car = {
   negotiationFloor: number;
   cost: number;
   expenses: number;
-  status: "market" | "garage" | "repair" | "listed" | "sold";
+  status:
+    | "market"
+    | "garage"
+    | "repair"
+    | "listed"
+    | "sold"
+    | "withdrawn"
+    | "transit"
+    | "scrapped";
+  components?: Component[];
+  jobs?: WorkshopJob[];
+  damageClass?: "normal" | "pequena" | "media" | "grande";
+  permanentDiscount?: number;
+  createdAt?: number;
+  saleCeiling?: number;
+  offerExpires?: number;
+  loanLien?: string;
+  auctionLien?: string;
+  transportEnd?: number;
+  saleProceeds?: number;
+  seller?: {
+    name: string;
+    profile: string;
+    urgency: number;
+    wealth: number;
+    debt: number;
+    patience: number;
+  };
   repairEnd?: number;
   listingRound?: number;
   asking?: number;
@@ -100,4 +128,5 @@ export function makeCar(index: number, id: string): Car {
     ],
   };
 }
-export const modelOf = (car: Car) => catalog.find((m) => m.id === car.modelId)!;
+export const modelOf = (car: Pick<Car, "modelId">) =>
+  catalog.find((m) => m.id === car.modelId)!;

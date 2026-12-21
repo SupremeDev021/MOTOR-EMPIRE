@@ -1,0 +1,102 @@
+import type { Quality } from "./rules";
+export type Component = {
+  id: string;
+  label: string;
+  group: string;
+  condition: number;
+  defect: string;
+  severity: "leve" | "moderado" | "grave" | "irreparável";
+  diagnosed: boolean;
+  repairable: boolean;
+  baseCost: number;
+  warrantyUntil?: number;
+  durabilityRoll?: number;
+  recurrenceChecked?: boolean;
+  quality?: Quality;
+};
+export type WorkshopJob = {
+  id: string;
+  kind: "diagnosis" | "repair";
+  keys: string[];
+  cost: number;
+  ends: number;
+  quality?: Quality;
+};
+export type Installment = {
+  id: number;
+  due: number;
+  principal: number;
+  interest: number;
+  penalty: number;
+  paid: boolean;
+  lateCharged?: boolean;
+};
+export type Loan = {
+  id: string;
+  kind: "working" | "secured";
+  principal: number;
+  rateBps: number;
+  created: number;
+  term: number;
+  collateral?: string;
+  installments: Installment[];
+  status: "active" | "paid" | "defaulted";
+  renegotiations: number;
+};
+export type Company = {
+  name: string;
+  city: string;
+  specialty: string;
+  premise: string;
+  accent: string;
+  targetMargin: number;
+  discountLimit: number;
+  marketing: number;
+  employees: {
+    id: string;
+    role: string;
+    name: string;
+    salary: number;
+    level: number;
+    trained: boolean;
+  }[];
+};
+export type Simulation = {
+  version: 2;
+  scenarioName?: string;
+  seed: number;
+  lastMarket: number;
+  lastDay: number;
+  absenceDaysCharged: number;
+  day: number;
+  loans: Loan[];
+  bills: {
+    id: string;
+    description: string;
+    amount: number;
+    due: number;
+    paid: boolean;
+  }[];
+  bankMessages: { at: number; text: string }[];
+  company: Company;
+  operatingPaid: number;
+  interestPaid: number;
+  marketEvents: string[];
+  creditDecision?: { requested: number; approved: number; reason: string };
+  lastRecoveryDay?: number;
+  completedJobs: string[];
+  loanSequence: number;
+  jobSequence: number;
+  reputation: number;
+  revenue: number;
+  auctionContracts: {
+    id: string;
+    carId: string;
+    bid: number;
+    fee: number;
+    transport: number;
+    documents: number;
+    total: number;
+    at: number;
+  }[];
+};
