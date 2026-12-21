@@ -960,6 +960,7 @@ export default function GameClient() {
             <NegotiationChat
               key={`${car.id}:${car.listingRound ?? 0}:${car.status === "market" ? "buy" : "owned"}`}
               car={car}
+              cash={g.cash}
               chat={
                 g.conversations?.[
                   conversationKey(

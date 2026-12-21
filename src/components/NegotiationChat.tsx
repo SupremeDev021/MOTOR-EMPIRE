@@ -24,9 +24,12 @@ import {
   conversationKey,
   Conversation,
 } from "@/game/negotiation";
+import { offerBounds } from "@/game/offers";
+import { parseBRL, maskBRL } from "@/game/currency";
 import { money, RULES } from "@/game/config";
 export default function NegotiationChat({
   car,
+  cash,
   chat,
   busy,
   error,
@@ -36,6 +39,7 @@ export default function NegotiationChat({
   onFinance,
 }: {
   car: Car;
+  cash: number;
   chat?: Conversation;
   busy: boolean;
   error: string;
@@ -50,13 +54,24 @@ export default function NegotiationChat({
   const replies = buying ? BUY_REPLIES : SELL_REPLIES;
   const ended = buying ? car.status !== "market" : car.status !== "listed";
   const [offerOpen, setOfferOpen] = useState(false);
-  const [amount, setAmount] = useState(
-    String(
-      Math.round(
-        (buying ? car.price * 0.95 : (car.asking ?? car.market)) / 100,
+  const bounds = offerBounds(car, buying ? "buy" : "sell", cash);
+  const [amount, setAmount] = useState(() =>
+    money(
+      Math.min(
+        bounds.max,
+        Math.max(
+          bounds.min,
+          buying ? Math.round(car.price * 0.95) : (car.asking ?? car.market),
+        ),
       ),
     ),
   );
+  const cents = parseBRL(amount);
+  const validAmount =
+    cents !== null &&
+    cents >= bounds.min &&
+    cents <= bounds.max &&
+    bounds.max >= bounds.min;
   const [reply, setReply] = useState("");
   const log = useRef<HTMLDivElement>(null);
   const last = chat?.messages.at(-1)?.id;
@@ -64,10 +79,11 @@ export default function NegotiationChat({
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [last, busy]);
   async function propose() {
+    if (!validAmount || cents === null) return;
     const ok = await onAction({
       type: buying ? "negotiate" : "counter",
       carId: car.id,
-      amount: Math.round(Number(amount) * 100),
+      amount: cents,
     });
     if (ok) setOfferOpen(false);
   }
@@ -277,17 +293,38 @@ export default function NegotiationChat({
                 <label className="input-label">
                   {buying ? "Sua proposta (R$)" : "Sua contraproposta (R$)"}
                   <input
-                    type="number"
+                    type="text"
                     inputMode="decimal"
-                    min="0.01"
-                    step="0.01"
+                    autoComplete="off"
+                    maxLength={30}
+                    aria-describedby="proposal-limits"
+                    aria-invalid={!validAmount}
                     required
                     value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
+                    onChange={(e) => setAmount(maskBRL(e.target.value))}
+                    onBlur={() => {
+                      if (cents !== null) setAmount(money(cents));
+                    }}
                     disabled={busy}
                   />
                 </label>
-                <button className="button primary" disabled={busy}>
+                <p
+                  id="proposal-limits"
+                  className={`proposal-limits ${validAmount ? "" : "invalid"}`}
+                >
+                  {bounds.max < bounds.min ? (
+                    "Saldo insuficiente para propor e pagar a transferência."
+                  ) : (
+                    <>
+                      Mínimo <strong>{money(bounds.min)}</strong> · Máximo{" "}
+                      <strong>{money(bounds.max)}</strong>
+                    </>
+                  )}
+                </p>
+                <button
+                  className="button primary"
+                  disabled={busy || !validAmount}
+                >
                   Enviar proposta <Send size={16} />
                 </button>
               </form>

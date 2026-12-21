@@ -2546,3 +2546,27 @@ td:first-child {
     font-size: 11px;
   }
 }
+.chat-offer-form {
+  flex-wrap: wrap;
+}
+.chat-offer-form .input-label {
+  flex-basis: 60%;
+}
+.proposal-limits {
+  font-size: 10px;
+  color: #a3c2b2;
+  line-height: 1.6;
+  flex: 1 1 100%;
+  order: 3;
+  margin: 0;
+}
+.proposal-limits strong {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.proposal-limits.invalid {
+  color: #eab9a2;
+}
+.chat-offer-form input[aria-invalid="true"] {
+  border-color: #b07852;
+}

@@ -21,3 +21,7 @@ Validação complementar de produção: respostas HTTP 200 pelo endereço não l
 ## Negociações em conversa
 
 43 testes Vitest e 10 Playwright passaram. Os novos testes de regras verificam abertura idempotente de conversa, dados/horários do servidor, respostas inválidas incluindo chaves de protótipo, recusa/aceite/compra, orçamento de contraproposta, venda única, nova rodada de anúncio e limite de 120 mensagens. E2E desktop/mobile exercita conversa de compra e venda, perguntas rápidas, proposta numérica, transferência para garagem, recebimento da venda, seletor de respostas no repasse e retenção do histórico ao reabrir. Capturas desktop/mobile abertas e inspecionadas. Build, tipos e lint aprovados. Conversas da demo não são persistência Supabase nem integração WhatsApp.
+
+## Limites e BRL
+
+63 testes Vitest e 10 Playwright de produção aprovados; build, tipos e lint aprovados. Novos cenários cobrem parsing de valores brasileiros para centavos inteiros, formatos inválidos/negativos/notação científica, limites inclusivos, saldo reservado para transferência e faixa de contraproposta de venda. E2E verifica proposta mínima inválida, valor acima do máximo, máscara R$ 238.735,00, centavos em R$ 12.000,01, bloqueio no formulário e rejeição pela API com HTTP 400. Capturas desktop/mobile do campo foram inspecionadas.

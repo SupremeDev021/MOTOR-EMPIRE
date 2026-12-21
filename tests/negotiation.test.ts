@@ -41,7 +41,15 @@ describe("negociação NPC em conversa", () => {
   );
   it("registra recusa, aceitação e compra sem aceitar valores do diálogo como saldo", () => {
     let g = createGame(0);
-    g = act(g, { type: "negotiate", carId: "v0", amount: 1 }, 1);
+    g = act(
+      g,
+      {
+        type: "negotiate",
+        carId: "v0",
+        amount: Math.ceil(g.cars[0].price * 0.8),
+      },
+      1,
+    );
     expect(g.cars[0].price).toBe(createGame(0).cars[0].price);
     g = act(
       g,
@@ -60,7 +68,10 @@ describe("negociação NPC em conversa", () => {
   it("contraproposta respeita orçamento e venda credita uma vez", () => {
     let g = list();
     const before = g.cash;
-    g = act(g, { type: "counter", carId: "v0", amount: 1e10 }, 3);
+    expect(() =>
+      act(g, { type: "counter", carId: "v0", amount: 1e10 }, 3),
+    ).toThrow("Proposta permitida");
+    g = act(g, { type: "counter", carId: "v0", amount: g.cars[0].asking }, 3);
     expect(g.cash).toBe(before);
     expect(g.cars[0].offer).toBeLessThanOrEqual(
       Math.round(g.cars[0].market * 0.99),

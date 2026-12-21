@@ -60,3 +60,7 @@ A correção 0.1.1 foi iniciada em produção com o hostname exato de preview co
 Compra/repasse e venda usam uma interface própria de mensagens: contato NPC, resumo do veículo, balões com hora do servidor, respostas rápidas, proposta em centavos e confirmação financeira. O histórico é separado por veículo e por rodada de anúncio, mantido na sessão demo e limitado a 120 mensagens por conversa. Perguntar não altera saldo ou XP. Reabrir não duplica a saudação. Contrapropostas respeitam orçamento e aceitar usa as operações financeiras atômicas existentes. Não há integração com WhatsApp, gravação de áudio, consulta de placa real ou IA paga.
 
 43 testes Vitest e 10 testes Playwright de produção passaram nesta etapa, com compra/repasse/venda em desktop e mobile. Build, verificação de tipos e lint aprovados; capturas do chat desktop/mobile foram inspecionadas. Fotos reais e persistência Supabase continuam pendentes conforme as seções anteriores.
+
+## Limites de propostas e moeda brasileira
+
+Campo de proposta/contraproposta em R$ com milhares, vírgula e duas casas decimais; parser converte diretamente para centavos inteiros. Limites mínimo/máximo visíveis e botão desabilitado fora da faixa. Servidor verifica os mesmos limites contra saldo, transferência, preço pedido e oferta atual, sem confiar nos limites do cliente. 63 testes Vitest e 10 testes Playwright de produção passaram; build, tipos e lint aprovados. A interface e a API rejeitam propostas fora da faixa; entrada BRL e preservação dos centavos verificadas em desktop/mobile.

@@ -99,6 +99,20 @@ test("API isola sessões e rejeita replay financeiro e origem cruzada", async ({
   const first = await request.get("/api/game");
   const state = await first.json();
   const key = crypto.randomUUID();
+  for (const amount of [1, 10000000000]) {
+    const rejected = await request.post("/api/game", {
+      headers: { Origin: "http://127.0.0.1:3000" },
+      data: {
+        type: "negotiate",
+        carId: "v0",
+        amount,
+        key: crypto.randomUUID(),
+        revision: state.revision,
+      },
+    });
+    expect(rejected.status()).toBe(400);
+    expect((await rejected.json()).error).toContain("Proposta permitida");
+  }
   const body = { type: "buy", carId: "v0", key, revision: state.revision };
   const opts = { headers: { Origin: "http://127.0.0.1:3000" }, data: body };
   const bought = await request.post("/api/game", opts);
@@ -239,10 +253,30 @@ test("repasse abre conversa, envia respostas e preserva histórico ao reabrir", 
     .getByRole("button", { name: "Fazer proposta", exact: true })
     .click();
   await modal.getByLabel("Sua proposta (R$)").fill("1");
+  await expect(
+    modal.getByRole("button", { name: "Enviar proposta", exact: true }),
+  ).toBeDisabled();
+  await expect(modal.locator("#proposal-limits")).toContainText("Mínimo");
+  await modal.getByLabel("Sua proposta (R$)").fill("238735");
+  await modal.getByLabel("Sua proposta (R$)").press("Tab");
+  await expect(modal.getByLabel("Sua proposta (R$)")).toHaveValue(
+    /^R\$\s238\.735,00$/,
+  );
+  await expect(
+    modal.getByRole("button", { name: "Enviar proposta", exact: true }),
+  ).toBeDisabled();
+  await modal.getByLabel("Sua proposta (R$)").fill("12.000,01");
+  await expect(modal.getByLabel("Sua proposta (R$)")).toHaveValue(
+    "R$ 12.000,01",
+  );
+  await page.screenshot({
+    path: `test-results/proposta-${test.info().project.name}.png`,
+  });
   await modal
     .getByRole("button", { name: "Enviar proposta", exact: true })
     .click();
   await expect(log.getByText(/Aceito a partir de/)).toBeVisible();
+  await expect(log.getByText(/Minha proposta é/)).toContainText("12.000,01");
   const state = await (await page.request.get("/api/game")).json();
   expect(state.cash).toBe(3000000);
 });

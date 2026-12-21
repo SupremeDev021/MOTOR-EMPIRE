@@ -1,3 +1,4 @@
+import { validateOffer } from "./offers";
 import {
   ensureConversation,
   addMessage,
@@ -198,7 +199,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       break;
     case "negotiate":
       check(c?.status === "market", "Anúncio indisponível.");
-      check(Number.isSafeInteger(amount) && amount! > 0, "Proposta inválida.");
+      validateOffer(c!, "buy", g.cash, amount);
       if (amount! >= c!.negotiationFloor) {
         c!.price = Math.min(c!.price, amount!);
         g.messages.unshift(
@@ -206,7 +207,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
         );
       } else
         g.messages.unshift(
-          `Marina • NPC: Já considerei o estado do carro. Aceito a partir de ${c!.negotiationFloor / 100} reais. Sem pressa: analise sua margem.`,
+          `Marina • NPC: Já considerei o estado do carro. Aceito a partir de ${money(c!.negotiationFloor)}. Sem pressa: analise sua margem.`,
         );
       {
         const chat = ensureConversation(g, c!, "buy", now);
@@ -280,11 +281,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       break;
     case "counter":
       check(c?.status === "listed", "Não há negociação ativa.");
-      if (amount !== undefined)
-        check(
-          Number.isSafeInteger(amount) && amount > 0,
-          "Contraproposta inválida.",
-        );
+      if (amount !== undefined) validateOffer(c!, "sell", g.cash, amount);
       c!.offer = Math.max(
         c!.offer!,
         Math.min(

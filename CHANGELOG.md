@@ -32,3 +32,11 @@
 - Proteção contra sobrescrita por polling antigo e melhorias de foco ao alternar entre detalhes e conversa.
 
 - Validação: 43 testes Vitest, 10 Playwright desktop/mobile, build, tipos e lint aprovados; capturas do chat inspecionadas.
+
+## Limites e formato das propostas
+
+- Entrada de reais com separador de milhares, vírgula e centavos; valores monetários do jogo exibidos com duas casas.
+- Compra limitada a 70%–100% do preço pedido, respeitando saldo após transferência; contraproposta de venda limitada à oferta atual e ao preço do anúncio.
+- Faixa visível no formulário, bloqueio de envio inválido e validação obrigatória no servidor.
+
+- Validação: 63 testes Vitest, 10 Playwright de produção, build, tipos e lint aprovados; campo BRL inspecionado em desktop/mobile.

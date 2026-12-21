@@ -2,6 +2,7 @@ export const RULES = {
   startingCash: 3_000_000,
   capacity: 2,
   transferFee: 25_000,
+  minimumOfferPercent: 70,
   repairCost: 120_000,
   repairMs: 8_000,
   npcBidDelayMs: 6_000,
@@ -19,7 +20,8 @@ export const money = (cents: number) =>
   new Intl.NumberFormat("pt-BR", {
     style: "currency",
     currency: "BRL",
-    maximumFractionDigits: 0,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(cents / 100);
 export const level = (xp: number) => Math.min(100, 1 + Math.floor(xp / 100));
 export const title = (xp: number) =>
