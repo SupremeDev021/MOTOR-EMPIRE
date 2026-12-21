@@ -41,7 +41,7 @@ Sessões demo residem em um processo por até 24h, somem ao reiniciar e não sup
 
 Configurar um projeto de homologação Supabase, aplicar migrations e seed e fornecer URL + chave pública no ambiente. Conectar repositório à Vercel e definir origem HTTPS. Nenhuma credencial foi solicitada em chat ou incluída no código. Preview HTTP 3000 habilitado. As duas variáveis públicas Supabase foram declaradas prontas pelo ambiente; integração hospedada ainda exige homologação. Para fotos reais, falta aplicar os domínios Commons/upload salvos no rascunho.
 
-Último commit relevante de implementação: `0f31c46` — correção de origem de preview, navegação de garagem e catálogo de 100 nomes reais. O commit inicial da demonstração e fundação Supabase é `8a01674`. Consulte `git log` para o registro posterior da validação.
+Último commit relevante de implementação: `f2d6216` — negociações em conversa para compra/repasse e venda com NPC. A correção de origem e catálogo real foi implementada em `0f31c46`. O commit inicial da demonstração e fundação Supabase é `8a01674`. Consulte `git log` para o registro posterior da validação.
 
 Próxima tarefa recomendada: integrar a carteira, garagem e compra NPC persistentes com Supabase em homologação e completar o ciclo persistente sem reaproveitar capital demo. Validar RLS em usuários reais e concorrência com conexões distintas antes de abrir multiplayer.
 
