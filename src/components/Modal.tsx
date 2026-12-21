@@ -1,0 +1,80 @@
+"use client";
+import { useEffect, useRef, ReactNode } from "react";
+export default function Modal({
+  children,
+  onClose,
+  label,
+  className = "",
+}: {
+  children: ReactNode;
+  onClose: () => void;
+  label: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  }, [onClose]);
+  useEffect(() => {
+    const old = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    ref.current?.focus();
+    function key(e: KeyboardEvent) {
+      if (e.key === "Escape") close.current();
+      if (e.key !== "Tab") return;
+      const items = [
+        ...ref.current!.querySelectorAll<HTMLElement>(
+          "button:not(:disabled), a[href], input:not(:disabled), summary, select",
+        ),
+      ];
+      const first = items[0],
+        last = items.at(-1);
+      if (!first) {
+        e.preventDefault();
+        return;
+      }
+      if (
+        e.shiftKey &&
+        (document.activeElement === first ||
+          document.activeElement === ref.current)
+      ) {
+        e.preventDefault();
+        last?.focus();
+      } else if (
+        !e.shiftKey &&
+        (document.activeElement === last ||
+          document.activeElement === ref.current)
+      ) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.body.style.overflow = overflow;
+      old?.focus();
+    };
+  }, []);
+  return (
+    <div
+      className="modal-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <section
+        ref={ref}
+        tabIndex={-1}
+        className={`modal ${className}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+      >
+        {children}
+      </section>
+    </div>
+  );
+}

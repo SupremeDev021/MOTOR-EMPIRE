@@ -1,0 +1,27 @@
+# Ambientes e publicação
+
+## Ambiente Cloud atual
+
+Checkout em `/workspace/MOTOR-EMPIRE`. Node 24, `npm ci`, `npm run build`, `npm run start -- --port 3000`. As dependências ficam no snapshot, mas processos precisam ser reiniciados. Não usar localhost como produção nem compartilhar uma URL de loopback como preview.
+
+Nesta sessão só foi observado portal SSH 22; falta HTTP 3000. O operador pode adicionar **Edit Environment → HTTP Previews → 3000 → Apply to this chat**. Reconsultar o status, verificar o serviço e usar somente a URL retornada pela plataforma. Nenhum endereço público foi inventado.
+
+## Vercel de homologação
+
+1. Importar `SupremeDev021/MOTOR-EMPIRE` pelo GitHub na conta Vercel autorizada. Framework Next.js, diretório raiz do repositório, Node 24, instalação `npm ci`, build `npm run build`.
+2. Configurar branch de produção `main`; usar PRs/branches para deployments Preview. O GitHub Actions valida build e testes, mas não publica nem manipula credenciais.
+3. Definir `NEXT_PUBLIC_SITE_URL` como a origem HTTPS real do ambiente. Usar `.env.example` como catálogo, sem copiar segredos para o Git.
+4. O protótipo demo pode ser homologado sem Supabase. **Memória em serverless não garante continuidade entre requisições/instâncias**: persistência deve ser concluída antes de divulgar partidas duráveis ou multiplayer.
+5. Verificar `/`, `/jogar`, compra/venda, leilões, mobile e `/api/game` pelo domínio efetivo. Só então registrar uma URL como publicada.
+
+## Supabase de homologação
+
+Criar projeto dedicado; executar migrations em ordem e seed no SQL Editor ou Supabase CLI autenticada. Definir URL e chave pública em `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`, refazer build por serem variáveis públicas. Habilitar confirmação de e-mail, configurar Site URL e redirect permitido `/conta`, política de senha e limites de e-mail. Google OAuth é uma integração futura.
+
+Testar contas distintas, confirmação, recuperação, UUIDs/papéis e RPCs com RLS. Atribuir admin inicial apenas pelo canal SQL privilegiado conforme DATABASE.md. Os formulários de conta/admin existem, mas não foram validados com projeto hospedado nesta sessão. A compra/venda da demo permanece independente mesmo após configurar as variáveis.
+
+## Produção
+
+Manter projetos Supabase separados para homologação e produção; não promover dados demo. Antes de produção comercial: ciclo persistente completo, leilões/locks, rate limit compartilhado, backup/restauração, monitoramento, políticas jurídicas e pagamentos testados. Pagamentos reais não estão autorizados por este protótipo.
+
+Não houve acesso a Vercel, Supabase hospedado ou Stripe; nenhum deploy, migration remota ou cobrança foi realizado.

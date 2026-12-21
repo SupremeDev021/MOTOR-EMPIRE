@@ -1,0 +1,46 @@
+# Estado do projeto
+
+Data: 2026-12-21. Versão 0.1.0. **Etapas 1–2 implementadas como protótipo demo; etapa 3 parcial; etapas 4–6 parciais ou pendentes. Os critérios comerciais completos do briefing ainda não foram atendidos.**
+
+## Funcional
+
+- Next.js 16 / React 19 / TypeScript / Tailwind 4, identidade original, landing e layout responsivo.
+- Demonstração sem cadastro: carteira servidor, R$ 30.000, 2 vagas, 100 modelos, filtros, paginação, favoritos e detalhes.
+- Negociação NPC com piso fixo, compra, garagem, revisão cronometrada, anúncio, proposta, contraproposta e venda com taxas e lucro auditável na sessão.
+- Leilões demo com lance NPC por orçamento, reserva/liberação de saldo, bloqueio de vaga, prazo servidor e liquidação única sob demanda.
+- XP, 100 níveis calculados, títulos, três missões/conquistas únicas, ampliação até 20 vagas e notificações internas.
+- Apresentação VIP e simulação visual em desenvolvimento, bloqueada no servidor em produção, sem cobrança ou vantagem financeira; manifest, ícones e fallback offline (jogo exige conexão).
+- CI de qualidade versionado. Ilustrações originais locais e metadados de compartilhamento.
+
+## Preparado, mas depende de serviço externo
+
+- Cliente Supabase opcional: cadastro, confirmação de e-mail, login, recuperação e atualização de senha. Ainda sem verificação em projeto hospedado.
+- Migrations: carteiras, ledger, catálogo, veículos, anúncios, RLS, grant inicial único, compra NPC atômica, papéis, auditoria e tabelas base VIP.
+- Administração mínima com RPC protegida para consultar totais e configurar capital de novas contas persistentes. Não é o painel comercial completo. Taxa persistente de compra ainda é constante na RPC.
+- Seed determinístico de 100 modelos. Não cria uma economia pública nem anuncia veículos multiplayer automaticamente.
+
+## Verificação atual
+
+20 testes Vitest passaram, incluindo PostgreSQL em PGlite; 6 testes Playwright passaram contra o build de produção (3 em desktop e 3 em mobile). Typecheck, lint e build passaram. Auditoria npm das dependências de produção: zero vulnerabilidades conhecidas reportadas. Capturas desktop/mobile foram inspecionadas.
+
+## Pendências reais
+
+- Ligar o ciclo de jogo a um projeto Supabase hospedado; concluir venda/reparo/leilão persistentes, histórico de preços e Realtime.
+- Marketplace P2P, reserva transacional entre jogadores, testes multi-conexão, escala, rate limit compartilhado e recuperação operacional.
+- Intermediação, consignação, lojas avançadas, funcionários, reputação, ranking público, eventos, temporadas, missões diárias e semanais.
+- Stripe/Mercado Pago, checkout, assinaturas efetivas, validação de webhooks, reembolsos, revogação e cosméticos aplicados. Não há pagamentos integrados.
+- Google OAuth, avatar personalizado, perfis públicos, preferências e push.
+- Painel administrativo completo, moderação e operações suspeitas; revisão jurídica, suporte, backups e observabilidade.
+- Homologação e produção na Vercel; ações CI remotas ainda não observadas.
+
+## Limitações conhecidas
+
+Sessões demo residem em um processo por até 24h, somem ao reiniciar e não suportam balanceamento entre instâncias. Sem restauração de progresso garantida. Novas visitas geram oportunidades independentes, sem afetar outros jogadores. Reparos e leilões são concluídos no próximo acesso após o prazo; não há worker ou cron. NPCs são regras determinísticas. Tabela ME tem referências fictícias por condição, mas ainda não possui eventos econômicos ou histórico dinâmico. Imagens são placeholders vetoriais de três conceitos, não 100 renders distintos. Ranking público permanece oculto. PWA não executa operações financeiras offline. Os planos não conferem cosméticos aplicados nem assinaturas.
+
+## Dependências externas
+
+Configurar um projeto de homologação Supabase, aplicar migrations e seed e fornecer URL + chave pública no ambiente. Conectar repositório à Vercel e definir origem HTTPS. Nenhuma credencial foi solicitada em chat ou incluída no código. Para preview Cloud, falta habilitar HTTP 3000 nas configurações do ambiente.
+
+Último commit relevante: implementação inicial desta versão; identificador será registrado após o primeiro commit. Consulte também `git log`.
+
+Próxima tarefa recomendada: integrar a carteira, garagem e compra NPC persistentes com Supabase em homologação e completar o ciclo persistente sem reaproveitar capital demo. Validar RLS em usuários reais e concorrência com conexões distintas antes de abrir multiplayer.

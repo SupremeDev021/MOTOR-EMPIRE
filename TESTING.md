@@ -1,0 +1,13 @@
+# Testes
+
+Node 24. `npm ci` usa lockfile. `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` e `npm run test:e2e`.
+
+Vitest: 20 testes executados e aprovados nesta implementação. Motor: catálogo único, compra e taxas, imutabilidade em falha, duplicação, saldo, garagem, piso de negociação, revisão, venda/lucro, valores inválidos, recompensas, reservas, liquidação, NPC cobrindo lance e expansão. Banco: migrations reais em PGlite, seed repetível de 100 modelos, termos/grant, RLS, proibição de UPDATE, RPC compra/replay e autorização/auditoria administrativa.
+
+Playwright: Chromium headless, desktop e emulação mobile iPhone 13. 6 testes passaram contra o build de produção: ciclo completo, segurança da API e busca/filtros/lance NPC, em cada viewport. Não houve erros de navegador no cenário que coleta pageerror. Capturas de marketplace desktop/mobile foram abertas e inspecionadas. A API é testada para sessões independentes, idempotência, estado antigo e origem externa. Artefatos visuais ficam em `test-results/`, ignorados pelo Git.
+
+Modo padrão inicia `next dev` em 3000 quando não existe servidor. Não execute build e dev simultaneamente para validar um mesmo artefato. Para testar o artefato de produção, execute primeiro `npm run build`, depois `E2E_PRODUCTION=1 npm run test:e2e` sem servidor antigo. A suíte encerra somente o servidor que iniciou.
+
+Cloud usa `/usr/bin/chromium`. Outros ambientes: instale Chromium do Playwright (`npx playwright install chromium`) e configure o executor; no CI a configuração usa o navegador gerenciado. O CI instala dependências do browser com `--with-deps`.
+
+Limites da evidência: mobile é emulação, não aparelho físico; PGlite é PostgreSQL embutido em uma conexão, não prova concorrência entre servidores; Supabase hospedado, OAuth, e-mail, Stripe, testes de carga e deploy Vercel não foram executados. A auditoria `npm audit --omit=dev --audit-level=high` retornou zero vulnerabilidades conhecidas. Não há testes financeiros multiplayer porque essa integração ainda está pendente.
