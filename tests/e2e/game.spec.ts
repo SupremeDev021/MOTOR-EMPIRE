@@ -1003,7 +1003,7 @@ test("saúde do serviço é verificável sem criar sessão ou expor dados", asyn
   expect(response.headers()["set-cookie"]).toBeUndefined();
   expect(await response.json()).toEqual({
     status: "ok",
-    version: "0.7.0",
+    version: "0.7.1",
     storage: "single-server",
     database: "reachable",
   });

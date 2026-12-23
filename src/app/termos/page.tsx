@@ -5,7 +5,7 @@ export default function Terms() {
       <Brand />
       <h1>Termos do jogo</h1>
       <p>
-        Versão 0.6 · Documento provisório para homologação, sujeito a revisão
+        Versão 0.7.1 · Documento provisório para homologação, sujeito a revisão
         jurídica antes do lançamento comercial.
       </p>
       <h2>Universo virtual</h2>
@@ -14,13 +14,14 @@ export default function Terms() {
         fictício, sem saque, investimento real ou conversão em dinheiro real.
         Não há cobranças ativas.
       </p>
-      <h2>Partida temporária</h2>
+      <h2>Conta e progresso</h2>
       <p>
-        A partida é gratuita e dispensa cadastro. A partida fica em um banco
-        local e expira após 30 dias sem acesso, prazo renovado ao jogar. O mesmo
-        cookie e arquivo são necessários para retomá-la. Exclusão de dados,
-        cookies ou do ambiente pode impedir a recuperação. Não há garantia de
-        disponibilidade ou backup da partida.
+        A partida é gratuita e exige uma conta no site publicado. O progresso
+        fica armazenado no Supabase, associado à conta autenticada. Entrar com o
+        mesmo e-mail permite continuar em outro dispositivo. Encerrar a sessão
+        ou limpar os dados do navegador não apaga esse progresso. A
+        disponibilidade depende dos serviços de hospedagem e armazenamento;
+        backup e restauração dependem da operação do serviço.
       </p>
       <h2>Uso adequado</h2>
       <p>
@@ -34,7 +35,7 @@ export default function Terms() {
       <p>
         Identificação jurídica da Supreme Tech, canal de suporte, política de
         moderação e termos das assinaturas devem ser definidos pelo operador
-        antes da abertura de contas e vendas reais.
+        antes da comercialização de assinaturas e serviços pagos.
       </p>
     </main>
   );

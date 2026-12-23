@@ -5,16 +5,56 @@ import { Brand } from "@/components/Brand";
 import { getSupabase } from "@/services/supabase";
 import { gameFetch } from "@/services/game-transport";
 import { z } from "zod";
-const signup = z.object({
-  username: z.string().regex(/^[a-z0-9_]{3,24}$/),
-  company_name: z.string().trim().min(2).max(40),
-  email: z.email(),
-  password: z.string().min(12),
-  accepted_terms: z.literal(true),
-  city: z.string().min(2).max(60),
-});
+import {
+  registrationSchema,
+  profileSchema,
+  emailSchema,
+  passwordSchema,
+  normalizeUsername,
+  fieldErrors,
+  authErrorMessage,
+  type FieldName,
+} from "@/account/registration";
 export default function Account() {
   const [mode, setMode] = useState("login");
+  const [username, setUsername] = useState("");
+  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
+  const [isError, setIsError] = useState(false);
+  const [confirmationEmail, setConfirmationEmail] = useState("");
+  function changeMode(next: string) {
+    setMode(next);
+    setMessage("");
+    setErrors({});
+    setIsError(false);
+  }
+  function help(field: FieldName) {
+    return (
+      <>
+        {errors[field] && (
+          <span className="field-error" id={`${field}-error`}>
+            {errors[field]}
+          </span>
+        )}
+      </>
+    );
+  }
+  function accessibility(field: FieldName) {
+    const labels: Record<FieldName, string> = {
+      username: "Nome de usuário",
+      company_name: "Nome da empresa",
+      city: "Cidade virtual",
+      email: "E-mail",
+      password: "Senha",
+      terms: "Li e aceito os termos e a política de privacidade",
+    };
+    return {
+      "aria-label": labels[field],
+      "aria-invalid": errors[field] ? true : undefined,
+      "aria-describedby": errors[field]
+        ? `${field}-hint ${field}-error`
+        : `${field}-hint`,
+    };
+  }
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [connected, setConnected] = useState(false);
@@ -28,6 +68,7 @@ export default function Account() {
     } = client.auth.onAuthStateChange((event, session) => {
       setEmail(session?.user.email ?? null);
       setConnected(false);
+      setIsError(false);
       if (session && event !== "PASSWORD_RECOVERY")
         setTimeout(() => {
           if (!active) return;
@@ -45,7 +86,10 @@ export default function Account() {
               );
             })
             .catch((e) => {
-              if (active) setMessage((e as Error).message);
+              if (active) {
+                setIsError(true);
+                setMessage((e as Error).message);
+              }
             });
         }, 0);
       if (event === "PASSWORD_RECOVERY") setMode("password");
@@ -60,29 +104,34 @@ export default function Account() {
     if (!client) return;
     setBusy(true);
     setMessage("");
-    const data = new FormData(e.currentTarget);
+    setErrors({});
+    setIsError(false);
+    const form = e.currentTarget;
+    const data = new FormData(form);
     const mail = String(data.get("email") || "");
     const password = String(data.get("password") || "");
     try {
       if (mode === "complete") {
-        const values = signup
-          .omit({ email: true, password: true })
-          .parse({
-            username: data.get("username"),
-            company_name: data.get("company_name"),
-            city: data.get("city"),
-            accepted_terms: data.get("terms") === "on",
-          });
+        const values = profileSchema.parse({
+          username: data.get("username"),
+          company_name: data.get("company_name"),
+          city: data.get("city"),
+          accepted_terms: data.get("terms") === "on",
+        });
         const { error } = await client.auth.updateUser({ data: values });
         if (error) throw error;
         const res = await gameFetch("/api/game");
         const game = await res.json();
-        if (!res.ok) throw Error(game.error);
+        if (!res.ok) {
+          setIsError(true);
+          setMessage(game.error);
+          return;
+        }
         setConnected(game.identity?.kind === "account");
         setMode("login");
         setMessage("Cadastro concluído. Seu progresso será salvo nesta conta.");
       } else if (mode === "signup") {
-        const values = signup.parse({
+        const values = registrationSchema.parse({
           email: mail,
           password,
           username: data.get("username"),
@@ -90,7 +139,8 @@ export default function Account() {
           city: data.get("city"),
           accepted_terms: data.get("terms") === "on",
         });
-        const { error } = await client.auth.signUp({
+        setUsername(values.username);
+        const { data: result, error } = await client.auth.signUp({
           email: values.email,
           password: values.password,
           options: {
@@ -104,37 +154,58 @@ export default function Account() {
           },
         });
         if (error) throw error;
-        setMessage(
-          "Solicitação enviada. Confira seu e-mail para confirmar a conta.",
-        );
+        if (result.session) {
+          setMode("login");
+          setMessage("Conta criada. Verificando seu progresso salvo…");
+        } else {
+          setConfirmationEmail(values.email);
+          setMode("confirmation");
+          setMessage(
+            "Confira seu e-mail para confirmar o cadastro. Verifique também a pasta de spam.",
+          );
+        }
       } else if (mode === "reset") {
-        const { error } = await client.auth.resetPasswordForEmail(mail, {
-          redirectTo: location.origin + "/conta",
-        });
+        const values = z.object({ email: emailSchema }).parse({ email: mail });
+        const { error } = await client.auth.resetPasswordForEmail(
+          values.email,
+          {
+            redirectTo: location.origin + "/conta",
+          },
+        );
         if (error) throw error;
         setMessage(
           "Se o e-mail estiver cadastrado, você receberá as instruções.",
         );
       } else if (mode === "password") {
-        z.string().min(12).parse(password);
+        z.object({ password: passwordSchema }).parse({ password });
         const { error } = await client.auth.updateUser({ password });
         if (error) throw error;
         setMessage("Senha atualizada.");
         setMode("login");
       } else {
-        const { error } = await client.auth.signInWithPassword({
-          email: mail,
-          password,
-        });
+        const values = z
+          .object({
+            email: emailSchema,
+            password: z.string().min(1, "Informe sua senha."),
+          })
+          .parse({ email: mail, password });
+        const { error } = await client.auth.signInWithPassword(values);
         if (error) throw error;
         setMessage("Sessão autenticada. Verificando o progresso salvo…");
       }
     } catch (e) {
-      setMessage(
-        e instanceof z.ZodError
-          ? "Confira os dados: usuário de 3–24 caracteres (a-z, 0-9, _), empresa válida, senha de 12 caracteres e aceite dos termos."
-          : (e as Error).message,
-      );
+      setIsError(true);
+      if (e instanceof z.ZodError) {
+        const invalid = fieldErrors(e);
+        setErrors(invalid);
+        const first = Object.keys(invalid)[0] as FieldName | undefined;
+        setMessage(first ? invalid[first]! : "Confira os campos destacados.");
+        if (first)
+          requestAnimationFrame(() => {
+            const input = form.elements.namedItem(first);
+            if (input instanceof HTMLElement) input.focus();
+          });
+      } else setMessage(authErrorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -150,14 +221,16 @@ export default function Account() {
             ? "Recuperar acesso."
             : mode === "password"
               ? "Definir nova senha."
-              : "Bem-vindo de volta."}
+              : mode === "confirmation"
+                ? "Confirme seu e-mail."
+                : "Bem-vindo de volta."}
       </h1>
       {!client ? (
         <section className="panel">
-          <h2>Cadastro ainda não habilitado</h2>
+          <h2>Serviço de contas indisponível</h2>
           <p>
-            O cadastro está indisponível no momento. Você pode continuar na
-            partida deste navegador, sem criar uma conta.
+            O serviço de contas não pôde ser inicializado. Tente novamente mais
+            tarde. O progresso já salvo na sua conta permanece no servidor.
           </p>
           <Link className="button primary" href="/jogar">
             Jogar Motor Empire ↗
@@ -165,7 +238,29 @@ export default function Account() {
         </section>
       ) : (
         <section className="panel">
-          {email && mode !== "password" && mode !== "complete" ? (
+          {mode === "confirmation" ? (
+            <div className="account-confirmation">
+              <h2>Seu próximo passo está no e-mail</h2>
+              <p>
+                Confira a caixa de entrada de{" "}
+                <strong>{confirmationEmail}</strong>. Depois de confirmar, entre
+                para começar sua história com o progresso salvo na conta. Se já
+                tiver cadastro com esse e-mail, entre ou recupere sua senha.
+              </p>
+              <button
+                className="button primary"
+                onClick={() => changeMode("login")}
+              >
+                Voltar para entrar
+              </button>
+              <button
+                className="text-button"
+                onClick={() => changeMode("signup")}
+              >
+                Usar outro e-mail
+              </button>
+            </div>
+          ) : email && mode !== "password" && mode !== "complete" ? (
             <>
               <p>Sessão ativa: {email}</p>
               <p>
@@ -194,7 +289,7 @@ export default function Account() {
               </button>
             </>
           ) : (
-            <form onSubmit={submit}>
+            <form method="post" onSubmit={submit} noValidate>
               {(mode === "signup" || mode === "complete") && (
                 <>
                   <label className="input-label">
@@ -203,28 +298,52 @@ export default function Account() {
                       name="username"
                       required
                       minLength={3}
-                      maxLength={24}
-                      pattern="[a-z0-9_]+"
+                      maxLength={64}
                       autoComplete="username"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      placeholder="Ex.: joao_silva"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      onBlur={(e) =>
+                        setUsername(normalizeUsername(e.target.value))
+                      }
+                      {...accessibility("username")}
                     />
+                    <span className="field-hint" id="username-hint">
+                      De 3 a 24 letras, números ou _. Maiúsculas, acentos e
+                      espaços são ajustados automaticamente.
+                    </span>
+                    {help("username")}
                   </label>
                   <label className="input-label">
                     Nome da empresa
                     <input
+                      {...accessibility("company_name")}
                       name="company_name"
                       required
                       minLength={2}
-                      maxLength={40}
+                      maxLength={80}
                     />
+                    <span className="field-hint" id="company_name-hint">
+                      De 2 a 40 caracteres.
+                    </span>
+                    {help("company_name")}
                   </label>
                   <label className="input-label">
                     Cidade virtual
                     <input
+                      {...accessibility("city")}
                       name="city"
                       required
                       defaultValue="Curitiba"
-                      maxLength={60}
+                      maxLength={120}
                     />
+                    <span className="field-hint" id="city-hint">
+                      Cidade da sua empresa no jogo.
+                    </span>
+                    {help("city")}
                   </label>
                 </>
               )}
@@ -232,17 +351,23 @@ export default function Account() {
                 <label className="input-label">
                   E-mail
                   <input
+                    {...accessibility("email")}
                     name="email"
                     type="email"
                     autoComplete="email"
                     required
                   />
+                  <span className="field-hint" id="email-hint">
+                    Use um e-mail ao qual você tenha acesso.
+                  </span>
+                  {help("email")}
                 </label>
               )}
               {mode !== "reset" && mode !== "complete" && (
                 <label className="input-label">
                   Senha {mode === "signup" ? "(mínimo 12 caracteres)" : ""}
                   <input
+                    {...accessibility("password")}
                     name="password"
                     type="password"
                     autoComplete={
@@ -251,13 +376,28 @@ export default function Account() {
                     required
                     minLength={mode === "login" ? 1 : 12}
                   />
+                  <span className="field-hint" id="password-hint">
+                    {mode === "login"
+                      ? "Sua senha de acesso."
+                      : "Pelo menos 12 caracteres."}
+                  </span>
+                  {help("password")}
                 </label>
               )}
               {(mode === "signup" || mode === "complete") && (
                 <label>
-                  <input name="terms" type="checkbox" required /> Li e aceito os{" "}
-                  <Link href="/termos">termos</Link> e a{" "}
+                  <input
+                    name="terms"
+                    type="checkbox"
+                    required
+                    {...accessibility("terms")}
+                  />{" "}
+                  Li e aceito os <Link href="/termos">termos</Link> e a{" "}
                   <Link href="/privacidade">política de privacidade</Link>.
+                  <span className="field-hint" id="terms-hint">
+                    Necessário para criar a conta.
+                  </span>
+                  {help("terms")}
                 </label>
               )}
               <button className="button primary full" disabled={busy}>
@@ -275,20 +415,30 @@ export default function Account() {
               </button>
             </form>
           )}
-          {!email && (
+          {!email && mode !== "confirmation" && (
             <div className="hero-actions">
               <button
                 className="text-button"
-                onClick={() => setMode(mode === "login" ? "signup" : "login")}
+                onClick={() =>
+                  changeMode(mode === "login" ? "signup" : "login")
+                }
               >
                 {mode === "login" ? "Criar uma conta" : "Voltar ao login"}
               </button>
-              <button className="text-button" onClick={() => setMode("reset")}>
+              <button
+                className="text-button"
+                onClick={() => changeMode("reset")}
+              >
                 Esqueci minha senha
               </button>
             </div>
           )}
-          <p role="status">{message}</p>
+          <p
+            className={`account-feedback ${isError ? "error" : ""}`}
+            role={isError ? "alert" : "status"}
+          >
+            {message}
+          </p>
         </section>
       )}
       <Link className="text-button" href="/jogar">

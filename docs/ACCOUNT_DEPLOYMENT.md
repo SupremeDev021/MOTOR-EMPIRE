@@ -42,3 +42,7 @@ Instalação aplicada e teste hospedado de contas aprovado. Runtime HTTP/Chromiu
 ## Publicação atual
 
 https://motor-empire-sigma.vercel.app está publicado na Vercel com PostgreSQL, login obrigatório e Node24.x. GET de health e ciclo financeiro pela API pública foram aprovados. Estado e configurações finais em docs/VERCEL_DEPLOYMENT.md; não confundir o tick manual testado com um agendador já ativo.
+
+## Configurações confirmadas após publicação
+
+O proprietário aplicou Vault/pg_cron/pg_net e o teste sem navegador/request/tick manual concluiu diagnóstico em67s. Não é mais somente um tick manual. Site URL e redirect /conta também foram corrigidos/salvos e aprovados por geração de links e confirmação Auth pelo SDK. A entrega SMTP a uma caixa real continua exigindo ensaio próprio. Cadastro0.7.1 normaliza apenas a entrada de novos identificadores e mostra os erros por campo; não modificar UUIDs nem nomes de usuário já armazenados ao atualizar.

@@ -1,3 +1,11 @@
+# 0.7.1 — Cadastro, mensagens de progresso e validação offline
+
+- Cadastro ajusta maiúsculas, acentos e espaços do nome de usuário antes do envio, preservando o formato ASCII existente no banco. Não altera identificadores de contas existentes.
+- Erros ao lado do campo correto, foco no dado inválido e etapa explícita de confirmação por e-mail. Falhas de e-mail/limite são explicadas sem apagar os dados. Formulário mantém validação Zod e usa POST como comportamento seguro antes da hidratação.
+- FAQ, termos e privacidade passam a descrever a conta vinculada ao progresso no Supabase e a sessão/preferências mantidas no navegador; remove o aviso antigo de migração futura.
+- Agendador externo aprovado: diagnóstico terminou em67s sem navegador, request do jogador ou tick manual. URLs de confirmação/recuperação aprovadas após salvamento pelo proprietário.
+- 150 testes de regras/validação e52 verificações distintas de navegador (42 de gameplay e10 de conta), tipos, lint e build aprovados. Entrega de e-mail a uma caixa real não foi ensaiada.
+
 # 0.7.0 — Progresso por conta e preparação para Vercel
 
 - Login passa a enviar a sessão Supabase ao jogo; identidade validada pelo SDK no servidor. Conta recupera o mesmo snapshot PostgreSQL e a troca de usuário invalida respostas anteriores na interface.

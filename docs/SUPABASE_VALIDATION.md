@@ -22,3 +22,7 @@ Não houve aumento manual de capital ou envio de e-mail pelos testes. Nenhuma co
 Ainda não são comprovados por esta rodada: execução do agendador na Vercel, SMTP/recuperação de senha por e-mail, restauração de backup, disputa com carga distribuída e pagamentos. Não há cobrança ativa.
 
 Reprodução e comandos em TESTING.md. Evidência privada sem credenciais em .data/accounts/runtime-validation.json. A implantação pública é uma etapa distinta, descrita em docs/ACCOUNT_DEPLOYMENT.md.
+
+## Conclusão do agendador e URLs
+
+Agendador externo confirmado: diagnóstico terminou em67s sem navegador aberto, request do jogador ou tick manual. Confirmação/recuperação agora geram links para o domínio público /conta após o proprietário salvar a configuração. Criação de nova conta, confirmação pelo SDK, login e progresso PostgreSQL com capital inicial único aprovados. Limpeza de todas as contas próprias concluída. Não houve envio de e-mail; entrega SMTP a caixa real permanece fora do ensaio.

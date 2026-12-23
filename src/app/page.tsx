@@ -176,18 +176,19 @@ export default function Home() {
         <details>
           <summary>Meu progresso é salvo?</summary>
           <p>
-            Seu progresso é salvo no servidor e identificado pelo cookie deste
-            navegador. A sessão expira após 30 dias de inatividade. Limpar o
-            cookie ou perder o disco do servidor impede recuperar a partida; a
-            conta de acesso ainda não está vinculada ao progresso.
+            Sim. Seu saldo, veículos e trajetória ficam salvos no Supabase,
+            vinculados à sua conta. Entre com o mesmo e-mail em outro navegador
+            ou dispositivo para continuar. Limpar os dados do navegador pode
+            pedir um novo login, mas não apaga o progresso da conta.
           </p>
         </details>
         <details>
           <summary>Como criar uma conta?</summary>
           <p>
-            O cadastro depende da configuração do Supabase. Acesse a área de
-            conta para verificar a disponibilidade; a partida continua
-            independente.
+            Acesse Entrar / Criar conta, escolha um nome de usuário e informe
+            seu e-mail e senha. Confirme o e-mail recebido e entre para começar.
+            Maiúsculas, acentos e espaços no nome de usuário são ajustados
+            automaticamente.
           </p>
         </details>
       </section>

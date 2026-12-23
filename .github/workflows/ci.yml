@@ -20,6 +20,10 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+        env:
+          # Auth is intercepted by E2E; no live project or e-mail is used.
+          NEXT_PUBLIC_SUPABASE_URL: https://supabase.invalid
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: e2e-public-placeholder
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
         env:

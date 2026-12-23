@@ -1798,3 +1798,31 @@ kbd {
   border-color: #df8c92;
   color: #df8c92;
 }
+
+/* Account fields explain validation beside the field instead of a native loop. */
+.legal .field-hint,
+.legal .field-error {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+.legal .field-hint {
+  color: var(--muted);
+  font-weight: 400;
+}
+.legal .field-error,
+.legal .account-feedback.error {
+  color: #ffb6b6;
+}
+.legal input[aria-invalid="true"] {
+  border-color: #ffb6b6;
+}
+.legal .account-feedback {
+  margin-top: 18px;
+}
+.legal .account-confirmation {
+  display: grid;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}

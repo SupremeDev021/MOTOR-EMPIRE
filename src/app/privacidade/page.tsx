@@ -4,31 +4,33 @@ export default function Privacy() {
     <main className="legal">
       <Brand />
       <h1>Privacidade do jogo</h1>
-      <p>Versão 0.6 · Documento provisório para homologação.</p>
+      <p>Versão 0.7.1 · Documento provisório para homologação.</p>
       <h2>Dados tratados</h2>
       <p>
-        A partida usa um cookie essencial, HttpOnly e SameSite Strict, para
-        identificar uma partida temporária no servidor. São mantidos saldo
-        virtual, veículos, operações, objetivos, coleção e preferências de
-        mensagens da partida em banco local, com prazo de 30 dias de inatividade
-        renovado a cada acesso. O processamento em segundo plano não renova esse
-        prazo. Exclusão do banco ou ambiente pode apagar os dados antes disso.
+        O site publicado usa Supabase Auth para autenticação por e-mail e senha.
+        Nome de usuário, empresa, cidade virtual e aceite dos termos compõem o
+        cadastro. Saldo virtual, veículos, operações, objetivos, coleção,
+        mensagens e trajetória ficam armazenados no Supabase, vinculados à
+        conta. A aplicação não guarda a senha em texto simples.
       </p>
-      <h2>Sem cadastro ou publicidade</h2>
+      <h2>Dados neste navegador</h2>
       <p>
-        A partida dispensa cadastro. A área opcional de conta solicita e-mail e
-        senha pelo Supabase, se configurado, e ainda não vincula o progresso.
-        Não coletamos dados de cartão nem permissões de notificação. Não há
-        analytics ou publicidade integrados. A infraestrutura de hospedagem pode
-        tratar registros técnicos conforme sua própria política.
+        O navegador mantém a sessão de acesso e preferências como tema e modo de
+        visualização. Esses dados locais não substituem o progresso salvo no
+        Supabase. Ao limpar os dados locais, pode ser necessário entrar de novo.
+        Não coletamos cartões para negociações virtuais. Não há publicidade ou
+        analytics integrados; os provedores de infraestrutura podem manter
+        registros técnicos conforme suas políticas.
       </p>
       <h2>Controle e retenção</h2>
       <p>
-        Remover os cookies encerra seu acesso à partida. O servidor remove
-        sessões expiradas durante acessos posteriores e limita o número de
-        sessões. Tema e visualização são preferências locais deste navegador. O
-        operador deve definir identificação do controlador, canal de direitos
-        LGPD e prazos de logs da hospedagem antes da publicação comercial.
+        Encerrar a sessão não exclui a conta nem seu progresso. A conta não usa
+        o prazo de 30 dias das antigas partidas locais de teste. Solicitações de
+        acesso, correção e exclusão precisam seguir o canal de atendimento do
+        operador; a exclusão da conta ainda não tem atendimento automático no
+        aplicativo. Identificação do controlador, canal de direitos LGPD e
+        prazos dos registros técnicos devem ser formalizados antes da
+        comercialização.
       </p>
     </main>
   );

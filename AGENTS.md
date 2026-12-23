@@ -78,3 +78,10 @@ Antes de alterar o projeto, leia README.md, PROJECT_STATUS.md, ROADMAP.md, CHANG
 - Nunca promover capital local/cenários. Não reinicializar carteiras legadas ou apagar .data. Conta Auth anterior ao schema pode concluir cadastro uma vez, com termos.
 - HEAD204 não confirma tabela existente. Usar consulta real/RPC de saúde; teste hospedado é opt-in, cria só contas marcadas sem e-mail e remove somente seus próprios IDs com marcador verificado.
 - Cron/backup/host precisam de evidência operacional. Timer local não é scheduler Vercel; não presumir plano pago.
+
+## Cadastro 0.7.1
+
+- Nome de usuário novo é normalizado antes da validação/envio (maiúsculas/acentos/espaços); o formato do banco continua3–24 ASCII a-z/0-9/_. Não normalizar ou regravar identificadores existentes.
+- Formulário usa validação por campo; manter foco no erro real e preservar dados. Senha/termos não podem ser pulados ao remover validação nativa. Nunca colocar senha no URL.
+- Textos públicos devem refletir progresso na conta Supabase. Navegador mantém sessão/preferências; limpeza local não apaga o snapshot da conta. Modo local legado continua isolado.
+- Agendador externo e redirects foram comprovados; SMTP de caixa real não foi. Não confundir gerar/confirmar link administrativo sem envio com entrega de e-mail.
