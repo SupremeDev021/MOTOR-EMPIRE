@@ -1,14 +1,14 @@
 # Prontidão — 0.7
 
-O adaptador de progresso autenticado foi implementado e testado localmente. A publicação pública continua condicionada à homologação hospedada e à operação do ambiente final. Pagamentos estão desativados.
+O adaptador de progresso autenticado foi implementado e testado localmente. A homologação Supabase hospedada também foi aprovada. A publicação pública ainda depende do acesso à Vercel e da configuração operacional do ambiente final. Pagamentos estão desativados.
 
 | Item | Estado e critério restante |
 | --- | --- |
-| Conta e progresso | API verifica Auth no servidor, snapshot por usuário, CAS/replay/ledger e troca de conta implementados. Confirmar instalação e duas contas/dispositivos no Supabase real. |
-| Sala compartilhada | Commit PostgreSQL conjunto com carteiras e liquidação única; testes PGlite. Homologar concorrência no host real. |
-| Banco remoto | Projeto consultado não tinha profiles; instalação inicial transacional preparada. HEAD204 anterior foi insuficiente. Verificar account_health_v2 e teste hospedado após aplicação pelo proprietário. |
+| Conta e progresso | API verifica Auth no servidor, snapshot por usuário, CAS/replay/ledger e troca de conta implementados. Auth, duas contas/dispositivos, CAS/replay, ledger e RLS aprovados no Supabase real. |
+| Sala compartilhada | Commit PostgreSQL conjunto com carteiras e liquidação única; testes PGlite. Caução/devolução aprovadas via API no Supabase real; disputa/liquidação completa entre servidores ainda não teve ensaio de carga. |
+| Banco remoto | Instalação aplicada pelo proprietário. RPC e testes hospedados aprovados; contas temporárias removidas. O HEAD204 inicial era insuficiente e foi substituído por consultas reais. |
 | Vercel/domínio | Adaptador evita SQLite em disco e exige login. Falta criar deployment autorizado, definir NEXT_PUBLIC_SITE_URL e redirects do Supabase antes do build. |
-| Tarefas offline | Rota protegida de cron e worker contínuo implementados. Falta configurar agendador real e verificar execução sem navegador. |
+| Tarefas offline | Rota protegida de cron e worker contínuo implementados. Worker offline comprovado no Node com PostgreSQL; falta configurar agendador externo e comprovar execução na Vercel. |
 | Backup/recuperação | Falta política de backup, retenção e restauração ensaiada em projeto separado. |
 | Abuso/monitoramento | Rate limit compartilhado por conta implementado. Falta gateway/IP, alertas e carga esperada. |
 | Fotos corretas | 0/100 fotos revisadas no manifesto. Rede liberada; obtenção/licença/arte/revisão ainda pendentes. |

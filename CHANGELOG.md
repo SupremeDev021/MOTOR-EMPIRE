@@ -4,7 +4,8 @@
 - Adaptador com revisão, replay, rate limit por conta, saldo/ledger conservados e sincronização de empresa/XP/capacidade na mesma transação. Instalação inicial e migration004 sem reset de partidas.
 - Sala entre contas com commit conjunto de leilão e carteiras; worker com lease/retry e rota de cron autenticada. Vercel exige conta e não grava partidas em SQLite local.
 - Cadastro anterior ao schema pode ser concluído sem duplicar o capital inicial. Dados legados com operações são bloqueados para migração assistida; cenários não são promovidos.
-- Guia operacional em docs/ACCOUNT_DEPLOYMENT.md. Homologação remota depende da instalação no projeto; domínio, agendador, backups e políticas continuam necessários. Pagamentos permanecem desativados.
+- Homologação Supabase real aprovada após instalação pelo proprietário: Auth/RLS/CAS, contas/dispositivos, compra/venda, banco, oficina offline e caução/devolução. Evidências em docs/SUPABASE_VALIDATION.md.
+- Node da implantação fixado em24.x; envio Vercel exclui segredos e artefatos privados. Guia em docs/ACCOUNT_DEPLOYMENT.md; domínio, agendador, backups e políticas continuam necessários. Pagamentos permanecem desativados.
 
 # 0.6.0 — Redesenho e experiência do jogador
 

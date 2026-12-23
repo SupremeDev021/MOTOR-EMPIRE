@@ -34,3 +34,7 @@ Workers usam leases de30s, revisão e operações idempotentes; falha de uma con
 Executar typecheck, lint, Vitest, build e Playwright. Homologação hospedada precisa verificar duas contas, novo dispositivo, revisão concorrente, replay, compra/diagnóstico/venda, crédito e liquidação do leilão. Testes PGlite não substituem essas verificações no projeto remoto.
 
 Antes de abrir ao público: definir domínio, configurar agendador e alertas, limite de abuso por IP no gateway, revisar termos/privacidade/contato do responsável e ensaiar backup/restauração do PostgreSQL em projeto separado. Verificar os recursos de backup/PITR do plano Supabase; download do snapshot pelo jogador não é backup de operação. Catálogo fotográfico e futuras expansões têm pendências próprias; não anunciá-las como concluídas. Cobranças dependem de integração e homologação posterior.
+
+## Evidência de homologação remota
+
+Instalação aplicada e teste hospedado de contas aprovado. Runtime HTTP/Chromium também aprovado, incluindo oficina sem navegador aberto, banco, compra/venda e caução/devolução. Repetir somente em homologação controlada: `NODE_USE_ENV_PROXY=1 MOTOR_HOSTED_HTTP_TEST=1 node scripts/validate-account-runtime.mjs`. O script inicia sua própria3001 e utiliza contas temporárias marcadas, com journal/limpeza. A porta deve estar livre. Não usar esse resultado como prova de agendador Vercel ou de SMTP. Node da implantação fixado em24.x, a versão testada.
