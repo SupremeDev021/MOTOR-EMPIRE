@@ -1,3 +1,5 @@
+import { verifiedPlayer, AccountError } from "@/server/accounts/client";
+import { getAccountRooms } from "@/server/accounts/runtime";
 import { RULES } from "@/game/config";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -14,7 +16,12 @@ const schema = z
     revision: z.number().int().nonnegative(),
   })
   .strict();
-function reply(req: NextRequest, action?: z.infer<typeof schema>) {
+async function reply(req: NextRequest, action?: z.infer<typeof schema>) {
+  const player = await verifiedPlayer(req);
+  if (player)
+    return NextResponse.json(await getAccountRooms().request(player, action), {
+      headers: { "Cache-Control": "no-store" },
+    });
   const store = getStore();
   const current = store.request(req.cookies.get("me_demo_v2")?.value);
   if (current.error)
@@ -37,9 +44,12 @@ function reply(req: NextRequest, action?: z.infer<typeof schema>) {
 }
 export async function GET(req: NextRequest) {
   try {
-    return reply(req);
+    return await reply(req);
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 400 });
+    return NextResponse.json(
+      { error: (e as Error).message },
+      { status: e instanceof AccountError ? e.status : 400 },
+    );
   }
 }
 export async function POST(req: NextRequest) {
@@ -60,14 +70,14 @@ export async function POST(req: NextRequest) {
         { error: "Requisição muito grande." },
         { status: 413 },
       );
-    return reply(req, schema.parse(await req.json()));
+    return await reply(req, schema.parse(await req.json()));
   } catch (e) {
     return NextResponse.json(
       {
         error:
           e instanceof z.ZodError ? "Dados inválidos." : (e as Error).message,
       },
-      { status: 400 },
+      { status: e instanceof AccountError ? e.status : 400 },
     );
   }
 }

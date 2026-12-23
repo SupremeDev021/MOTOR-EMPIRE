@@ -1,3 +1,13 @@
+# Situação atual — 0.7.0
+
+O checkout possui integração de conta/progresso Supabase, APIs verificadas pelo servidor, snapshot privado com CAS/ledger e sala com liquidação conjunta de carteiras. Login/cadastro/recuperação, troca de conta e UI do jogo usam a mesma sessão. Na Vercel, login é obrigatório e a persistência é exclusivamente PostgreSQL. O modo local e seus saves continuam isolados.
+
+Verificações locais: 145 testes de regras/SQL aprovados, 42 testes Playwright desktop/mobile aprovados, tipos/lint/build aprovados. O teste hospedado permanece desativado por padrão (um skip). A homologação hospedada é opt-in e requer schema instalado; não se confunde com esses testes. A consulta REST real confirmou que o projeto fornecido ainda não tinha profiles. O HEAD204 usado inicialmente não demonstrava existência. Instalação completa foi preparada/testada e enviada ao proprietário, sem apagamento de dados.
+
+Pendências operacionais: concluir instalação e teste remoto, definir domínio e redirects/SMTP, configurar cron real, backups/restauração, monitoramento/limites no gateway e dados jurídicos/suporte. Fotos licenciadas corretas ainda não foram importadas (0/100); a liberação de rede foi aplicada, mas liberação não equivale a entrega das imagens. Nenhum deploy Vercel ou cobrança foi realizado.
+
+Guia: docs/ACCOUNT_DEPLOYMENT.md. Detalhes anteriores abaixo representam o histórico das respectivas versões.
+
 # Estado do projeto — 0.6.0
 
 Homologação V2 em 2026-12-21. O núcleo jogável foi ampliado no checkout existente; o briefing completo de 22 seções **continua parcialmente implementado**. Requisitos preservados em `docs/GAMEPLAY_V2_BRIEF.md`.

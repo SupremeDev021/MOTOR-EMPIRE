@@ -1,3 +1,5 @@
+import { verifiedPlayer, AccountError } from "@/server/accounts/client";
+import { getAccountStore } from "@/server/accounts/runtime";
 import { RULES } from "@/game/config";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -84,9 +86,12 @@ const schema = z
   })
   .strict();
 function response(id: string, s: StoredSession) {
-  const res = NextResponse.json(gameView(s.game), {
-    headers: { "Cache-Control": "no-store" },
-  });
+  const res = NextResponse.json(
+    { ...gameView(s.game), identity: { kind: "guest" } },
+    {
+      headers: { "Cache-Control": "no-store" },
+    },
+  );
   res.cookies.set("me_demo_v2", id, {
     httpOnly: true,
     sameSite: "strict",
@@ -98,12 +103,30 @@ function response(id: string, s: StoredSession) {
 }
 export async function GET(req: NextRequest) {
   try {
+    const player = await verifiedPlayer(req);
+    if (player)
+      return NextResponse.json(
+        {
+          ...gameView(await getAccountStore().request(player)),
+          identity: { kind: "account", id: player },
+        },
+        { headers: { "Cache-Control": "no-store" } },
+      );
     const r = getStore().request(req.cookies.get("me_demo_v2")?.value);
     if (r.error)
       return NextResponse.json({ error: r.error }, { status: r.status });
     return response(r.id, r.session);
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 503 });
+    return NextResponse.json(
+      {
+        error:
+          e instanceof AccountError
+            ? e.message
+            : "Não foi possível carregar sua partida.",
+        code: e instanceof AccountError ? e.code : undefined,
+      },
+      { status: e instanceof AccountError ? e.status : 503 },
+    );
   }
 }
 export async function POST(req: NextRequest) {
@@ -126,6 +149,15 @@ export async function POST(req: NextRequest) {
         { status: 413 },
       );
     const action = schema.parse(await req.json());
+    const player = await verifiedPlayer(req);
+    if (player)
+      return NextResponse.json(
+        {
+          ...gameView(await getAccountStore().request(player, action)),
+          identity: { kind: "account", id: player },
+        },
+        { headers: { "Cache-Control": "no-store" } },
+      );
     const result = getStore().request(
       req.cookies.get("me_demo_v2")?.value,
       action,
@@ -142,7 +174,7 @@ export async function POST(req: NextRequest) {
         error:
           e instanceof z.ZodError ? "Dados inválidos." : (e as Error).message,
       },
-      { status: 400 },
+      { status: e instanceof AccountError ? e.status : 400 },
     );
   }
 }

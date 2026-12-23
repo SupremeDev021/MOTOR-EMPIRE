@@ -51,3 +51,15 @@ Revisão visual capturou72 combinações (18 áreas ×2 temas ×2 tamanhos); res
 Smoke da0.6 no endereço não loopback/porta3000: `/`, `/jogar`, `/conta`, `/planos` e `/api/health` HTTP200; CSS publicado HTTP200, versão0.6.0, banco alcançável, health sem Set-Cookie. POST pela origem pública exata e replay de favorito aprovados com saldo preservado e cenários desativados. Backup local feito antes da atualização do processo, sem reset do banco anterior.
 
 Preflight somente leitura produz JSON e retorna2 pelos bloqueios conhecidos. Supabase/Auth e Commons retornaram403 no túnel/proxy do ambiente; não testados login hospedado, confirmação/recuperação de e-mail, RLS hospedada, pagamentos, carga pública ou restauração do host definitivo. Relatório em docs/LAUNCH_READINESS.md. Evidências brutas e capturas em `.data/design-review/`, privadas/ignoradas no Git. Os testes não transformam a prévia em implantação pública permanente.
+
+## Contas e progresso — 0.7
+
+145 testes Vitest aprovados em15 arquivos; um teste hospedado opt-in não executado enquanto a instalação remota estiver pendente. Tipos/lint/build aprovados. 42 testes Playwright de produção aprovados em desktop/mobile, usando3001 e .data/e2e-accounts-07.sqlite; preservado o banco da3000.
+
+Novos testes: instalação inicial completa (001–004 e seed) em PGlite, recusa de reinstalação sem apagar dados; inicialização única por perfil, cadastro Auth pré-existente, duas contas/dispositivos de repositório, CAS/replay, compra/ledger, rejeição de capital sem lançamento/cenário, bloqueio de carteira legada, RLS/negação de RPC no navegador; sala com duas contas, reserva/devolução, rollback conjunto e liquidação única; worker conserva teto de ausência. API verifica token pelo SDK, recusa falta de sessão e UUID no corpo, não volta ao cookie após token inválido, entrega projeção sem dados privados; cron recusa credencial incorreta.
+
+O teste de sala escolhe lote determinístico acessível aos dois saldos legítimos, sem aumentar capital para passar na elegibilidade. A primeira rodada revelou erro na escolha do vencedor no próprio teste quando a segunda proposta era omitida; a fixture foi corrigida para sempre exercitar as duas propostas e verificar o líder persistido. Rodada integral final aprovada.
+
+Teste hospedado autorizado por opt-in: `NODE_USE_ENV_PROXY=1 MOTOR_HOSTED_TEST=1 npx vitest run tests/accounts-hosted.test.ts`. Exige migrations aplicadas, cria duas contas marcadas com confirmação administrativa (sem envio de e-mail), verifica Auth real, recuperação, revisão concorrente, compra, replay, ledger e RLS. Remove exclusivamente IDs criados com marcador conferido; journal privado em .data/accounts/hosted-test-users.json permite recuperação de limpeza se houver falha. Não substitui confirmação/recuperação de e-mail ou teste de carga.
+
+Consulta REST real ao projeto retornou404/PGRST205 para profiles/v2_private_state, e o RPC de saúde retornou PGRST202. HEAD204 anterior era insuficiente. Nenhum teste remoto nem deployment Vercel foi declarado concluído. O proprietário recebeu o instalador completo após erro42P01 na004 isolada.

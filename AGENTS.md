@@ -70,3 +70,11 @@ Antes de alterar o projeto, leia README.md, PROJECT_STATUS.md, ROADMAP.md, CHANG
 - TodayPanel deriva pendências reais, usa relógio recebido por prop para validade de ofertas e inclui parcelas devidas. Não criar tarefa/dívida por apresentação; não exibir tudo resolvido se há vencimentos.
 - Modais focam apenas elementos visíveis. Contadores não devem alterar o nome acessível básico de um botão de navegação; descrição complementar pode informar pendências.
 - Health não cria sessão nem expõe dados. audit:launch só lê e relata; código2 é bloqueio esperado, não autorização para aplicar migrations, publicar ou cobrar. Um HTTP200 de health não é atestado de prontidão comercial.
+
+## Contas e operação 0.7
+
+- Ler docs/ACCOUNT_DEPLOYMENT.md. APIs devem verificar sessão com getUser no servidor; identidade nunca vem do corpo. Vercel exige conta, sem persistência SQLite em disco.
+- Snapshot PostgreSQL é canônico. Não alterar carteiras/tabelas de domínio por fora do commit com ledger. Sala e todas as carteiras afetadas devem ser confirmadas em uma única RPC.
+- Nunca promover capital local/cenários. Não reinicializar carteiras legadas ou apagar .data. Conta Auth anterior ao schema pode concluir cadastro uma vez, com termos.
+- HEAD204 não confirma tabela existente. Usar consulta real/RPC de saúde; teste hospedado é opt-in, cria só contas marcadas sem e-mail e remove somente seus próprios IDs com marcador verificado.
+- Cron/backup/host precisam de evidência operacional. Timer local não é scheduler Vercel; não presumir plano pago.

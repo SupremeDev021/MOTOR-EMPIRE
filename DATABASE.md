@@ -27,3 +27,7 @@ SQLite em .data/motor-demo-v2.sqlite guarda snapshots privados em demo_sessions 
 ## Snapshot 0.5
 
 Game.life, copyVersion e Car.registry são extensões compatíveis do JSON SQLite atual, com inicialização/migração no motor. Mantidos nomes internos de banco/cookie/tabelas para preservar partidas. Placas são únicas entre identidades ativas da partida; mesma identidade de lote/veículo conserva a placa após retirada. Passivos desconhecidos não saem na projeção pública; roll de evento de vida também é privado. As migrations PostgreSQL anteriores não implementam tabelas/adapter destes módulos; incluir no futuro adaptador autenticado e homologar RLS/transações antes de migração comercial.
+
+## Runtime de contas 0.7
+
+Migration004 acrescenta v2_runtime (rate limit/lease/próxima execução), v2_shared_room e RPCs service-only. commit_account_v2 envolve commit_v2_state e projeções de empresa/XP/capacidade; commit_account_room_v2 bloqueia carteiras em ordem e confirma sala/contas juntas. O snapshot é a fonte de todos os módulos do motor; tabelas normalizadas legadas não devem ser alteradas como se fossem uma segunda fonte. A compra RPC antiga do navegador é revogada. Instalação vazia: supabase/install-account-runtime.sql, sem DROP e com recusa explícita sobre base existente. Base001–003: somente004. Não reaplicar a instalação completa para atualizar.

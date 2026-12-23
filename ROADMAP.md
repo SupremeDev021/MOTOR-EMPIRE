@@ -25,3 +25,7 @@ Interface 0.3 concluída na demo: classificados lista/grade, temas, caixa de men
 ## Trajetória interligada
 
 Base 0.5: decisões de vida e negócios, reputação/estresse/diário e relações setoriais integradas à economia automotiva. Próximos módulos devem usar esse mesmo personagem, carteira, score, passivos, histórico e relações: carros → imóveis → barcos → empresas → holding. A implementação de cada mercado segue a homologação de persistência e balanceamento; não há desbloqueio comercial automático nesta versão.
+
+## Atualização 0.7 — progresso por conta
+
+Adaptador PostgreSQL, identidade Auth, CAS/ledger, replay, sala multi-conta e rota de cron foram implementados. Homologação remota e operação ainda pendem da instalação no projeto e configuração do host/agendador. Publicação requer domínio, redirects/SMTP, backups/restauração, monitoramento e dados legais. P2P, pagamentos e novos mercados continuam fases próprias.

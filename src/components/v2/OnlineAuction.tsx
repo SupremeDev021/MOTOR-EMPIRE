@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
+import { gameFetch } from "@/services/game-transport";
 import { useEffect, useState } from "react";
 import type { RoomView } from "@/server/rooms";
 import { modelOf } from "@/game/catalog";
@@ -19,7 +20,7 @@ export default function OnlineAuction({
     let active = true;
     async function load() {
       try {
-        const res = await fetch("/api/auction-room", { cache: "no-store" });
+        const res = await gameFetch("/api/auction-room", { cache: "no-store" });
         const data = await res.json();
         if (!res.ok) throw Error(data.error);
         if (active) {
@@ -42,7 +43,7 @@ export default function OnlineAuction({
     setBusy(true);
     setError("");
     try {
-      const res = await fetch("/api/auction-room", {
+      const res = await gameFetch("/api/auction-room", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

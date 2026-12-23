@@ -25,3 +25,7 @@ src/game/v2/care.ts concentra preços e metas de acabamento. workshop.ts cobra e
 Carreira 0.4 em src/game/career/engine.ts: eventos de ações efetivas, períodos UTC, premiações únicas guardadas e coleção derivada de ativos. Funciona no mesmo snapshot transacional SQLite; as mutações não aceitam XP, crédito ou progresso do cliente. Conclusão de diagnóstico/reparo usa o vencimento real do job ao recuperar, preservando objetivos de períodos anteriores. Expansões define contrato inicial multiativo, com somente vehicle ativo.
 
 Interface0.6: navigation.ts centraliza seções/grupos/slugs; CommandSearch busca dados já públicos da partida e TodayPanel deriva pendências sem mutar o domínio. experience.css fornece a camada visual comum depois do CSS legado. Hashes são estado de navegação, sem identificadores financeiros privados. /api/health não chama request nem cria sessão: somente leitura de prontidão local. O preflight é diagnóstico, não adaptador Auth ou implantação.
+
+## Adaptador de conta 0.7
+
+server/accounts valida Auth pelo SDK, persiste snapshot privado em PostgreSQL e reutiliza o motor. APIs de jogo/sala enviam só a projeção pública. CAS/idempotência e ledger na RPC evitam escrita perdida; sala realiza commit único com todas as carteiras. SQLite :memory: serve somente como ponte transacional de cálculo da sala, sem autoridade persistente. Vercel exige login e evita getStore() em disco. Cron autenticado e worker contínuo usam as mesmas regras. Guia e limites em docs/ACCOUNT_DEPLOYMENT.md.

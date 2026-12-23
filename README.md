@@ -1,3 +1,7 @@
+# Motor Empire — integração de contas 0.7
+
+O jogo agora tem adaptador de progresso por conta no Supabase, além das partidas locais preservadas. Para publicar na Vercel, siga [contas e publicação](docs/ACCOUNT_DEPLOYMENT.md): instalar o banco, configurar variáveis, exigir login e agendar tarefas offline. O código implementado ainda depende de homologação no projeto hospedado e da configuração operacional; não há pagamentos ativos.
+
 # Motor Empire · Supreme Tech
 
 Simulador automotivo empresarial em português. Versão **0.6.0, validação jogável**, com dinheiro exclusivamente virtual. O escopo completo V2 permanece em [docs/GAMEPLAY_V2_BRIEF.md](docs/GAMEPLAY_V2_BRIEF.md); esta entrega implementa o núcleo, não todos os módulos comerciais do briefing.

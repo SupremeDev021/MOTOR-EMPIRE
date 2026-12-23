@@ -1,4 +1,10 @@
 "use client";
+import {
+  gameFetch,
+  identityOf,
+  type PlayerGame,
+} from "@/services/game-transport";
+import { getSupabase } from "@/services/supabase";
 import CommandSearch from "./experience/CommandSearch";
 import TodayPanel from "./experience/TodayPanel";
 import {
@@ -17,7 +23,7 @@ import MarketChannels from "./fusion/MarketChannels";
 import { inboxThreads, type InboxThread } from "@/game/inbox";
 import { DEMO_SCENARIOS } from "@/game/v2/scenario-labels";
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import {
   MessageCircle,
   Sun,
@@ -53,7 +59,7 @@ import { debt } from "@/game/v2/bank";
 import { circulationBlocked } from "@/game/v2/vehicles";
 import { parseBRL, maskBRL } from "@/game/currency";
 import NegotiationChat, { conversationKey } from "./NegotiationChat";
-import { Game, Action } from "@/game/engine";
+import { Action } from "@/game/engine";
 import { Car, catalog, modelOf } from "@/game/catalog";
 import { money, level, title, RULES, PLANS } from "@/game/config";
 const tutorial = [
@@ -70,7 +76,7 @@ export default function GameClient() {
   const [layout, setLayout] = useState("auto");
   const [channel, setChannel] = useState("sale");
   const [chatId, setChatId] = useState<string | null>(null);
-  const [g, setG] = useState<Game | null>(null);
+  const [g, setG] = useState<PlayerGame | null>(null);
   const [tab, setTab] = useState("Visão geral");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -92,46 +98,83 @@ export default function GameClient() {
   const [step, setStep] = useState<number | null>(null);
   const [showNews, setShowNews] = useState(false);
   const [now, setNow] = useState(0);
+  const epoch = useRef(0);
+  const account = useRef<string | undefined>(undefined);
   const refresh = useCallback(async () => {
+    const started = epoch.current;
     try {
-      const res = await fetch("/api/game", { cache: "no-store" });
+      const res = await gameFetch("/api/game");
       const data = await res.json();
-      if (!res.ok) throw Error(data.error);
+      if (started !== epoch.current) return;
+      if (!res.ok) {
+        if (res.status === 401) setG(null);
+        throw Error(data.error);
+      }
+      setNow(Date.now());
       setG((previous) =>
-        !previous || data.revision >= previous.revision ? data : previous,
+        !previous ||
+        identityOf(data) !== identityOf(previous) ||
+        data.revision >= previous.revision
+          ? data
+          : previous,
       );
     } catch (e) {
-      setError((e as Error).message);
+      if (started === epoch.current) setError((e as Error).message);
     }
   }, []);
   useEffect(() => {
-    fetch("/api/game", { cache: "no-store" })
-      .then(async (res) => {
-        const data = await res.json();
-        if (!res.ok) throw Error(data.error);
-        setNow(Date.now());
-        try {
-          const storedTheme = localStorage.getItem("me-theme");
-          const storedLayout = localStorage.getItem("me-market-layout");
-          setTheme(storedTheme === "light" ? "light" : "dark");
-          setLayout(
-            ["auto", "grid", "list"].includes(storedLayout ?? "")
-              ? storedLayout!
-              : "auto",
-          );
-        } catch {
-          /* Storage is optional; the game still works with default preferences. */
-        }
-        setG((previous) =>
-          !previous || data.revision >= previous.revision ? data : previous,
+    let active = true;
+    const preferences = setTimeout(() => {
+      if (!active) return;
+      try {
+        const storedTheme = localStorage.getItem("me-theme");
+        const storedLayout = localStorage.getItem("me-market-layout");
+        setTheme(storedTheme === "light" ? "light" : "dark");
+        setLayout(
+          ["auto", "grid", "list"].includes(storedLayout ?? "")
+            ? storedLayout!
+            : "auto",
         );
-      })
-      .catch((e) => setError(e.message));
+      } catch {
+        /* Preferences are optional. */
+      }
+    }, 0);
+    const invalidate = () => {
+      epoch.current++;
+    };
+    const client = getSupabase();
+    const subscription = client?.auth.onAuthStateChange((_event, session) => {
+      const next = session?.user.id ?? "guest";
+      if (account.current === next) return;
+      account.current = next;
+      epoch.current++;
+      setG(null);
+      setSelected(null);
+      setChatOpen(false);
+      setChatId(null);
+      setBusy(false);
+      setError("");
+      setNotice("");
+      setTimeout(() => {
+        if (active) void refresh();
+      }, 0);
+    }).data.subscription;
+    const initial = setTimeout(() => {
+      if (!client && active) void refresh();
+    }, 0);
     const i = setInterval(() => {
       setNow(Date.now());
       void refresh();
     }, 3000);
-    return () => clearInterval(i);
+    return () => {
+      active = false;
+      account.current = undefined;
+      invalidate();
+      clearTimeout(preferences);
+      clearTimeout(initial);
+      subscription?.unsubscribe();
+      clearInterval(i);
+    };
   }, [refresh]);
   useEffect(() => {
     function route() {
@@ -174,23 +217,33 @@ export default function GameClient() {
   }, [notice]);
   async function run(a: Action) {
     if (!g || busy) return false;
+    const started = epoch.current;
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      const res = await fetch("/api/game", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...a,
-          key: crypto.randomUUID(),
-          revision: g.revision,
-        }),
-      });
+      const res = await gameFetch(
+        "/api/game",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...a,
+            key: crypto.randomUUID(),
+            revision: g.revision,
+          }),
+        },
+        identityOf(g),
+      );
       const data = await res.json();
+      if (started !== epoch.current) return false;
       if (!res.ok) throw Error(data.error);
       setG((previous) =>
-        !previous || data.revision >= previous.revision ? data : previous,
+        !previous ||
+        identityOf(data) !== identityOf(previous) ||
+        data.revision >= previous.revision
+          ? data
+          : previous,
       );
       if (a.type === "list") setChatOpen(true);
       setNotice(
@@ -236,11 +289,12 @@ export default function GameClient() {
       );
       return true;
     } catch (e) {
+      if (started !== epoch.current) return false;
       setError((e as Error).message);
       await refresh();
       return false;
     } finally {
-      setBusy(false);
+      if (started === epoch.current) setBusy(false);
     }
   }
   function go(t: string) {
@@ -295,7 +349,12 @@ export default function GameClient() {
         <Brand />
         <LoaderCircle className="spin" />
         <p>{error || "Abrindo as portas da sua garagem…"}</p>
-        {error && <button onClick={refresh}>Tentar novamente</button>}
+        {error && (
+          <>
+            <button onClick={refresh}>Tentar novamente</button>
+            <Link href="/conta">Entrar na conta</Link>
+          </>
+        )}
       </main>
     );
   const owned = g.cars.filter((c) =>
@@ -454,6 +513,11 @@ export default function GameClient() {
         className={`sidebar ${mobile ? "mobile-open" : ""}`}
       >
         <Brand />
+        <Link className="text-button" href="/conta">
+          {g.identity?.kind === "account"
+            ? "Salvo na sua conta"
+            : "Entrar e salvar na conta"}
+        </Link>
         <button
           className="sidebar-close icon-button"
           aria-label="Fechar menu"

@@ -1,5 +1,5 @@
 import { recordCareer, advanceCareer } from "../game/career/engine";
-import { randomInt } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import type { GameStore } from "./store";
 import { auctionFactory, auctionTotal, AuctionV2 } from "../game/v2/auctions";
 import { V2_RULES } from "../game/v2/rules";
@@ -13,7 +13,7 @@ type Member = {
   seen: number;
   joined: boolean;
 };
-type Room = {
+export type Room = {
   id: string;
   lot: AuctionV2;
   members: Record<string, Member>;
@@ -35,7 +35,7 @@ function latest(store: GameStore) {
     .get() as { state: string } | undefined;
   return row ? (JSON.parse(row.state) as Room) : undefined;
 }
-function view(r: Room, sid: string, now: number) {
+export function roomView(r: Room, sid: string, now: number) {
   const member = r.members[sid];
   return {
     id: r.id,
@@ -61,7 +61,7 @@ function view(r: Room, sid: string, now: number) {
     mode: "members-only",
   };
 }
-export type RoomView = ReturnType<typeof view>;
+export type RoomView = ReturnType<typeof roomView>;
 export function processRoomTick(store: GameStore, now: number) {
   const rows = store.db
     .prepare("SELECT state FROM demo_rooms WHERE closed=0 AND ends<=?")
@@ -182,7 +182,7 @@ export function roomRequest(
     }
     if (!r.members[sid])
       r.members[sid] = {
-        publicId: `p-${Object.keys(r.members).length + 1}`,
+        publicId: `p-${randomUUID()}`,
         name: `${s.game.simulation.company.name} #${Object.keys(r.members).length + 1}`,
         deposit: 0,
         seen: now,
@@ -195,7 +195,7 @@ export function roomRequest(
       const key = `room:${r.id}:${action.key}`;
       if (s.keys.includes(key)) {
         saveRoom(store, r);
-        return view(r, sid, now);
+        return roomView(r, sid, now);
       }
       if (action.revision !== r.revision)
         throw Error(
@@ -292,6 +292,6 @@ export function roomRequest(
       store.save(sid, s, now);
     }
     saveRoom(store, r);
-    return view(r, sid, now);
+    return roomView(r, sid, now);
   });
 }
