@@ -15,3 +15,5 @@ Um dia econômico = dez minutos. Até sete dias de despesas por ausência; reló
 Cinco cenários opcionais de homologação: iniciante, endividado, lojista, leiloeiro e premium. São condições iniciais locais, sem ranking de produção ou transferência de capital. Produtos futuros não aparecem como operações financeiras funcionais.
 
 Escopo e pendências em PROJECT_STATUS.md; briefing integral em docs/GAMEPLAY_V2_BRIEF.md.
+
+0.4 acrescenta nove capítulos, objetivos diários/semanais e coleção. A home aponta o próximo capítulo; emblemas conquistados são equipáveis. Presença é opcional e não cria caixa; ausência não remove conquistas ou obriga gasto real. Novos mercados (imóveis, barcos, empresas e holding) estão planejados por domínio em docs/EMPIRE_EXPANSION_PLAN.md, sem prometer rendimentos automáticos.

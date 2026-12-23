@@ -1,6 +1,19 @@
-# Estado do projeto — 0.3.0
+# Estado do projeto — 0.4.0
 
 Homologação V2 em 2026-12-21. O núcleo jogável foi ampliado no checkout existente; o briefing completo de 22 seções **continua parcialmente implementado**. Requisitos preservados em `docs/GAMEPLAY_V2_BRIEF.md`.
+
+## Carreira e expansão — 0.4
+
+Referências agora analisadas no vídeo compactado do proprietário (212,5s), com 35 quadros regulares e 22 mudanças de cena. Não representa navegação integral ou cópia das regras internas dos sites. Registro em docs/VIDEO_REFERENCE_REVIEW.md.
+
+- Nove capítulos reais de carreira, presença UTC, objetivos diários e semanais com XP/créditos de estilo, resgate único e recompensas concluídas preservadas.
+- Progresso registrado por contato distinto, conclusão de diagnóstico/reparo, venda e arrematação. Eventos usam o horário do servidor, não o relógio enviado pelo cliente. Sem pódio fictício.
+- Coleção de modelos adquiridos preservada após venda e quatro emblemas equipáveis. Créditos cosméticos não geram saldo financeiro.
+- Sessões demo passam a 30 dias de inatividade, renovadas apenas por acesso. Não restauram sessões já expiradas nem dados apagados; cookie e disco continuam necessários.
+- Áreas Carreira, Eventos, Coleção e Expansões integradas à home, navegação e mensagens.
+- Imóveis/casas, barcos, empresas e holding planejados com regras e critérios próprios, sem compra ou renda ativa. Plano em docs/EMPIRE_EXPANSION_PLAN.md.
+
+Validação da 0.4: 112 testes Vitest e 28 testes Playwright de produção aprovados; tipos, lint e build aprovados. Seis cenários de carreira/eventos/expansões repetidos após ajustes finais. Evidência em TESTING.md.
 
 ## Interface integrada — referências visuais
 
@@ -49,7 +62,7 @@ Supabase configurado no ambiente, mas conexão ao domínio do projeto retorna 40
 
 ## Limites operacionais
 
-SQLite requer um único serviço Node e volume local persistente. Sessões de 24h, cookie específico V2; progresso V1 em memória não migra. Novas sessões possuem mercados privados; apenas a sala online compartilha lote. Conta demo não é identidade competitiva e não possui proteção completa contra múltiplas contas. Worker atua enquanto o processo estiver vivo e recupera vencidos ao voltar; não funciona durante suspensão da máquina. Até sete dias econômicos de despesas por ausência mesmo com worker contínuo. Sem garantia de backup/alta disponibilidade.
+SQLite requer um único serviço Node e volume local persistente. Sessões de 30 dias de inatividade, renovadas por acesso, cookie específico V2; progresso V1 em memória não migra. Novas sessões possuem mercados privados; apenas a sala online compartilha lote. Conta demo não é identidade competitiva e não possui proteção completa contra múltiplas contas. Worker atua enquanto o processo estiver vivo e recupera vencidos ao voltar; não funciona durante suspensão da máquina. Até sete dias econômicos de despesas por ausência mesmo com worker contínuo. Sem garantia de backup/alta disponibilidade.
 
 Próximo marco: aplicar e homologar PostgreSQL com acesso permitido e concluir adaptador/worker hospedado; continuar módulos pendentes conforme ROADMAP.md. A preview Cloud pessoal não é publicação para outros usuários.
 
@@ -60,3 +73,7 @@ Versão 0.2.0 iniciada em 0.0.0.0:3000 após validação, com origem exata do po
 install_script e start_skill atualizados no rascunho Cloud para Node24, SQLite e portas 3000/3001; salvamento confirmado, aplicação/publicação ainda do proprietário. Não houve alteração automática de rede.
 
 Atualização 0.3.0: mesmo portal pessoal /jogar, build de produção atualizado, temas/classificados/inbox/estética verificados. Persistência local anterior preservada. Sem mudança de rede ou publicação comercial externa.
+
+Configuração reutilizável atualizada em rascunho para 30 dias de inatividade e regras da carreira. Preservados os domínios existentes e adicionados somente stradale.shop/www.stradale.shop e repassebr.app/www.repassebr.app para futura navegação; não aplicada à rede ativa. O vídeo fornecido permitiu continuar a análise sem esse acesso externo.
+
+Preview 0.4.0 atualizada em 0.0.0.0:3000. API, cookie de 30 dias, presença idempotente com caixa preservado e páginas públicas verificados pelo endereço não loopback. Carreira/eventos/expansões revisados em desktop/mobile. O plano de fases ainda não ativa ativos não automotivos.

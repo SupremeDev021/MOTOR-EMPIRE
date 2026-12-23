@@ -12,7 +12,7 @@
 - `src/components/v2`: interfaces separadas por domínio; GameClient preserva navegação e chat de negociação.
 - `src/game/v2/scenarios.ts`: cenários disponíveis apenas quando a flag de homologação é habilitada no servidor, uma vez em sessão inicial.
 
-SQLite persiste a demo local por até 24h de sessão, desde que o arquivo/volume sejam preservados. Não é backend distribuído nem adequada persistência serverless. O worker depende de processo ativo; após suspensão/reinício recupera tarefas pelo estado salvo.
+SQLite persiste a demo local por até 30 dias de inatividade, desde que o arquivo/volume sejam preservados. Não é backend distribuído nem adequada persistência serverless. O worker depende de processo ativo; após suspensão/reinício recupera tarefas pelo estado salvo.
 
 `supabase/migrations/003` prepara tabelas/RLS e commit de snapshot+carteira+ledger exclusivo do serviço. O adaptador de jogo PostgreSQL e a projeção transacional das tabelas de domínio ainda faltam. Configurar as chaves públicas não conecta automaticamente o jogo demo ao Supabase.
 
@@ -21,3 +21,5 @@ Conta e administração usam cliente Supabase opcional; nenhuma chave privilegia
 Interface 0.3: componentes em src/components/fusion para inbox, canais de mercado, proposta guiada e estética. src/game/inbox.ts produz threads a partir de conversas, ledger e estados de serviço; flags de leitura/arquivo/silêncio vivem no snapshot privado SQLite. Cliente envia apenas chave de thread própria e modo validado. Preferências claro/escuro e lista/grade ficam no localStorage sem autoridade sobre o jogo.
 
 src/game/v2/care.ts concentra preços e metas de acabamento. workshop.ts cobra e agenda job care; o mesmo worker conclui uma vez e registra histórico. Campos estéticos não substituem condição real dos componentes. Adaptador PostgreSQL futuro deve contemplar inbox e care; a migração hospedada ainda não foi executada.
+
+Carreira 0.4 em src/game/career/engine.ts: eventos de ações efetivas, períodos UTC, premiações únicas guardadas e coleção derivada de ativos. Funciona no mesmo snapshot transacional SQLite; as mutações não aceitam XP, crédito ou progresso do cliente. Conclusão de diagnóstico/reparo usa o vencimento real do job ao recuperar, preservando objetivos de períodos anteriores. Expansões define contrato inicial multiativo, com somente vehicle ativo.

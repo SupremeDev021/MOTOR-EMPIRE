@@ -1,6 +1,6 @@
 # Motor Empire · Supreme Tech
 
-Simulador automotivo empresarial em português. Versão **0.3.0, homologação jogável**, com dinheiro exclusivamente virtual. O escopo completo V2 permanece em [docs/GAMEPLAY_V2_BRIEF.md](docs/GAMEPLAY_V2_BRIEF.md); esta entrega implementa o núcleo, não todos os módulos comerciais do briefing.
+Simulador automotivo empresarial em português. Versão **0.4.0, homologação jogável**, com dinheiro exclusivamente virtual. O escopo completo V2 permanece em [docs/GAMEPLAY_V2_BRIEF.md](docs/GAMEPLAY_V2_BRIEF.md); esta entrega implementa o núcleo, não todos os módulos comerciais do briefing.
 
 ## Executar
 
@@ -15,7 +15,7 @@ Produção local: `npm run build` e `npm run start -- --port 3000`. Rotas: `/`, 
 
 Marketplace procedural, negociações em conversa, garagem, ME Bank, oficina por componentes, leilão NPC e sala compartilhada entre sessões, loja e funcionários compartilham a carteira do servidor. Começo: R$ 30 mil, duas vagas. Um dia econômico equivale a dez minutos reais. Não há indicação de lucro garantido.
 
-A demo agora persiste em SQLite (`.data/motor-demo-v2.sqlite`, ou `MOTOR_DB_PATH`), com transações, controle de revisão e worker recuperável. Reiniciar o processo preserva sessões enquanto o arquivo e o cookie existirem; sessões expiram em 24h. Precisa de um servidor Node contínuo e disco persistente. Não suporta economia distribuída em Vercel/serverless.
+A demo agora persiste em SQLite (`.data/motor-demo-v2.sqlite`, ou `MOTOR_DB_PATH`), com transações, controle de revisão e worker recuperável. Reiniciar o processo preserva sessões enquanto o arquivo e o cookie existirem; sessões expiram após 30 dias de inatividade (renovados a cada acesso). Precisa de um servidor Node contínuo e disco persistente. Não suporta economia distribuída em Vercel/serverless.
 
 `MOTOR_DEMO_SCENARIOS=1` habilita cinco cenários apenas na demo isolada. Escolha única antes da primeira operação, capital identificado no extrato, sem promoção para contas reais. VIP continua apresentação sem cobrança.
 
@@ -40,3 +40,7 @@ O acesso ao Supabase e Wikimedia foi bloqueado pelo proxy Cloud (403). Domínios
 ## Interface integrada 0.3
 
 Classificados compactos no celular e catálogo em grade no desktop, com seleção de visualização e temas claro/escuro. Caixa de mensagens reúne negociações, banco, leilões e oficina, com busca, leitura, arquivamento e silêncio persistidos. Propostas têm slider e projeção financeira, sem promessa de aceite. Oficina inclui lavagem, polimento e higienização com custos e prazos reais do servidor. Veja docs/INTERFACE_FUSION.md.
+
+## Carreira e próximos mercados — 0.4
+
+Carreira por capítulos, objetivos diários e semanais, coleção e emblemas de estilo operacionais. Progresso vem de ações reais da partida, recompensas concluídas aguardam resgate e login não gera dinheiro. A seção Expansões apresenta imóveis, barcos, empresas e holding como fases futuras explicitamente fechadas. Análise do vídeo em docs/VIDEO_REFERENCE_REVIEW.md e plano em docs/EMPIRE_EXPANSION_PLAN.md.

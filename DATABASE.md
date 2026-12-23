@@ -20,6 +20,6 @@ commit_v2_state é exclusivo de service_role e faz compare-and-set de revisão, 
 
 ## Persistência real da demo
 
-SQLite em .data/motor-demo-v2.sqlite guarda snapshots privados em demo_sessions e sala em demo_rooms. WAL, busy_timeout e BEGIN IMMEDIATE serializam transações. Chaves/revisão/expiração salvas junto com estado. next_due indexado permite worker recuperar jobs. Prazo de sessão 24h. Testes usam memória ou arquivos temporários próprios. Nunca colocar arquivo em public/ ou versioná-lo.
+SQLite em .data/motor-demo-v2.sqlite guarda snapshots privados em demo_sessions e sala em demo_rooms. WAL, busy_timeout e BEGIN IMMEDIATE serializam transações. Chaves/revisão/expiração salvas junto com estado. next_due indexado permite worker recuperar jobs. Prazo de sessão: 30 dias de inatividade. Testes usam memória ou arquivos temporários próprios. Nunca colocar arquivo em public/ ou versioná-lo.
 
 É persistência funcional para um serviço Node em volume local; não oferece contas autenticadas duráveis, replicação, alta disponibilidade ou prova de restauração. Para migração PostgreSQL, gerar nova economia sem levar capital demo.

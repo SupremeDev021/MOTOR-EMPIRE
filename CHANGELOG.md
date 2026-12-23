@@ -1,3 +1,12 @@
+# 0.4.0 — Carreira, objetivos e expansão empresarial
+
+- Análise do vídeo Stradale/RepasseBR com inventário de fluxos e limites da observação.
+- Carreira em nove capítulos, presença diária UTC, objetivos diários/semanais e recompensas guardadas com resgate único.
+- Créditos de estilo sem conversão financeira, quatro emblemas equipáveis e coleção de modelos adquiridos.
+- Progresso integrado a contatos distintos, diagnóstico/reparo concluído, venda e arrematação; sem prêmio por refresh ou abertura repetida.
+- Sessão demo renovável por acesso, com 30 dias de inatividade; worker não estende a validade.
+- Mapa explícito de fases futuras para imóveis, embarcações, empresas e holding, com critérios econômicos/técnicos.
+
 # 0.3.0 — Interface integrada de mercado e mensagens
 
 - Combina navegação de classificados compactos com catálogo em grade, mantendo identidade Motor Empire e temas claro/escuro.

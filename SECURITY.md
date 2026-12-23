@@ -6,7 +6,7 @@ O motor nunca recebe preços efetivos, saldo ou XP do frontend. Valida estado do
 
 As migrations negam escrita financeira direta. Funções SECURITY DEFINER têm search_path vazio, nomes qualificados e privilégios de execução restritos. Administração valida tabela de papéis por `auth.uid()` a cada chamada e registra mudança de configuração.
 
-Limitações: sessão demo de 24h e proteção de taxa por sessão SQLite; nenhuma defesa distribuída contra abuso de múltiplas contas, disponibilidade, fraude competitiva ou DDoS concluída. RLS hospedada, concorrência PostgreSQL entre servidores, scanners, revisão independente e restauração de backups continuam necessários. Tokens Auth usam o armazenamento padrão do cliente Supabase; considerar SSR/cookies e CSP com nonce ao integrar a economia persistente. Não há alegação de auditoria externa.
+Limitações: sessão demo de 30 dias de inatividade e proteção de taxa por sessão SQLite; nenhuma defesa distribuída contra abuso de múltiplas contas, disponibilidade, fraude competitiva ou DDoS concluída. RLS hospedada, concorrência PostgreSQL entre servidores, scanners, revisão independente e restauração de backups continuam necessários. Tokens Auth usam o armazenamento padrão do cliente Supabase; considerar SSR/cookies e CSP com nonce ao integrar a economia persistente. Não há alegação de auditoria externa.
 
 Não commitar `.env`, tokens, senhas, chaves Stripe ou service role. Metadados públicos Supabase não são segredos; service role nunca é pública. Relatos de vulnerabilidades precisam de um canal oficial a definir antes do lançamento; não publicar dados pessoais ou segredos em issues.
 

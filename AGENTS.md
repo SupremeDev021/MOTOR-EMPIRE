@@ -24,7 +24,7 @@ Antes de alterar o projeto, leia README.md, PROJECT_STATUS.md, ROADMAP.md, CHANG
 - Preserve alterações existentes. Não trate o protótipo demo como economia multiplayer pronta.
 - Regras financeiras em src/game/config.ts, src/game/v2/ e src/game/engine.ts, valores sempre em centavos inteiros. Toda operação sensível é do servidor.
 - O motor usa cópia privada e só efetiva ações válidas. Não remova validações de saldo, capacidade, estado ou idempotência para fazer testes passarem.
-- Sessões demo V2 são isoladas, expiram em 24h e persistem em SQLite no volume local; nunca sincronize capital demo para conta real. Benefícios VIP simulados não são assinaturas.
+- Sessões demo V2 são isoladas, renovam a validade no acesso, expiram após 30 dias de inatividade e persistem em SQLite no volume local; nunca sincronize capital demo para conta real. Benefícios VIP simulados não são assinaturas.
 - Autorização persistente é do PostgreSQL/RLS/RPC, não de user_metadata nem de esconder componentes. Não envie service-role keys ao navegador.
 - Antes de considerar uma etapa concluída: typecheck, lint, testes relevantes, build e E2E para alterações do ciclo jogável. Atualize status e changelog. Não afirme deploy sem evidência.
 - Por pedido do proprietário, nomes reais de veículos são permitidos. Use fotos próprias ou com licença comercial verificada e créditos; sem hotlinks ou dinheiro real em veículos. Preserve a identidade visual original.
@@ -45,3 +45,11 @@ Antes de alterar o projeto, leia README.md, PROJECT_STATUS.md, ROADMAP.md, CHANG
 - Inbox em src/game/inbox.ts deriva contatos da partida, valida chave/modo e persiste flags em Game.inbox; não cria mensagens de pessoas reais ou finge P2P operacional.
 - Serviços em src/game/v2/care.ts usam a mesma carteira, despesas do ativo e jobs do worker. Acabamento não cura componentes, não apaga origem e não libera restrições.
 - Slider mostra proporção ao pedido, não chance de aceite. Não trazer vantagem VIP de compra antecipada ou chance garantida das referências.
+
+## Carreira e expansão 0.4
+
+- Ler docs/VIDEO_REFERENCE_REVIEW.md e docs/EMPIRE_EXPANSION_PLAN.md. Imóveis/barcos/empresas/holding são planejamento, não funções financeiras ativas.
+- Objetivos usam UTC real do servidor, separado do calendário econômico. Eventos só nascem de ações efetivas; nenhum refresh ou repetição de conversa/job concede progresso novo.
+- Recompensas de carreira são XP e créditos cosméticos sem conversão para caixa/limite bancário. Resgate único e premiação concluída preservados após virada do período.
+- Coleção deriva de ativos adquiridos, inclusive já vendidos. Não apagar esse histórico para liberar memória.
+- Sessões renovam 30 dias apenas em request do usuário, não no worker. Não migrar capital demo para contas reais. Vídeo/quadros de referência ficam privados em .data/, nunca em public/ ou Git.

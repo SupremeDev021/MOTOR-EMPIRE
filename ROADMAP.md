@@ -17,3 +17,7 @@ Bloqueio independente: aplicar acesso ao Supabase/Commons salvo no rascunho Clou
 Monetização permanece em preparação: pagamentos e webhooks somente em testes após integração própria. Benefícios cosméticos; sem dinheiro negociável, aprovação de crédito ou prioridade de lance vendidos.
 
 Interface 0.3 concluída na demo: classificados lista/grade, temas, caixa de mensagens com estado persistido, negociação guiada e serviços estéticos integrados. A sinalização de mercado online continua futura; a sala de leilões permanece o único lote compartilhado entre sessões. Ver docs/INTERFACE_FUSION.md.
+
+## Caminho de expansão do império
+
+0.4 implementa carreira, objetivos pessoais recorrentes, coleção e emblemas. Próximas entregas: fundação autenticada e automotivo avançado (clientes, trocas, consignação e pós-venda); fase 2 imóveis/casas; fase 3 barcos; fase 4 empresas; fase 5 holding. Eventos públicos dependem de contas reais e antiabuso. Critérios de entrega e regras completas em docs/EMPIRE_EXPANSION_PLAN.md. Categorias futuras permanecem fechadas na UI.
