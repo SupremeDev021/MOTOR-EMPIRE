@@ -3,7 +3,13 @@ import { chromium } from "@playwright/test";
 import { request } from "node:http";
 import { spawn } from "node:child_process";
 import { randomUUID, randomBytes } from "node:crypto";
-import { writeFileSync, existsSync, readFileSync, openSync } from "node:fs";
+import {
+  writeFileSync,
+  existsSync,
+  readFileSync,
+  openSync,
+  mkdirSync,
+} from "node:fs";
 import assert from "node:assert/strict";
 if (process.env.MOTOR_HOSTED_HTTP_TEST !== "1")
   throw Error(
@@ -18,6 +24,7 @@ const admin = createClient(url, key, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 const base = "http://127.0.0.1:3001";
+mkdirSync(".data/accounts", { recursive: true, mode: 0o700 });
 const owned = [],
   journal = ".data/accounts/runtime-test-users.json";
 if (existsSync(journal) && JSON.parse(readFileSync(journal)).length)
@@ -83,9 +90,22 @@ const clients = [];
 const evidence = { checks: [], base, checkedAt: new Date().toISOString() };
 async function action(session, body) {
   const id = randomUUID();
-  for (let n = 0; n < 4; n++) {
+  for (let n = 0; n < 6; n++) {
     const current = await api("/api/game", session);
     assert.equal(current.status, 200);
+    if (current.body.life?.pending && body.type !== "life-choice") {
+      const event = current.body.life.pending;
+      const choice = event.choices.find(
+        (c) => c.goodCash >= 0 && c.badCash >= 0,
+      );
+      assert.ok(choice, "Every life event needs a choice without payment");
+      await action(session, {
+        type: "life-choice",
+        eventId: event.id,
+        choice: choice.id,
+      });
+      continue;
+    }
     const result = await api("/api/game", session, {
       ...body,
       key: id,
@@ -155,6 +175,8 @@ try {
   }
   const a = clients[0],
     b = clients[1];
+  for (const account of clients)
+    await action(account.session, { type: "guide-complete" });
   browser = await chromium.launch({
     headless: true,
     executablePath: "/usr/bin/chromium",
@@ -244,15 +266,23 @@ try {
   assert.ok(car);
   const bought = await action(a.session, { type: "buy", carId: car.id });
   assert.equal(bought.buys, 1);
-  await action(a.session, { type: "diagnose", carId: car.id, choice: "motor" });
+  const diagnostic = await action(a.session, {
+    type: "diagnose",
+    carId: car.id,
+    choice: "motor",
+  });
+  const job = diagnostic.cars.find((c) => c.id === car.id).jobs[0];
+  assert.ok(
+    job.ends - job.started >= 60000 && job.ends - job.started <= 300000,
+  );
   // Close every browser: completion below must come from the hosted adapter's
   // worker, before any player request triggers catch-up.
   for (const c of contexts) await c.context.close();
   await browser.close();
   browser = undefined;
   let done = false;
-  for (let n = 0; n < 15; n++) {
-    await sleep(1000);
+  while (Date.now() < job.ends + 45000) {
+    await sleep(2000);
     const r = await admin
       .from("v2_private_state")
       .select("state")
@@ -279,7 +309,46 @@ try {
     carId: car.id,
     amount: readyCar.market,
   });
-  const sold = await action(a.session, { type: "sell", carId: car.id });
+  assert.equal(
+    (await api("/api/game", a.session)).body.cars.find((c) => c.id === car.id)
+      .offer,
+    undefined,
+  );
+  let sold;
+  for (let attempt = 0; attempt < 5 && !sold; attempt++) {
+    let contact;
+    const deadline = Date.now() + 90000;
+    while (Date.now() < deadline) {
+      await sleep(2500);
+      const current = await api("/api/game", a.session);
+      assert.equal(current.status, 200);
+      contact = current.body.cars.find((c) => c.id === car.id).sale?.active;
+      if (contact) break;
+    }
+    assert.ok(contact, "Delayed buyer must arrive");
+    const checked = await action(a.session, {
+      type: "buyer-check",
+      carId: car.id,
+      contactId: contact.id,
+    });
+    if (
+      checked.cars.find((c) => c.id === car.id).sale.active.checkResult ===
+      "pending"
+    ) {
+      await action(a.session, {
+        type: "buyer-decline",
+        carId: car.id,
+        contactId: contact.id,
+      });
+      continue;
+    }
+    sold = await action(a.session, {
+      type: "sell",
+      carId: car.id,
+      contactId: contact.id,
+    });
+  }
+  assert.ok(sold, "A checked buyer must complete the trade");
   assert.equal(sold.sales, 1);
   assert.equal(sold.cars.find((c) => c.id === car.id).status, "sold");
   evidence.checks.push("listing-and-vehicle-sale");
@@ -289,7 +358,19 @@ try {
   );
   evidence.checks.push("authenticated-cron-endpoint");
   for (const account of clients) {
-    let room = await api("/api/auction-room", account.session);
+    const state = await api("/api/game", account.session);
+    if (state.body.life?.pending) {
+      const event = state.body.life.pending;
+      const choice = event.choices.find(
+        (c) => c.goodCash >= 0 && c.badCash >= 0,
+      );
+      await action(account.session, {
+        type: "life-choice",
+        eventId: event.id,
+        choice: choice.id,
+      });
+    }
+    const room = await api("/api/auction-room", account.session);
     assert.equal(room.status, 200);
     const oldCash = (await api("/api/game", account.session)).body.cash;
     const join = await api("/api/auction-room", account.session, {

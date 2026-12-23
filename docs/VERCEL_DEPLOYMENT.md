@@ -1,3 +1,17 @@
+# Publicação atual — 0.8.0, 23/12/2026
+
+Site: https://motor-empire-sigma.vercel.app
+
+- Deployment dpl_6uSdRzWuXMsrRS5gBrQfbx1Qmzcm, produção READY, fonte99a06ef, Node24.x. Mesmo projeto/equipe Hobby, domínio e banco. Nenhum plano pago, reset ou migration adicional.
+-170 arquivos de envio (aprox.1,43MB) conferidos sem .data/.env/segredos. HTML de3 páginas e13 scripts públicos conferidos sem chave privada. /api/health confirma0.8.0, Supabase reachable; /api/game e /api/internal/tick sem sessão/segredo continuam401.
+-165 testes Vitest aprovados e1 remoto opt-in ignorado na suíte normal.56 cenários distintos Playwright desktop/mobile aprovados (54 na rodada principal e2 mensagens repetidos após atualização da frase esperada), mais10 checagens dos fluxos alterados no build otimizado (guia repetido após aguardar a resposta inicial da API). Tipos, lint e build aprovados.
+- HTTPS público e Auth real com contas próprias temporárias: guia salvo sem aporte adicional, isolamento entre contas, proposta que chegou após25s, conferência de pagamento, venda e conservação de saldo/ledger aprovados. Sem envio de e-mail.
+- Cron externo Supabase→Vercel comprovado novamente, sem navegador, GET/POST do jogador, fixture de relógio ou tick manual durante a espera. Diagnóstico com contrato60s concluiu em116s. Despachante com contrato105s concluiu em114s. O intervalo de cron explica a diferença entre vencimento e processamento offline.
+- Quatro contas temporárias com marcador conferido removidas; journals vazios. Nenhum capital de cenário foi promovido ou saldo de jogador alterado para teste. Progresso/contratos anteriores preservados.
+- O commit posterior de documentação/utilitário de homologação não altera o aplicativo desta implantação. Detalhes das regras em GAMEPLAY_08.md. SMTP real, backup/restauração, limites/carga, suporte/jurídico e pagamentos mantêm a revisão operacional anterior.
+
+# Histórico — publicação 0.7.1
+
 # Publicação Vercel — 23/12/2026
 
 Site: https://motor-empire-sigma.vercel.app

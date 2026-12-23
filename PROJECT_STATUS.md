@@ -1,8 +1,8 @@
 # Situação atual — 0.8.0
 
-Implementação de negociação e serviços no checkout: anúncios com chegada posterior, contatos aleatórios, conferência de pagamento e riscos virtuais, diálogos variados, oficina em lote, despachante, contratos de1–5min, tutorial inicial e decisões obrigatórias inesperadas. Novos leilões20/8/40s. Snapshot e contas existentes preservados; contratos antigos mantêm prazos e ofertas, sem golpe retroativo. Nenhuma migration adicional necessária.
+Publicado em https://motor-empire-sigma.vercel.app: deployment dpl_6uSdRzWuXMsrRS5gBrQfbx1Qmzcm, fonte99a06ef, versão0.8.0, Node24.x e Supabase. Negociação e serviços: anúncios com chegada posterior, contatos aleatórios, conferência de pagamento e riscos virtuais, diálogos variados, oficina em lote, despachante, contratos de1–5min, tutorial inicial e decisões obrigatórias inesperadas. Novos leilões20/8/40s. Snapshot e contas existentes preservados; contratos antigos mantêm prazos e ofertas, sem golpe retroativo. Nenhuma migration adicional necessária.
 
-Validação/publicação desta versão registrada em TESTING.md e docs/VERCEL_DEPLOYMENT.md. Especificação:docs/GAMEPLAY_08.md. As evidências0.7.1 abaixo são históricas e não representam por si a validação0.8.
+165 testes de regras/SQL aprovados,56 cenários distintos de navegador desktop/mobile e10 verificações dos fluxos alterados no build otimizado. Tipos/lint/build aprovados. Em HTTPS público: interessado após25s, banco/venda, contas isoladas e conservação de saldo/ledger aprovados. Cron externo concluiu diagnóstico em116s e despachante em114s sem navegador, request do jogador ou tick manual. Contas temporárias removidas. Evidências em TESTING.md e docs/VERCEL_DEPLOYMENT.md. Especificação:docs/GAMEPLAY_08.md. As evidências0.7.1 abaixo são históricas e não representam por si a validação0.8.
 
 # Situação atual — 0.7.1
 

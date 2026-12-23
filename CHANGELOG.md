@@ -6,6 +6,7 @@
 - Guia inicial de7 passos sem novo dinheiro. Decisões inesperadas e obrigatórias, uma por vez, com opção sem desembolso e bloqueio no servidor.
 - Novos pregões20s, extensão final8s, teto40s e intervalo3s. Prazos/ofertas/serviços anteriores preservados; sem reset de contas.
 - Regras e compatibilidade em docs/GAMEPLAY_08.md. Fotos, expansões patrimoniais e pagamentos mantêm seus status anteriores.
+- Publicado na Vercel:165 testes de regras,56 cenários de navegador e10 verificações no build otimizado. Negociação real na publicação, isolamento e ledger aprovados; cron externo concluiu oficina e despachante sem acesso à partida.
 
 # 0.7.1 — Cadastro, mensagens de progresso e validação offline
 

@@ -4,7 +4,8 @@
 - Playwright:56 cenários distintos desktop/mobile (46 gameplay/tutorial e10 conta). A rodada completa aprovou54; duas asserções ainda esperavam uma frase anterior da conversa e foram corrigidas/reexecutadas separadamente nos dois tamanhos. Não houve alteração financeira para ajustar o teste.
 - Tipos, ESLint e build de produção aprovados. Dez verificações adicionais dos fluxos alterados passaram contra o build otimizado, incluindo os dois testes de guia repetidos após aguardar a resposta da API antes de verificar a janela. Evidências da publicação em docs/VERCEL_DEPLOYMENT.md.
 - A fixture privada de relógio dos testes verifica o contrato1–5min e vence somente jobs da sessão no banco dedicado e2e. Regras de atraso, limites e preservação de contratos antigos também são testadas pelo relógio do motor. Não há acelerador em produção.
-- Homologação hospedada usa exclusivamente contas temporárias com marcador, sem envio de e-mail, sem alterar capital manualmente e com limpeza dos próprios IDs. A prova de cron real é independente da fixture local.
+- Homologação0.8 na Vercel/Supabase aprovada: guia sem novo aporte, outra conta isolada, interessado após25s, conferência/venda e saldo/ledger conservados. Diagnóstico offline em116s e despachante offline em114s (contrato105s), sem navegador, request do jogador nem tick manual. Quatro contas temporárias marcadas removidas; nenhum e-mail enviado e nenhuma alteração manual de capital. Treze scripts públicos e170 arquivos de envio sem credenciais privadas.
+- O utilitário opt-in scripts/validate-account-runtime.mjs foi ajustado para guia, decisões pendentes, diagnóstico por prazo real e espera/conferência de compradores. Sintaxe/lint aprovados; não confundir a manutenção desse utilitário com a prova externa do cron descrita acima.
 
 # Verificação V2
 
