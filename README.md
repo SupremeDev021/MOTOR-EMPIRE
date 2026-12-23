@@ -1,6 +1,6 @@
 # Motor Empire — integração de contas 0.7
 
-O jogo agora tem adaptador de progresso por conta no Supabase, além das partidas locais preservadas. Para publicar na Vercel, siga [contas e publicação](docs/ACCOUNT_DEPLOYMENT.md): instalar o banco, configurar variáveis, exigir login e agendar tarefas offline. A homologação do Supabase hospedado foi aprovada; falta concluir a implantação e configuração operacional da Vercel. Não há pagamentos ativos.
+O jogo agora tem adaptador de progresso por conta no Supabase, além das partidas locais preservadas. Para publicar na Vercel, siga [contas e publicação](docs/ACCOUNT_DEPLOYMENT.md): instalar o banco, configurar variáveis, exigir login e agendar tarefas offline. A homologação Supabase foi aprovada e o site está publicado em https://motor-empire-sigma.vercel.app. Configurações de e-mail/agendador e limites operacionais estão registradas em [Publicação Vercel](docs/VERCEL_DEPLOYMENT.md). Não há pagamentos ativos.
 
 # Motor Empire · Supreme Tech
 

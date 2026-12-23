@@ -1,6 +1,6 @@
 # Publicação e ambiente
 
-O procedimento atual está em [Contas e publicação](docs/ACCOUNT_DEPLOYMENT.md), incluindo instalação inicial, migrations, variáveis, Vercel, redirects de Auth, cron, backup e validação. Vercel exige conta; não usa SQLite em disco para progresso. Node24+ é obrigatório. Importar main pela conta autorizada do proprietário; esta sessão não criou deployment Vercel.
+O procedimento atual está em [Contas e publicação](docs/ACCOUNT_DEPLOYMENT.md), incluindo instalação inicial, migrations, variáveis, Vercel, redirects de Auth, cron, backup e validação. Vercel exige conta; não usa SQLite em disco para progresso. Node24+ é obrigatório. Importar main pela conta autorizada do proprietário; a publicação atual está em https://motor-empire-sigma.vercel.app. Evidência, identificador e pendências em docs/VERCEL_DEPLOYMENT.md.
 
 ## Cloud para validação pessoal
 

@@ -38,3 +38,7 @@ Antes de abrir ao público: definir domínio, configurar agendador e alertas, li
 ## Evidência de homologação remota
 
 Instalação aplicada e teste hospedado de contas aprovado. Runtime HTTP/Chromium também aprovado, incluindo oficina sem navegador aberto, banco, compra/venda e caução/devolução. Repetir somente em homologação controlada: `NODE_USE_ENV_PROXY=1 MOTOR_HOSTED_HTTP_TEST=1 node scripts/validate-account-runtime.mjs`. O script inicia sua própria3001 e utiliza contas temporárias marcadas, com journal/limpeza. A porta deve estar livre. Não usar esse resultado como prova de agendador Vercel ou de SMTP. Node da implantação fixado em24.x, a versão testada.
+
+## Publicação atual
+
+https://motor-empire-sigma.vercel.app está publicado na Vercel com PostgreSQL, login obrigatório e Node24.x. GET de health e ciclo financeiro pela API pública foram aprovados. Estado e configurações finais em docs/VERCEL_DEPLOYMENT.md; não confundir o tick manual testado com um agendador já ativo.
