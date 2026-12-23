@@ -1,3 +1,11 @@
+# Situação atual — 0.7.1
+
+Publicado e conferido: https://motor-empire-sigma.vercel.app. Deployment de produção dpl_6NKAZyaGGGhNo7rYcnus9nNvRP9V, fonte cb85857, Node24.x, PostgreSQL/Supabase e login obrigatório. Cadastro corrigido para nomes com maiúsculas/acentos/espaços, erros por campo e confirmação explícita. Textos antigos sobre cookie e migração futura removidos das páginas públicas. Preservados progresso, identificadores e regras financeiras.
+
+151 testes de regras/SQL/validação e 52 verificações distintas de navegador aprovados, tipos/lint/build aprovados. Auth real: criação, confirmação pelo SDK, login, capital inicial único e redirects de cadastro/recuperação aprovados. Agendador real concluiu diagnóstico na nova publicação em 58s sem navegador/request do jogador/tick manual. Contas temporárias removidas; nenhum e-mail enviado. Detalhes em docs/VERCEL_DEPLOYMENT.md e TESTING.md.
+
+Entrega SMTP em caixa real, backups/restauração, canal jurídico/suporte, carga pública/gateway e conexão GitHub para deploy automático continuam etapas operacionais. Fotos corretas ainda 0/100 no manifesto; novos mercados e pagamentos não são funções ativas. Abaixo, histórico das versões anteriores.
+
 # Situação atual — 0.7.0
 
 O checkout possui integração de conta/progresso Supabase, APIs verificadas pelo servidor, snapshot privado com CAS/ledger e sala com liquidação conjunta de carteiras. Login/cadastro/recuperação, troca de conta e UI do jogo usam a mesma sessão. Na Vercel, login é obrigatório e a persistência é exclusivamente PostgreSQL. O modo local e seus saves continuam isolados.
