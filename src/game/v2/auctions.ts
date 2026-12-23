@@ -1,7 +1,8 @@
+import { createRegistry } from "../registry-record";
 import type { Game, Action } from "../engine";
 import { postLedger } from "../accounting";
 import { proceduralCar } from "./market";
-import { generateComponents } from "./vehicles";
+import { circulationBlocked, generateComponents } from "./vehicles";
 import { V2_RULES } from "./rules";
 import { RULES, money } from "../config";
 export type NpcBidder = {
@@ -12,6 +13,7 @@ export type NpcBidder = {
 };
 export type AuctionV2 = {
   id: string;
+  bids?: { bidder: string; amount: number; at: number }[];
   car: ReturnType<typeof proceduralCar>;
   ends: number;
   opened: number;
@@ -45,6 +47,9 @@ export function auctionFactory(seed: number, now: number): AuctionV2 {
   const damage = (["pequena", "media", "normal", "media", "grande"] as const)[
     seed % 5
   ];
+  car.registry = createRegistry(car, seed + 701, true);
+  car.registry.bankHistory =
+    "Título disponibilizado pela casa de leilões sem débitos financeiros anteriores";
   generateComponents(car, seed + 701, damage);
   car.origin = "Leilão";
   const repairs = car
@@ -63,6 +68,7 @@ export function auctionFactory(seed: number, now: number): AuctionV2 {
   return {
     id: `ME-A${now}-${seed}`,
     car,
+    bids: [],
     ends: now + V2_RULES.auctionDuration,
     opened: now,
     bid,
@@ -73,7 +79,7 @@ export function auctionFactory(seed: number, now: number): AuctionV2 {
     npcBudget: budget,
     npcNext: now + 6000,
     history: [
-      "Casa Vértice • edital aberto. NPCs identificados, orçamento limitado.",
+      "Casa Vértice • edital aberto. Participantes da sala individual com orçamento limitado.",
     ],
     joined: false,
     deposit: 0,
@@ -83,15 +89,20 @@ export function auctionFactory(seed: number, now: number): AuctionV2 {
     documents: V2_RULES.documentCost,
     reservePrice: bid,
     npcs: [
-      { name: "Augusto", profile: "Mecânico recuperador", budget, lastBid: 0 },
       {
-        name: "Helena",
+        name: "Augusto Auto Center",
+        profile: "Mecânico recuperador",
+        budget,
+        lastBid: 0,
+      },
+      {
+        name: "Helena Multimarcas",
         profile: "Investidora conservadora",
         budget: Math.round(budget * 0.9),
         lastBid: 0,
       },
       {
-        name: "Breno",
+        name: "Breno Motors",
         profile: "Revendedor experiente",
         budget: Math.round(budget * 0.96),
         lastBid: 0,
@@ -114,7 +125,7 @@ function extend(a: AuctionV2, now: number) {
   if (a.ends - now <= V2_RULES.antiSnipeMs)
     a.ends = Math.min(
       a.opened + V2_RULES.maxAuctionMs,
-      a.ends + V2_RULES.extensionMs,
+      Math.max(a.ends, now + V2_RULES.extensionMs),
     );
 }
 function reserve(g: Game, amount: number, now: number) {
@@ -194,6 +205,7 @@ export function auctionAction(g: Game, a: Action, now: number) {
         car.status !== "garage" ||
         car.loanLien ||
         car.auctionLien ||
+        circulationBlocked(car) ||
         car.market * 0.5 < V2_RULES.auctionDeposit)
     )
       throw Error("Bem indisponível ou avaliação insuficiente para caução.");
@@ -228,7 +240,17 @@ export function auctionAction(g: Game, a: Action, now: number) {
   if (!lot.leading && spaces(g) >= g.capacity) throw Error("Garagem cheia.");
   if (g.onlineSlot && !lot.leading && spaces(g) + 1 >= g.capacity)
     throw Error("Vaga reservada em leilão online.");
-  const next = lot.bid + RULES.bidStep;
+  const minimum = lot.bid + RULES.bidStep;
+  const next = a.type === "bid" && a.amount !== undefined ? a.amount : minimum;
+  if (
+    !Number.isSafeInteger(next) ||
+    next < minimum ||
+    next > 1e12 ||
+    (next - lot.bid) % RULES.bidStep !== 0
+  )
+    throw Error(
+      "Lance deve respeitar o incremento mínimo e os centavos inteiros.",
+    );
   if (a.type === "auto-bid") {
     if (!Number.isSafeInteger(a.amount) || a.amount! < next)
       throw Error("Limite automático abaixo do próximo lance.");
@@ -238,6 +260,7 @@ export function auctionAction(g: Game, a: Action, now: number) {
   reserve(g, auctionTotal(lot, financialLimit), now);
   lot.bid = next;
   lot.leading = true;
+  (lot.bids ??= []).push({ bidder: "Você", amount: next, at: now });
   lot.history.push(
     `Você: ${money(next)}${lot.autoLimit ? ` • automático até ${money(lot.autoLimit)}` : ""}`,
   );
@@ -248,6 +271,7 @@ export function auctionAction(g: Game, a: Action, now: number) {
 export function auctionTick(g: Game, now: number) {
   const a = g.auction;
   if (a.closed) return;
+  a.ends = Math.min(a.ends, a.opened + V2_RULES.maxAuctionMs);
   if (a.npcNext < a.ends && now >= a.npcNext) {
     const eligible = a.npcs.filter((n) => n.budget >= a.bid + RULES.bidStep);
     if (eligible.length) {
@@ -255,15 +279,17 @@ export function auctionTick(g: Game, now: number) {
         eligible[(a.history.length + g.simulation.seed) % eligible.length];
       a.bid += RULES.bidStep;
       n.lastBid = a.bid;
-      a.history.push(`${n.name} • NPC (${n.profile}): ${money(a.bid)}`);
+      (a.bids ??= []).push({ bidder: n.name, amount: a.bid, at: now });
+      a.history.push(`${n.name}: ${money(a.bid)}`);
       if (a.leading && a.autoLimit >= a.bid + RULES.bidStep) {
         a.bid += RULES.bidStep;
+        (a.bids ??= []).push({ bidder: "Você", amount: a.bid, at: now });
         a.history.push(`Você • lance automático: ${money(a.bid)}`);
       } else if (a.leading) {
         a.leading = false;
         reserve(g, a.deposit, now);
         g.messages.unshift(
-          "Seu lance foi superado por NPC. Reserva excedente devolvida; caução mantida até o encerramento.",
+          "Seu lance foi superado por outro participante. Reserva excedente devolvida; caução mantida até o encerramento.",
         );
       }
       extend(a, Math.min(now, a.npcNext));

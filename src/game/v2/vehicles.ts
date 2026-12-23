@@ -1,3 +1,8 @@
+import {
+  registryDiscount,
+  registryBlocked,
+  publicRegistry,
+} from "../registry-record";
 import type { Car } from "../catalog";
 import { modelOf } from "../catalog";
 import type { Component } from "./types";
@@ -129,15 +134,24 @@ export function recalculate(c: Car) {
   c.interior ??= c.body;
   c.tires = c.components.find((x) => x.label === "Pneus")!.condition;
   const condition = (c.condition + c.body + average("estrutura")) / 3;
-  c.market = Math.round(
+  const base = Math.round(
     (modelOf(c).reference *
       (0.55 + condition / 210) *
       (100 - (c.permanentDiscount ?? 0))) /
       100,
   );
+  c.market = Math.max(10000, base - registryDiscount(c, base));
+  c.documents = registryBlocked(c)
+    ? "Regularização documental pendente"
+    : c.damageClass === "grande"
+      ? "Somente peças / descarte"
+      : circulationBlocked(c)
+        ? "Regularização estrutural pendente"
+        : "Regular";
 }
 export function circulationBlocked(c: Car) {
   return (
+    registryBlocked(c) ||
     c.damageClass === "grande" ||
     (c.damageClass === "media" &&
       c.components?.some(
@@ -150,6 +164,7 @@ export function circulationBlocked(c: Car) {
 export function publicCar(c: Car) {
   return {
     ...c,
+    registry: publicRegistry(c),
     negotiationFloor: undefined,
     saleCeiling: undefined,
     components: c.components?.map((x) =>

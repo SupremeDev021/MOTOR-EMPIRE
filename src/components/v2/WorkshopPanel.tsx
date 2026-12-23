@@ -250,7 +250,7 @@ export default function WorkshopPanel({
         </label>
         <p>
           Peças + mão de obra: <strong>{money(cost)}</strong>. Prazo base: 8
-          segundos na demo. Um mecânico contratado reduz 25%.
+          segundos no jogo. Um mecânico contratado reduz 25%.
         </p>
         <button
           className="button primary full"

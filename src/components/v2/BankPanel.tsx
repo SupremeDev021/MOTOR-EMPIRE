@@ -1,4 +1,5 @@
 "use client";
+import { circulationBlocked } from "@/game/v2/vehicles";
 import { useState } from "react";
 import {
   Landmark,
@@ -41,7 +42,8 @@ export default function BankPanel({
     .reduce((sum, c) => sum + c.market, 0);
   const reserved = g.auction.reserved + (g.onlineReserved ?? 0);
   const net = g.cash + assets + reserved - debt(g);
-  const profit = g.profit - s.operatingPaid - s.interestPaid;
+  const profit =
+    g.profit - s.operatingPaid - s.interestPaid + (g.life?.netResult ?? 0);
   return (
     <div className="v2-panel bank-panel">
       <section className="bank-hero">
@@ -77,13 +79,14 @@ export default function BankPanel({
           <progress max={1000} value={score(g)} />
           <p>
             Limite disponível <strong>{money(creditLimit(g))}</strong>. Atrasos,
-            exposição e patrimônio influenciam a análise. Até dois contratos
-            ativos.
+            reputação, exposição e patrimônio influenciam a análise. Até dois
+            contratos ativos.
           </p>
           <label className="input-label">
             Valor solicitado (R$)
             <input
               inputMode="decimal"
+              maxLength={24}
               value={amount}
               onChange={(e) => setAmount(maskBRL(e.target.value))}
             />
@@ -112,7 +115,10 @@ export default function BankPanel({
                 {g.cars
                   .filter(
                     (c) =>
-                      c.status === "garage" && !c.loanLien && !c.auctionLien,
+                      c.status === "garage" &&
+                      !c.loanLien &&
+                      !c.auctionLien &&
+                      !circulationBlocked(c),
                   )
                   .map((c) => (
                     <option key={c.id} value={c.id}>
@@ -199,7 +205,7 @@ export default function BankPanel({
         </section>
         <section className="panel">
           <MessageCircle size={26} />
-          <span className="eyebrow"> LÍVIA / GERENTE NPC</span>
+          <span className="eyebrow"> LÍVIA / SUA GERENTE</span>
           <h2>Antes de assumir uma dívida.</h2>
           <div className="manager-messages">
             {s.bankMessages
@@ -233,8 +239,8 @@ export default function BankPanel({
           <hr />
           <h3>Recuperação empresarial</h3>
           <p>
-            Com caixa abaixo de R$ 1.000, um serviço de avaliação para NPC pode
-            render R$ 350 uma vez por dia econômico. As dívidas permanecem.
+            Com caixa abaixo de R$ 1.000, um serviço de avaliação para o cliente
+            pode render R$ 350 uma vez por dia econômico. As dívidas permanecem.
           </p>
           <button
             className="button subtle"
@@ -257,6 +263,7 @@ export default function BankPanel({
           Valor para amortizar principal (R$)
           <input
             inputMode="decimal"
+            maxLength={24}
             value={amortization}
             onChange={(e) => setAmortization(maskBRL(e.target.value))}
           />

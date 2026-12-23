@@ -102,7 +102,7 @@ export function talk(g: Game, c: Car, choice: string, now: number) {
               ? "Sou lojista e preciso girar o estoque. Estou oferecendo este veículo no repasse, já considerando sua condição."
               : "Estou renovando os veículos disponíveis. Analise com calma o estado e a Tabela ME antes de decidir.",
           owners: `O histórico virtual registra ${c.owners} proprietário(s) e ${c.km.toLocaleString("pt-BR")} km. Você também pode consultar os detalhes do anúncio.`,
-          documents: `A situação documental virtual é: ${c.documents}. A transferência custa R$ 250 e é concluída junto com a compra. Não consultamos placas reais.`,
+          documents: `A situação documental é: ${c.documents}. Consulte a placa ${c.registry?.plate ?? "no cadastro"} no ME Check para verificar débitos, multas, financiamento e restrições do banco. A transferência custa R$ 250.`,
           cash: "Pagamento à vista ajuda! Me envie uma proposta em reais virtuais. O veículo só é transferido quando você confirma a compra.",
         }
       : {

@@ -1,5 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
+import { circulationBlocked } from "@/game/v2/vehicles";
 import { useState } from "react";
 import { Gavel, ShieldAlert, Truck, FileText, Users } from "lucide-react";
 import type { Game, Action } from "@/game/engine";
@@ -32,8 +33,15 @@ export default function AuctionPanel({
     0,
     Math.ceil((a.ends - (now || g.started)) / 1000),
   );
+  const leader = a.leading
+    ? "Você"
+    : (a.bids?.at(-1)?.bidder ??
+      [...a.npcs]
+        .sort((x, y) => y.lastBid - x.lastBid)
+        .find((n) => n.lastBid > 0)?.name ??
+      "Aguardando primeiro lance");
   return (
-    <div className="v2-panel">
+    <div className="v2-panel auction-experience">
       <section className="auction-patio">
         <div>
           <span className="eyebrow">PÁTIO MOTOR EMPIRE / CASA VÉRTICE</span>
@@ -47,7 +55,7 @@ export default function AuctionPanel({
           <strong>
             {a.closed ? "Consulte o resultado" : `${countdown}s para encerrar`}
           </strong>
-          <small>1 lote pessoal · horário do servidor</small>
+          <small>45s por lote · prorrogação até 12s · máximo 90s</small>
         </div>
       </section>
       <div className="auction-mode">
@@ -55,7 +63,7 @@ export default function AuctionPanel({
           className={mode === "npc" ? "selected" : ""}
           onClick={() => setMode("npc")}
         >
-          <Gavel size={18} /> Sala individual com NPCs
+          <Gavel size={18} /> Lojas do jogo
         </button>
         <button
           className={mode === "online" ? "selected" : ""}
@@ -75,7 +83,7 @@ export default function AuctionPanel({
                 {a.closed
                   ? "ENCERRADO"
                   : a.joined
-                    ? "AO VIVO • NPCs"
+                    ? "PREGÃO EM ANDAMENTO"
                     : "SALA DE ESPERA"}
               </span>
               <img
@@ -127,7 +135,7 @@ export default function AuctionPanel({
                     <span className="avatar">{n.name.slice(0, 1)}</span>
                     <span>
                       {n.name}
-                      <small>NPC • {n.profile}</small>
+                      <small>{n.profile}</small>
                     </span>
                   </div>
                 ))}
@@ -135,42 +143,68 @@ export default function AuctionPanel({
             </section>
             <section className="panel auction-bids">
               <span className="eyebrow">EDITAL {a.id}</span>
-              <h2>
-                {a.closed ? "Resultado e contrato" : "Analise o custo total."}
-              </h2>
+              <h2>{a.closed ? "Resultado e contrato" : "Lance atual"}</h2>
+              <strong className="big-money">{money(a.bid)}</strong>
+              <p>
+                Tabela ME {money(a.car.market)} •{" "}
+                {Math.abs(Math.round((1 - a.bid / a.car.market) * 100))}%{" "}
+                {a.bid <= a.car.market ? "abaixo" : "acima"}
+              </p>
+              <h3 className="auction-leader">
+                {leader}
+                {a.closed
+                  ? a.won
+                    ? " arrematou"
+                    : " • pregão encerrado"
+                  : " na frente"}
+              </h3>
+              <progress
+                className="auction-progress"
+                aria-label="Tempo restante do lote"
+                max={V2_RULES.auctionDuration / 1000}
+                value={Math.min(V2_RULES.auctionDuration / 1000, countdown)}
+              />
               <div className="auction-clock">
                 {a.closed ? "Encerrado" : `${countdown}s`}{" "}
                 <small>relógio do servidor</small>
               </div>
-              <small>LANCE ATUAL</small>
-              <strong className="big-money">{money(a.bid)}</strong>
-              <dl className="financial-dl">
-                <div>
-                  <dt>Comissão</dt>
-                  <dd>{a.feePercent}%</dd>
-                </div>
-                <div>
-                  <dt>Transporte / guincho</dt>
-                  <dd>{money(a.transport)}</dd>
-                </div>
-                <div>
-                  <dt>Documentação</dt>
-                  <dd>{money(a.documents)}</dd>
-                </div>
-                <div>
-                  <dt>Total no próximo lance</dt>
-                  <dd>{money(auctionTotal(a, next))}</dd>
-                </div>
-                <div>
-                  <dt>Reservado na sua carteira</dt>
-                  <dd>{money(a.reserved)}</dd>
-                </div>
-              </dl>
-              <p>
-                Caução: {money(V2_RULES.auctionDeposit)}, devolvida sem
-                obrigação ou aplicada ao pagamento; não é taxa adicional. A
-                garantia de participação não substitui o saldo para arrematar.
+              <p className="muted">
+                {a.npcs.length + (a.joined ? 1 : 0)} participantes na disputa •
+                lance no fim mantém até 12s, com encerramento em até 90s por
+                lote.
               </p>
+              <details className="auction-cost-details">
+                <summary>
+                  Custos do próximo lance • {money(auctionTotal(a, next))}
+                </summary>{" "}
+                <dl className="financial-dl">
+                  <div>
+                    <dt>Comissão</dt>
+                    <dd>{a.feePercent}%</dd>
+                  </div>
+                  <div>
+                    <dt>Transporte / guincho</dt>
+                    <dd>{money(a.transport)}</dd>
+                  </div>
+                  <div>
+                    <dt>Documentação</dt>
+                    <dd>{money(a.documents)}</dd>
+                  </div>
+                  <div>
+                    <dt>Total no próximo lance</dt>
+                    <dd>{money(auctionTotal(a, next))}</dd>
+                  </div>
+                  <div>
+                    <dt>Reservado na sua carteira</dt>
+                    <dd>{money(a.reserved)}</dd>
+                  </div>
+                </dl>
+                <p>
+                  Caução: {money(V2_RULES.auctionDeposit)}, devolvida sem
+                  obrigação ou aplicada ao pagamento; não é taxa adicional. A
+                  garantia de participação não substitui o saldo para arrematar.
+                </p>
+              </details>
               {!a.joined && !a.closed && (
                 <>
                   <label className="input-label">
@@ -186,6 +220,7 @@ export default function AuctionPanel({
                             c.status === "garage" &&
                             !c.loanLien &&
                             !c.auctionLien &&
+                            !circulationBlocked(c) &&
                             c.market * 0.5 >= V2_RULES.auctionDeposit,
                         )
                         .map((c) => (
@@ -221,36 +256,55 @@ export default function AuctionPanel({
               )}
               {a.joined && !a.closed && (
                 <>
-                  <button
-                    className="button primary"
-                    disabled={busy}
-                    onClick={() => run({ type: "bid" })}
+                  <div
+                    className="auction-quick-bids"
+                    aria-label="Ações de lance"
                   >
-                    Dar lance de {money(next)} <Gavel size={18} />
-                  </button>
-                  <label className="input-label">
-                    Limite de lance automático (R$)
-                    <input
-                      value={limit}
-                      inputMode="decimal"
-                      onChange={(e) => setLimit(maskBRL(e.target.value))}
-                    />
-                  </label>
-                  <button
-                    className="button subtle"
-                    disabled={busy || !parseBRL(limit)}
-                    onClick={() =>
-                      run({ type: "auto-bid", amount: parseBRL(limit)! })
-                    }
-                  >
-                    Ativar limite automático
-                  </button>
-                  <p className="muted">
-                    O valor total do limite, incluindo custos, fica reservado. O
-                    excesso é devolvido ao encerrar. Lance nos últimos 10
-                    segundos prorroga 15 segundos, com limite de 5 minutos por
-                    lote.
-                  </p>
+                    {[0, 50000, 200000].map((extra, i) => (
+                      <button
+                        key={extra}
+                        className={`button ${i === 0 ? "primary" : "subtle"}`}
+                        disabled={
+                          busy ||
+                          auctionTotal(a, next + extra) > g.cash + a.reserved
+                        }
+                        onClick={() =>
+                          run({ type: "bid", amount: next + extra })
+                        }
+                        aria-label={`Dar lance de ${money(next + extra)}`}
+                      >
+                        <span>{i === 0 ? "Cobrir" : `+ ${money(extra)}`}</span>
+                        <strong>{money(next + extra)}</strong>
+                      </button>
+                    ))}
+                  </div>
+                  <details className="auction-auto-details">
+                    <summary>Lance automático • definir limite</summary>{" "}
+                    <label className="input-label">
+                      Limite de lance automático (R$)
+                      <input
+                        value={limit}
+                        inputMode="decimal"
+                        maxLength={24}
+                        onChange={(e) => setLimit(maskBRL(e.target.value))}
+                      />
+                    </label>
+                    <button
+                      className="button subtle"
+                      disabled={busy || !parseBRL(limit)}
+                      onClick={() =>
+                        run({ type: "auto-bid", amount: parseBRL(limit)! })
+                      }
+                    >
+                      Ativar limite automático
+                    </button>
+                    <p className="muted">
+                      O valor total do limite, incluindo custos, fica reservado.
+                      O excesso é devolvido ao encerrar. Lance nos últimos 12
+                      segundos mantém o relógio em até 12 segundos, respeitando
+                      o teto de 90 segundos desde a abertura.
+                    </p>
+                  </details>
                   {a.leading && (
                     <p className="green">
                       Você lidera. Uma vaga da garagem está reservada.
@@ -313,8 +367,8 @@ export default function AuctionPanel({
                   pode levar 8 segundos. Defeitos conhecidos e desconhecidos
                   seguem com o veículo; veículos de grande monta ficam restritos
                   a peças. Caução por penhor bloqueia venda/crédito do bem e é
-                  liberada ao encerrar. Orçamentos NPC são finitos, com
-                  critérios de margem e risco.
+                  liberada ao encerrar. Orçamentos dos participantes são
+                  finitos, com critérios de margem e risco.
                 </p>
               </details>
             </section>
@@ -322,11 +376,32 @@ export default function AuctionPanel({
           <section className="panel">
             <h2>Histórico oficial de lances</h2>
             <div className="auction-history">
-              {a.history.slice(-30).map((h, i) => (
-                <p key={i}>{h}</p>
-              ))}
+              {a.bids?.length ? (
+                a.bids
+                  .slice(-30)
+                  .reverse()
+                  .map((b, i) => (
+                    <div className="auction-bid-row" key={`${b.at}:${i}`}>
+                      <span>{b.bidder}</span>
+                      <strong>{money(b.amount)}</strong>
+                    </div>
+                  ))
+              ) : (
+                <p>Aguardando lances dos participantes.</p>
+              )}
+              <details>
+                <summary>Atas e movimentações do pregão</summary>
+                {a.history.slice(-30).map((h, i) => (
+                  <p key={i}>{h}</p>
+                ))}
+              </details>
             </div>
           </section>
+          <p className="muted auction-fiction-note">
+            Na sala individual, lojas e participantes são personagens
+            controlados pelo jogo. A sala online exibe somente jogadores
+            conectados.
+          </p>
           {g.simulation.auctionContracts.map((c) => (
             <section className="panel" key={c.id}>
               <h3>Contrato de arrematação {c.id}</h3>

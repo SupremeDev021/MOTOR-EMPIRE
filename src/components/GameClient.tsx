@@ -1,7 +1,9 @@
 "use client";
+import LifePanel from "./life/LifePanel";
 import { COSMETICS } from "@/game/career/engine";
 import CareerPanel, { CareerPrompt, EventsPanel } from "./career/CareerPanel";
 import { CollectionPanel, ExpansionsPanel } from "./career/EmpirePanel";
+import RegistryPanel from "./registry/RegistryPanel";
 import InboxPanel from "./fusion/InboxPanel";
 import MarketChannels from "./fusion/MarketChannels";
 import { inboxThreads, type InboxThread } from "@/game/inbox";
@@ -62,6 +64,7 @@ const tabs = [
   ["Visão geral", LayoutDashboard],
   ["Marketplace", Store],
   ["Carreira", Flag],
+  ["Minha trajetória", BookOpen],
   ["Eventos", CalendarDays],
   ["Coleção", Layers],
   ["Expansões", Compass],
@@ -70,6 +73,7 @@ const tabs = [
   ["Leilões", Gavel],
   ["Minha garagem", CarFront],
   ["Oficina", Wrench],
+  ["ME Check", Search],
   ["Minha loja", Building2],
   ["Missões", Target],
   ["Conquistas", Trophy],
@@ -77,9 +81,9 @@ const tabs = [
   ["Clube VIP", Crown],
 ] as const;
 const tutorial = [
-  "Boas-vindas! Você recebeu R$ 30.000 virtuais e duas vagas. Esta demonstração é temporária e independente.",
+  "Boas-vindas! Você recebeu R$ 30.000 virtuais e duas vagas. Consulte a placa, planeje os custos e construa sua loja.",
   "No Marketplace, pesquise um Fiat Uno. Compare preço, Tabela ME e despesas antes de agir.",
-  "Abra os detalhes e faça uma proposta ao NPC. A faixa de envio não garante aceite; consulte histórico e custos.",
+  "Abra os detalhes e faça uma proposta ao vendedor. A faixa de envio não garante aceite; consulte histórico e custos.",
   "Compre o veículo. O servidor desconta o preço e a taxa de transferência juntos.",
   "Na oficina, diagnostique os sistemas e escolha os componentes que quer reparar. Estética tem serviços separados, com preço e prazo próprios.",
   "Anuncie seu carro, receba uma proposta e faça uma contraproposta. A venda desconta 3% de taxa. Confira o lucro no Financeiro.",
@@ -219,13 +223,13 @@ export default function GameClient() {
     setNotice("");
     setSelected(c.id);
     setAmount(
-      String(
+      money(
         Math.round(
-          (c.status === "market"
+          c.status === "market"
             ? c.price * 0.95
             : ((c.cost + c.expenses) *
                 (100 + (g?.simulation.company.targetMargin ?? 12))) /
-              100) / 100,
+                100,
         ),
       ),
     );
@@ -326,7 +330,7 @@ export default function GameClient() {
           </div>
           <p className="car-meta">
             <span>{c.location}</span> · {c.km.toLocaleString("pt-BR")} km <i />{" "}
-            {m.fuel} <i /> {m.transmission}
+            {c.owners} proprietário(s)
           </p>
           <div className="vehicle-tags">
             <span>{c.origin}</span>
@@ -356,7 +360,8 @@ export default function GameClient() {
             <span>
               {c.status === "market" ? (
                 <>
-                  Vendedor NPC <b>{c.seller?.profile ?? c.origin}</b>
+                  Vendedor{" "}
+                  <b>{c.seller?.name ?? c.seller?.profile ?? c.origin}</b>
                 </>
               ) : (
                 <>
@@ -383,9 +388,7 @@ export default function GameClient() {
     >
       <aside className={`sidebar ${mobile ? "mobile-open" : ""}`}>
         <Brand />
-        <div className="workspace-label">
-          SEU IMPÉRIO <span>DEMO</span>
-        </div>
+        <div className="workspace-label">SEU IMPÉRIO</div>
         <nav>
           {tabs.map(([label, Icon]) => (
             <button
@@ -469,7 +472,7 @@ export default function GameClient() {
               </b>
             </button>
             <span className="demo-badge">
-              <i /> DEMONSTRAÇÃO
+              <i /> MOTOR EMPIRE
             </span>
             <span className="balance">
               <small>SALDO DISPONÍVEL</small>
@@ -520,8 +523,8 @@ export default function GameClient() {
             </button>
           </div>
           <div className="demo-note">
-            Partida de demonstração · dinheiro virtual · progresso temporário ·
-            NPCs identificados. <Link href="/">Sobre o jogo ↗</Link>
+            Seu império automotivo · dinheiro virtual · personagens do jogo.{" "}
+            <Link href="/">Sobre o jogo ↗</Link>
           </div>
           {(error || notice) && (
             <div
@@ -555,7 +558,7 @@ export default function GameClient() {
                   <h3>Cenários de homologação</h3>
                   <p>
                     {g.simulation.scenarioName ??
-                      "Escolha uma vez, antes da primeira operação. Capital exclusivo desta demo; não é transferido para contas reais."}
+                      "Escolha uma vez, antes da primeira operação. Capital exclusivo deste cenário; não é transferido para contas reais."}
                   </p>
                   {!g.simulation.scenarioName && (
                     <div className="filter-row">
@@ -575,6 +578,7 @@ export default function GameClient() {
                   )}
                 </section>
               )}
+              <LifePanel g={g} busy={busy} run={run} compact navigate={go} />
               <CareerPrompt g={g} navigate={go} />
               <div className="stats-grid">
                 {[
@@ -589,13 +593,14 @@ export default function GameClient() {
                     "Pronto para o próximo negócio",
                   ],
                   [
-                    "Lucro realizado",
+                    "Resultado líquido",
                     money(
                       g.profit -
                         g.simulation.operatingPaid -
-                        g.simulation.interestPaid,
+                        g.simulation.interestPaid +
+                        (g.life?.netResult ?? 0),
                     ),
-                    "Todas as taxas incluídas",
+                    "Taxas e decisões da trajetória incluídas",
                   ],
                   [
                     "Sua garagem",
@@ -624,7 +629,7 @@ export default function GameClient() {
                   <p>
                     Seu primeiro negócio está no mercado.
                     <br />
-                    Negocie com um NPC e faça a sua margem.
+                    Negocie com o vendedor e faça a sua margem.
                   </p>
                   <button
                     className="button primary"
@@ -637,7 +642,7 @@ export default function GameClient() {
               </section>
               <div className="section-heading">
                 <h2>
-                  Oportunidades para começar <span>SELEÇÃO NPC</span>
+                  Oportunidades para começar <span>SELEÇÃO DO MERCADO</span>
                 </h2>
                 <button onClick={() => go("Marketplace")}>
                   Ver todas <ArrowUpRight size={16} />
@@ -673,8 +678,8 @@ export default function GameClient() {
                   <span className="eyebrow">TABELA ME / BOLETIM</span>
                   <h2>O popular continua em alta.</h2>
                   <p>
-                    Índice fictício da demonstração. Preço pedido não garante
-                    margem. Demanda e referência variam entre modelos; eventos
+                    Índice econômico do jogo. Preço pedido não garante margem.
+                    Demanda e referência variam entre modelos; eventos
                     econômicos dinâmicos serão adicionados em uma próxima etapa.
                   </p>
                   <small>
@@ -704,7 +709,7 @@ export default function GameClient() {
             />
           )}
           {tab === "Coleção" && <CollectionPanel g={g} />}
-          {tab === "Expansões" && <ExpansionsPanel />}
+          {tab === "Expansões" && <ExpansionsPanel g={g} />}
           {tab === "Mensagens" && (
             <InboxPanel g={g} busy={busy} run={run} onOpen={openInbox} />
           )}
@@ -772,7 +777,7 @@ export default function GameClient() {
                 <>
                   <div className="market-summary">
                     <span>
-                      <i className="live-dot" /> MERCADO NPC ABERTO
+                      <i className="live-dot" /> MERCADO ABERTO
                     </span>
                     <span>{filtered.length} oportunidades disponíveis</span>
                     <span>Transferência: {money(RULES.transferFee)}</span>
@@ -869,7 +874,7 @@ export default function GameClient() {
                         <input
                           type="number"
                           min="1950"
-                          max="2026"
+                          max={new Date().getFullYear()}
                           value={minYear || ""}
                           onChange={(e) => {
                             setMinYear(Number(e.target.value));
@@ -905,7 +910,7 @@ export default function GameClient() {
                     <strong>Mercado em movimento</strong>
                     <p>
                       {g.simulation.marketEvents[0] ??
-                        "Anúncios gerados no servidor. Concorrentes NPC podem comprar; atualizar a página não recria as ofertas."}
+                        "Anúncios gerados no servidor. Outros lojistas podem comprar; atualizar a página não recria as ofertas."}
                     </p>
                   </div>
                   <div className="section-heading">
@@ -974,6 +979,12 @@ export default function GameClient() {
               )}
             </>
           )}
+          {tab === "Minha trajetória" && (
+            <LifePanel g={g} busy={busy} run={run} />
+          )}
+          {tab === "ME Check" && (
+            <RegistryPanel game={g} busy={busy} run={run} />
+          )}
           {tab === "Oficina" && <WorkshopHub g={g} busy={busy} run={run} />}
           {tab === "Leilões" && (
             <AuctionPanel
@@ -1037,11 +1048,11 @@ export default function GameClient() {
                 <h2>Estilo é seu. O mérito também.</h2>
                 <p>
                   Planos cosméticos, sem saldo extra ou prioridade em leilões.
-                  Simule a aparência de um plano nesta partida independente.
+                  Valores e benefícios serão definidos após a validação final.
                   Nenhuma assinatura ou cobrança será criada.
                 </p>
                 <p>
-                  Plano simulado: <b className="gold">{g.plan}</b>
+                  Estilo atual: <b className="gold">{g.plan}</b>
                 </p>
                 <Link href="/planos" className="text-button">
                   Ver apresentação dos planos ↗
@@ -1052,10 +1063,7 @@ export default function GameClient() {
                   <section className="panel" key={p.name}>
                     <span className="eyebrow">MOTOR EMPIRE</span>
                     <h2>{p.name}</h2>
-                    <strong className="plan-price">
-                      {money(p.price)}
-                      <small>/mês</small>
-                    </strong>
+                    <strong className="plan-price">Em preparação</strong>
                     <ul>
                       {p.benefits.map((b) => (
                         <li key={b}>
@@ -1064,17 +1072,7 @@ export default function GameClient() {
                         </li>
                       ))}
                     </ul>
-                    <button
-                      className="button subtle"
-                      disabled={!g.demoTools || busy || g.plan === p.name}
-                      onClick={() => run({ type: "demo-plan", choice: p.name })}
-                    >
-                      {g.plan === p.name
-                        ? "Plano simulado ativo"
-                        : g.demoTools
-                          ? "Simular plano"
-                          : "Simulação só em desenvolvimento"}
-                    </button>
+                    <p>Disponível após validação dos planos e pagamentos.</p>
                   </section>
                 ))}
               </div>
@@ -1082,7 +1080,7 @@ export default function GameClient() {
           )}
           <div className="game-footer">
             <span>SUPREME TECH © {new Date().getFullYear()}</span>
-            <span>ME / DEMONSTRAÇÃO 0.4 · SOMENTE MOEDA VIRTUAL</span>
+            <span>ME / 0.5 · SOMENTE MOEDA VIRTUAL</span>
             <Link href="/creditos">Créditos das imagens</Link>
             <Link href="/privacidade">Privacidade</Link>
           </div>
@@ -1127,6 +1125,7 @@ export default function GameClient() {
           {chatOpen ? (
             <NegotiationChat
               key={`${car.id}:${car.listingRound ?? 0}:${car.status === "market" ? "buy" : "owned"}`}
+              game={g}
               car={car}
               cash={g.cash}
               chat={
@@ -1170,16 +1169,15 @@ export default function GameClient() {
                   {car.origin} / IDENTIDADE {car.id}
                 </span>
                 <p className="muted">
-                  Modelo real. Preços, potência, condição e histórico são
-                  simulados; não representam cotação FIPE ou dados de um veículo
-                  à venda.
+                  Modelo real. Preços, condição e histórico são simulados; não
+                  representam cotação FIPE ou dados de um veículo à venda.
                 </p>
                 <h2 id="vehicle-title">
                   {modelOf(car).brand} {modelOf(car).name}
                 </h2>
                 <p>
                   {car.year} · {car.km.toLocaleString("pt-BR")} km ·{" "}
-                  {modelOf(car).power} cv · {car.location}
+                  {car.location}
                 </p>
                 <div className="detail-grid">
                   <div>
@@ -1245,6 +1243,7 @@ export default function GameClient() {
                     <p key={i}>• {h}</p>
                   ))}
                 </details>
+                <RegistryPanel game={g} car={car} busy={busy} run={run} />
                 {car.status === "market" && (
                   <section className="negotiation-entry">
                     <details>
@@ -1253,7 +1252,7 @@ export default function GameClient() {
                       </summary>
                       <WorkshopPanel g={g} car={car} busy={busy} run={run} />
                     </details>
-                    <h3>Converse com Marina • Vendedora NPC</h3>
+                    <h3>Converse com {car.seller?.name ?? "Marina"}</h3>
                     <button
                       className="button primary full"
                       disabled={busy}
@@ -1282,16 +1281,18 @@ export default function GameClient() {
                       circulationBlocked(car)) && (
                       <p className="inline-error">
                         Anúncio bloqueado por garantia, penhor ou restrição
-                        estrutural/de segurança.
+                        documental, estrutural ou de segurança.
                       </p>
                     )}
                     <label className="input-label">
                       Preço do anúncio (R$)
                       <input
-                        type="number"
-                        min="1"
+                        type="text"
+                        inputMode="decimal"
+                        maxLength={24}
+                        autoComplete="off"
                         value={amount}
-                        onChange={(e) => setAmount(e.target.value)}
+                        onChange={(e) => setAmount(maskBRL(e.target.value))}
                       />
                     </label>
                     <p className="muted">
@@ -1310,7 +1311,7 @@ export default function GameClient() {
                         run({
                           type: "list",
                           carId: car.id,
-                          amount: Math.round(Number(amount) * 100),
+                          amount: parseBRL(amount) ?? 0,
                         })
                       }
                     >
@@ -1332,13 +1333,13 @@ export default function GameClient() {
                 )}
                 {car.status === "withdrawn" && (
                   <p>
-                    Este anúncio foi negociado por um concorrente NPC e está
+                    Este anúncio foi negociado por um outro lojista e está
                     encerrado.
                   </p>
                 )}
                 {car.status === "listed" && (
                   <section className="negotiation-entry">
-                    <h3>Rafael • Comprador NPC</h3>
+                    <h3>Rafael • Comprador</h3>
                     <p>
                       Você recebeu uma proposta de {money(car.offer!)}. Abra a
                       conversa para negociar ou concluir a venda.

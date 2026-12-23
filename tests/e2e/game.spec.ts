@@ -1,6 +1,9 @@
 import { test, expect, Page, Locator } from "@playwright/test";
+import { readFileSync } from "node:fs";
+const models: { id: string; brand: string; name: string }[] = JSON.parse(
+  readFileSync("src/game/real-models.json", "utf8"),
+);
 import { money } from "../../src/game/config";
-import { parseBRL } from "../../src/game/currency";
 const origin = `http://127.0.0.1:${process.env.E2E_PORT || "3001"}`;
 async function clickAction(page: Page, button: Locator) {
   for (let i = 0; i < 3; i++) {
@@ -61,9 +64,10 @@ test("ciclo V2: conversa, compra, diagnóstico, reparo, anúncio e venda auditá
   await modal
     .getByRole("button", { name: "Fazer proposta", exact: true })
     .click();
-  await modal
-    .getByLabel("Sua proposta (R$)")
-    .fill(money(Math.round(state.cars[0].price * 0.95)));
+  await expect(
+    modal.getByRole("slider", { name: "Ajustar valor da proposta" }),
+  ).toBeVisible();
+  await expect(modal.getByRole("textbox")).toHaveCount(0);
   await clickAction(
     page,
     modal.getByRole("button", { name: "Enviar proposta", exact: true }),
@@ -100,7 +104,7 @@ test("ciclo V2: conversa, compra, diagnóstico, reparo, anúncio e venda auditá
   state = await (await page.request.get("/api/game")).json();
   await modal
     .getByLabel("Preço do anúncio (R$)")
-    .fill(String(Math.round(state.cars[0].market / 100)));
+    .fill(money(state.cars[0].market));
   await clickAction(
     page,
     modal.getByRole("button", { name: "Anunciar veículo", exact: true }),
@@ -129,7 +133,7 @@ test("ciclo V2: conversa, compra, diagnóstico, reparo, anúncio e venda auditá
   await modal.getByRole("button", { name: "Consultar financeiro" }).click();
   await expect(
     page.getByRole("cell", {
-      name: "Venda para NPC (líquida de taxa)",
+      name: "Venda para o cliente (líquida de taxa)",
       exact: true,
     }),
   ).toBeVisible();
@@ -192,7 +196,7 @@ test("API preserva idempotência, limites, revisão, origem e isolamento", async
   expect((await (await other.get("/api/game")).json()).cash).toBe(3000000);
   await other.dispose();
 });
-test("filtros e leilão NPC exigem edital e caução e reservam custos", async ({
+test("filtros e leilão exigem edital e caução e reservam custos", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -223,8 +227,12 @@ test("filtros e leilão NPC exigem edital e caução e reservam custos", async (
     page,
     page.getByRole("button", { name: "Entrar e prestar caução" }),
   );
-  await clickAction(page, page.getByRole("button", { name: /^Dar lance de/ }));
+  const bidButtons = page.getByRole("button", { name: /^Dar lance de/ });
+  await expect(bidButtons).toHaveCount(3);
+  await expect(page.getByText(/\bNPCs?\b/)).toHaveCount(0);
+  await clickAction(page, bidButtons.nth(1));
   const g = await (await page.request.get("/api/game")).json();
+  expect(g.auction.ends - g.auction.opened).toBe(45000);
   expect(g.auction.reserved).toBeGreaterThan(100000);
   expect(g.cash + g.auction.reserved).toBe(3000000);
   await page.screenshot({
@@ -256,7 +264,7 @@ test("origem pública configurada permite compra com Host interno", async ({
   expect(r.status()).toBe(200);
   expect((await r.json()).cars[0].status).toBe("garage");
 });
-test("repasse preserva conversa e campo BRL rejeita propostas fora da faixa", async ({
+test("repasse preserva conversa e slider limita propostas em centavos", async ({
   page,
 }) => {
   await page.goto("/jogar");
@@ -295,24 +303,24 @@ test("repasse preserva conversa e campo BRL rejeita propostas fora da faixa", as
   await modal
     .getByRole("button", { name: "Fazer proposta", exact: true })
     .click();
-  await modal.getByLabel("Sua proposta (R$)").fill("1");
-  await expect(
-    modal.getByRole("button", { name: "Enviar proposta", exact: true }),
-  ).toBeDisabled();
-  await modal.getByLabel("Sua proposta (R$)").fill("238735");
-  await modal.getByLabel("Sua proposta (R$)").press("Tab");
-  await expect(modal.getByLabel("Sua proposta (R$)")).toHaveValue(
-    /^R\$\s238\.735,00$/,
-  );
-  await expect(
-    modal.getByRole("button", { name: "Enviar proposta", exact: true }),
-  ).toBeDisabled();
+  const slider = modal.getByRole("slider", {
+    name: "Ajustar valor da proposta",
+  });
+  await expect(modal.getByRole("textbox")).toHaveCount(0);
   const g = await (await page.request.get("/api/game")).json();
-  const cents = Math.ceil(g.cars[1].price * 0.7) + 1;
-  await modal.getByLabel("Sua proposta (R$)").fill(money(cents));
-  expect(
-    parseBRL(await modal.getByLabel("Sua proposta (R$)").inputValue()),
-  ).toBe(cents);
+  const minimum = Math.ceil(g.cars[1].price * 0.7);
+  await slider.focus();
+  await slider.press("End");
+  expect(Number(await slider.inputValue())).toBe(g.cars[1].price);
+  await slider.press("Home");
+  expect(Number(await slider.inputValue())).toBe(minimum);
+  await slider.press("ArrowRight");
+  const cents = minimum + 1;
+  expect(Number(await slider.inputValue())).toBe(cents);
+  await expect(
+    modal.getByLabel("Valor da proposta", { exact: true }),
+  ).toHaveText(money(cents));
+  await expect(slider).toHaveAttribute("aria-valuetext", money(cents));
   await page.screenshot({
     path: `test-results/proposta-v2-${test.info().project.name}.png`,
   });
@@ -384,6 +392,15 @@ test("sala online mostra sessões reais, valida revisão e devolve reserva de su
     b = await playwright.request.newContext({ baseURL: origin });
   try {
     let ra = await (await a.get("/api/auction-room")).json();
+    await expect
+      .poll(
+        async () => {
+          ra = await (await a.get("/api/auction-room")).json();
+          return !ra.closed && ra.ends - Date.now() > 10000;
+        },
+        { timeout: 60000, intervals: [500, 1000, 2000] },
+      )
+      .toBe(true);
     let rb = await (await b.get("/api/auction-room")).json();
     expect(rb.online.length).toBeGreaterThanOrEqual(2);
     expect(rb.mode).toBe("members-only");
@@ -753,4 +770,160 @@ test("expansões futuras estão no mapa sem compra nem renda artificial", async 
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+});
+
+test("ME Check consulta placa e preserva o relatório sem cobrança repetida", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  const before = await (await page.request.get("/api/game")).json();
+  const vehicle = before.cars.find(
+    (c: { documents: string; price: number }) =>
+      c.documents.includes("documental") && c.price < 2000000,
+  );
+  expect(vehicle).toBeTruthy();
+  await nav(page, "ME Check");
+  await page.getByLabel("Placa do veículo").fill("???");
+  await expect(
+    page.getByRole("button", { name: "Consultar placa", exact: true }),
+  ).toBeDisabled();
+  await page
+    .getByLabel("Placa do veículo")
+    .fill(vehicle.registry.plate.toLowerCase());
+  await clickAction(
+    page,
+    page.getByRole("button", { name: "Consultar placa", exact: true }),
+  );
+  const report = page.getByRole("region", { name: "Relatório ME Check" });
+  await expect(report.getByText("Total para regularizar")).toBeVisible();
+  const after = await (await page.request.get("/api/game")).json();
+  expect(after.cash).toBe(before.cash - 4000);
+  expect(
+    after.cars.find((c: { id: string }) => c.id === vehicle.id).registry
+      .checked,
+  ).toBe(true);
+  await clickAction(
+    page,
+    page.getByRole("button", { name: "Consultar placa", exact: true }),
+  );
+  expect((await (await page.request.get("/api/game")).json()).cash).toBe(
+    after.cash,
+  );
+  await page.screenshot({
+    path: `test-results/registry-${test.info().project.name}.png`,
+    fullPage: true,
+  });
+});
+
+test("trajetória resolve um acontecimento e integra diário e caixa", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  let g = await (await page.request.get("/api/game")).json();
+  const bought = await page.request.post("/api/game", {
+    headers: { origin },
+    data: {
+      type: "buy",
+      carId: "v0",
+      key: crypto.randomUUID(),
+      revision: g.revision,
+    },
+  });
+  expect(bought.status()).toBe(200);
+  g = await bought.json();
+  const event = g.life.pending;
+  expect(event.roll).toBeUndefined();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  await nav(page, "Minha trajetória");
+  const choice = event.choices[0];
+  await clickAction(
+    page,
+    page.getByRole("button", { name: new RegExp(choice.label) }),
+  );
+  const after = await (await page.request.get("/api/game")).json();
+  expect(after.life.decisions).toBe(1);
+  expect(after.life.pending).toBeUndefined();
+  expect(after.cash).toBe(g.cash + after.life.history[0].cash);
+  await expect(page.getByText("Seu diário", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: event.title, exact: true }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: `test-results/life-${test.info().project.name}.png`,
+    fullPage: true,
+  });
+});
+
+test("documentação irregular exige consentimento na conversa e permite regularização na garagem", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  const initial = await (await page.request.get("/api/game")).json();
+  const c = initial.cars.find(
+    (c: { documents: string; price: number }) =>
+      c.documents.includes("documental") && c.price < 1500000,
+  );
+  expect(c).toBeTruthy();
+  const m = models.find((m) => m.id === c.modelId)!;
+  await nav(page, c.origin === "Repasse" ? "Repasses" : "Marketplace");
+  await page.getByLabel("Buscar marca ou modelo").fill(`${m.brand} ${m.name}`);
+  await page
+    .getByRole("button", { name: `Detalhes ${m.brand} ${m.name}`, exact: true })
+    .click();
+  const modal = page.getByRole("dialog");
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: /Consultar cadastro/ }),
+  );
+  await clickAction(
+    page,
+    modal.getByRole("button", {
+      name:
+        c.origin === "Repasse" ? "Negociar repasse" : "Conversar com vendedor",
+      exact: true,
+    }),
+  );
+  await expect(
+    modal.getByRole("button", { name: "Comprar veículo", exact: true }),
+  ).toBeDisabled();
+  await modal
+    .getByRole("checkbox", { name: /Aceito assumir os débitos/ })
+    .check();
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: "Comprar veículo", exact: true }),
+  );
+  await modal
+    .getByRole("button", { name: "Voltar aos detalhes", exact: true })
+    .click();
+  await modal.getByRole("checkbox", { name: /Autorizo quitar/ }).check();
+  const before = await (await page.request.get("/api/game")).json();
+  await clickAction(
+    page,
+    modal.getByRole("button", { name: /Regularizar documentação/ }),
+  );
+  const after = await (await page.request.get("/api/game")).json();
+  const car = after.cars.find((x: { id: string }) => x.id === c.id);
+  expect(car.registry.taxes).toBe(0);
+  expect(car.registry.financing).toBe(0);
+  expect(car.registry.bankSearch).toBe(false);
+  expect(car.market).toBeGreaterThan(
+    before.cars.find((x: { id: string }) => x.id === c.id).market,
+  );
+  expect(after.cash).toBeLessThan(before.cash);
+  await page.screenshot({
+    path: `test-results/registry-settle-${test.info().project.name}.png`,
+  });
 });

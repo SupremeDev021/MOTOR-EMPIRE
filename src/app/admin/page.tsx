@@ -48,8 +48,8 @@ export default function Admin() {
       <span className="eyebrow">ADMINISTRAÇÃO / ACESSO RESTRITO</span>
       <h1>Central do operador.</h1>
       <p>
-        O banco valida o papel de administrador em cada operação. O modo
-        demonstração não concede acesso administrativo.
+        O banco valida o papel de administrador em cada operação. O modo partida
+        não concede acesso administrativo.
       </p>
       {!client ? (
         <div className="panel">
@@ -93,9 +93,9 @@ export default function Admin() {
                 </button>
               </form>
               <p>
-                Esta configuração afeta novas contas persistentes. A
-                demonstração usa regras independentes. Taxa de transferência da
-                RPC permanece em R$ 250 nesta fundação.
+                Esta configuração afeta novas contas persistentes. A partida usa
+                regras independentes. Taxa de transferência da RPC permanece em
+                R$ 250 nesta fundação.
               </p>
             </section>
           )}

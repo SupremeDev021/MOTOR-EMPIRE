@@ -23,3 +23,7 @@ commit_v2_state é exclusivo de service_role e faz compare-and-set de revisão, 
 SQLite em .data/motor-demo-v2.sqlite guarda snapshots privados em demo_sessions e sala em demo_rooms. WAL, busy_timeout e BEGIN IMMEDIATE serializam transações. Chaves/revisão/expiração salvas junto com estado. next_due indexado permite worker recuperar jobs. Prazo de sessão: 30 dias de inatividade. Testes usam memória ou arquivos temporários próprios. Nunca colocar arquivo em public/ ou versioná-lo.
 
 É persistência funcional para um serviço Node em volume local; não oferece contas autenticadas duráveis, replicação, alta disponibilidade ou prova de restauração. Para migração PostgreSQL, gerar nova economia sem levar capital demo.
+
+## Snapshot 0.5
+
+Game.life, copyVersion e Car.registry são extensões compatíveis do JSON SQLite atual, com inicialização/migração no motor. Mantidos nomes internos de banco/cookie/tabelas para preservar partidas. Placas são únicas entre identidades ativas da partida; mesma identidade de lote/veículo conserva a placa após retirada. Passivos desconhecidos não saem na projeção pública; roll de evento de vida também é privado. As migrations PostgreSQL anteriores não implementam tabelas/adapter destes módulos; incluir no futuro adaptador autenticado e homologar RLS/transações antes de migração comercial.

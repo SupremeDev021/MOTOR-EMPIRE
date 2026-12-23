@@ -17,7 +17,7 @@ export default function GuidedOffer({
   value: number | null;
   min: number;
   max: number;
-  onChange: (v: string) => void;
+  onChange: (v: number) => void;
 }) {
   const valid = value !== null && value >= min && value <= max;
   const ratio = Math.round(
@@ -38,17 +38,21 @@ export default function GuidedOffer({
           {ratio}% <small>do pedido</small>
         </b>
       </div>
+      <output className="proposal-value" aria-label="Valor da proposta">
+        {money(value ?? min)}
+      </output>
       <label htmlFor="offer-slider">Ajustar valor da proposta</label>
       <input
         id="offer-slider"
         aria-label="Ajustar valor da proposta"
         type="range"
+        aria-valuetext={money(value ?? min)}
         min={min}
         max={Math.max(min, max)}
         step={1}
         value={Math.max(min, Math.min(max, value ?? min))}
         disabled={max < min}
-        onChange={(e) => onChange(money(Number(e.target.value)))}
+        onChange={(e) => onChange(Number(e.target.value))}
       />
       <div className="slider-labels">
         <span>{money(min)}</span>
@@ -76,7 +80,8 @@ export default function GuidedOffer({
       </dl>
       <small>
         O percentual compara sua proposta ao pedido. O aceite depende do
-        orçamento e das regras do NPC; não representa probabilidade de sucesso.
+        orçamento e das regras do comprador; não representa probabilidade de
+        sucesso.
       </small>
     </aside>
   );

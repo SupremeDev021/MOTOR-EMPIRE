@@ -36,6 +36,9 @@ def main():
     choice = parser.add_mutually_exclusive_group(required=True)
     choice.add_argument('--search', action='store_true')
     choice.add_argument('--file')
+    parser.add_argument('--variant', help='Visually verified generation/trim, not an inferred badge')
+    parser.add_argument('--year-from', type=int, help='First visually verified compatible model year')
+    parser.add_argument('--year-to', type=int, help='Last visually verified compatible model year')
     args = parser.parse_args()
     models = json.loads((ROOT/'src/game/real-models.json').read_text())
     model = next((m for m in models if m['id'] == args.model), None)
@@ -49,6 +52,10 @@ def main():
             print(json.dumps({'file': page['title'], 'source': info.get('descriptionurl'), 'license': meta.get('LicenseShortName', {}).get('value'), 'author': plain(meta.get('Artist', {}).get('value', ''))}, ensure_ascii=False))
         print('Review the source page and the depicted generation before selecting --file.')
         return
+    if not args.variant or not args.variant.strip() or args.year_from is None or args.year_to is None:
+        raise ValueError('Import requires reviewed --variant, --year-from and --year-to')
+    if not (model['yearFrom'] <= args.year_from <= args.year_to <= model['yearTo']):
+        raise ValueError('Reviewed photo years must be inside the catalogue model range')
     if not args.file.startswith('File:'):
         raise ValueError('Use an exact Commons File: title, not a guessed URL')
     data = query({'action': 'query', 'titles': args.file, 'prop': 'imageinfo', 'iiprop': 'url|extmetadata|mime', 'iiurlwidth': 1280})
@@ -85,7 +92,8 @@ def main():
     destination.write_bytes(blob)
     manifest[model['id']] = {'image': '/cars/photos/' + destination.name, 'author': author,
         'license': license_name, 'licenseUrl': license_url, 'source': source,
-        'fileTitle': args.file, 'sha256': hashlib.sha256(blob).hexdigest()}
+        'fileTitle': args.file, 'sha256': hashlib.sha256(blob).hexdigest(),
+        'yearFrom': args.year_from, 'yearTo': args.year_to, 'variant': args.variant.strip()}
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
     print(f'Imported {model["brand"]} {model["name"]}: {license_name}; credits saved in photos.json')
 

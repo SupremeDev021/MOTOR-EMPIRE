@@ -1,7 +1,8 @@
+import { createRegistry, registryBlocked } from "../registry-record";
 import type { Game } from "../engine";
 import { makeCar } from "../catalog";
 import { random } from "./random";
-import { generateComponents } from "./vehicles";
+import { generateComponents, recalculate } from "./vehicles";
 import { V2_RULES } from "./rules";
 export function proceduralCar(
   index: number,
@@ -12,6 +13,9 @@ export function proceduralCar(
   const c = makeCar(index, id),
     rng = random(seed);
   generateComponents(c, seed);
+  c.registry = createRegistry(c, seed, id === "v0" || id === "v1");
+  if (registryBlocked(c)) c.documents = "Regularização documental pendente";
+  recalculate(c);
   c.createdAt = at;
   c.seller = {
     name: ["Marina", "Paulo", "Helena", "Roberto", "Camila"][
@@ -59,7 +63,7 @@ export function marketTick(g: Game, now: number) {
     if (active.length) {
       const c = active[Math.floor(rng() * active.length)];
       c.status = "withdrawn";
-      c.history.push("Anúncio encerrado: negociado com concorrente NPC");
+      c.history.push("Anúncio encerrado: negociado com outro lojista");
     }
     const index = Math.floor(rng() * 100);
     g.cars.push(
@@ -73,7 +77,7 @@ export function marketTick(g: Game, now: number) {
   }
   s.lastMarket = now;
   s.marketEvents.unshift(
-    `${steps} anúncios negociados com concorrentes NPC e novas ofertas geradas pelo relógio do servidor.`,
+    `${steps} anúncios negociados com outros lojistas e novas ofertas geradas pelo relógio do servidor.`,
   );
   s.marketEvents = s.marketEvents.slice(0, 10);
   g.cars = g.cars.filter(

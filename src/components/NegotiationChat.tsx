@@ -26,9 +26,12 @@ import {
   Conversation,
 } from "@/game/negotiation";
 import { offerBounds } from "@/game/offers";
-import { parseBRL, maskBRL } from "@/game/currency";
+import RegistryPanel from "./registry/RegistryPanel";
+import type { Game } from "@/game/engine";
+import { registryBlocked } from "@/game/registry-record";
 import { money, RULES } from "@/game/config";
 export default function NegotiationChat({
+  game,
   car,
   cash,
   chat,
@@ -39,6 +42,7 @@ export default function NegotiationChat({
   onClose,
   onFinance,
 }: {
+  game: Game;
   car: Car;
   cash: number;
   chat?: Conversation;
@@ -62,17 +66,16 @@ export default function NegotiationChat({
   const [offerOpen, setOfferOpen] = useState(false);
   const bounds = offerBounds(car, buying ? "buy" : "sell", cash);
   const [amount, setAmount] = useState(() =>
-    money(
-      Math.min(
-        bounds.max,
-        Math.max(
-          bounds.min,
-          buying ? Math.round(car.price * 0.95) : (car.asking ?? car.market),
-        ),
+    Math.min(
+      bounds.max,
+      Math.max(
+        bounds.min,
+        buying ? Math.round(car.price * 0.95) : (car.asking ?? car.market),
       ),
     ),
   );
-  const cents = parseBRL(amount);
+  const cents = amount;
+  const [acceptLiabilities, setAcceptLiabilities] = useState(false);
   const validAmount =
     cents !== null &&
     cents >= bounds.min &&
@@ -116,15 +119,13 @@ export default function NegotiationChat({
         </button>
         <span className="chat-avatar">{buying ? "MN" : "RF"}</span>
         <div className="chat-contact">
-          <strong>
-            {contact} <span>NPC</span>
-          </strong>
+          <strong>{contact}</strong>
           <small>
             {buying
               ? car.origin === "Repasse"
                 ? "Lojista • Repasse"
-                : "Vendedora virtual"
-              : "Comprador virtual"}{" "}
+                : "Vendedora"
+              : "Comprador"}{" "}
             · {model.brand} {model.name} {car.year}
           </small>
         </div>
@@ -186,7 +187,7 @@ export default function NegotiationChat({
                   })}
                 </time>
                 {m.speaker === "player" && (
-                  <CheckCheck size={14} aria-label="Enviada ao NPC" />
+                  <CheckCheck size={14} aria-label="Enviada ao vendedor" />
                 )}
               </span>
             </div>
@@ -204,6 +205,21 @@ export default function NegotiationChat({
         </p>
       )}
       <footer className="chat-controls">
+        <details className="chat-registry">
+          <summary>Consultar placa {car.registry?.plate} • ME Check</summary>
+          <RegistryPanel game={game} car={car} busy={busy} run={onAction} />
+        </details>
+        {buying && car.registry?.checked && registryBlocked(car) && (
+          <label className="registry-consent">
+            <input
+              type="checkbox"
+              checked={acceptLiabilities}
+              onChange={(e) => setAcceptLiabilities(e.target.checked)}
+            />
+            Aceito assumir os débitos e a regularização exibidos no ME Check.
+          </label>
+        )}
+
         {ended ? (
           <section className="chat-result">
             <Handshake size={26} />
@@ -285,9 +301,21 @@ export default function NegotiationChat({
                 aria-label={
                   buying ? "Comprar veículo" : "Aceitar e concluir venda"
                 }
-                disabled={busy}
+                disabled={
+                  busy ||
+                  (buying &&
+                    !!car.registry?.checked &&
+                    registryBlocked(car) &&
+                    !acceptLiabilities)
+                }
                 onClick={() =>
-                  onAction({ type: buying ? "buy" : "sell", carId: car.id })
+                  onAction({
+                    type: buying ? "buy" : "sell",
+                    carId: car.id,
+                    choice: acceptLiabilities
+                      ? "accept-liabilities"
+                      : undefined,
+                  })
                 }
               >
                 <Handshake size={20} />
@@ -304,24 +332,6 @@ export default function NegotiationChat({
                   void propose();
                 }}
               >
-                <label className="input-label">
-                  {buying ? "Sua proposta (R$)" : "Sua contraproposta (R$)"}
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    maxLength={30}
-                    aria-describedby="proposal-limits"
-                    aria-invalid={!validAmount}
-                    required
-                    value={amount}
-                    onChange={(e) => setAmount(maskBRL(e.target.value))}
-                    onBlur={() => {
-                      if (cents !== null) setAmount(money(cents));
-                    }}
-                    disabled={busy}
-                  />
-                </label>
                 <p
                   id="proposal-limits"
                   className={`proposal-limits ${validAmount ? "" : "invalid"}`}

@@ -1,6 +1,6 @@
 # Motor Empire · Supreme Tech
 
-Simulador automotivo empresarial em português. Versão **0.4.0, homologação jogável**, com dinheiro exclusivamente virtual. O escopo completo V2 permanece em [docs/GAMEPLAY_V2_BRIEF.md](docs/GAMEPLAY_V2_BRIEF.md); esta entrega implementa o núcleo, não todos os módulos comerciais do briefing.
+Simulador automotivo empresarial em português. Versão **0.5.0, validação jogável**, com dinheiro exclusivamente virtual. O escopo completo V2 permanece em [docs/GAMEPLAY_V2_BRIEF.md](docs/GAMEPLAY_V2_BRIEF.md); esta entrega implementa o núcleo, não todos os módulos comerciais do briefing.
 
 ## Executar
 
@@ -44,3 +44,11 @@ Classificados compactos no celular e catálogo em grade no desktop, com seleçã
 ## Carreira e próximos mercados — 0.4
 
 Carreira por capítulos, objetivos diários e semanais, coleção e emblemas de estilo operacionais. Progresso vem de ações reais da partida, recompensas concluídas aguardam resgate e login não gera dinheiro. A seção Expansões apresenta imóveis, barcos, empresas e holding como fases futuras explicitamente fechadas. Análise do vídeo em docs/VIDEO_REFERENCE_REVIEW.md e plano em docs/EMPIRE_EXPANSION_PLAN.md.
+
+## Vida, decisões e documentação — 0.5
+
+A área **Minha trajetória** conecta acontecimentos de vida/negócios ao caixa, reputação, estresse, crédito e ofertas. Resultado fixado ao surgir, alternativas e riscos visíveis, uma decisão por evento e no máximo um novo acontecimento por dia econômico após primeira compra. Histórico, contatos e carreira seguem entre as fases; imóveis/barcos/empresas continuam no mapa de próximas fases. Regras em [docs/LIFE_SIMULATION.md](docs/LIFE_SIMULATION.md).
+
+ME Check consulta placas fictícias com tributos, multas, financiamento anterior e restrições bancárias que desvalorizam o ativo e bloqueiam revenda. Consulta R$40 uma vez por veículo/partida; regularização exige consentimento, saldo e ativo próprio sem garantia. Propostas somente por slider, centavos inteiros e BRL. Pregões de 45s, janela final de 12s e teto 90s (próxima sala online em 5s), com incrementos rápidos e lojas/personagens identificados no regulamento. Sala online separada usa presença real do servidor.
+
+Interface sem rótulos de demonstração; preços provisórios/seletores de plano removidos. Fotos exatas ainda bloqueadas pela política de rede; importador exige geração/acabamento e anos revisados e recusa usar fotografia fora da faixa da instância. O progresso anterior é preservado, sem inventar novas dívidas em veículos legados. Cobranças não foram habilitadas.

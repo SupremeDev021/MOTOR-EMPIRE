@@ -31,7 +31,7 @@ export default function Credits() {
           <h2>Importação de fotos pendente</h2>
           <p>
             As imagens atuais são ilustrações vetoriais genéricas criadas para o
-            protótipo. As fotos reais serão incluídas após acesso à fonte e
+            jogo. As fotos reais serão incluídas após acesso à fonte e
             verificação dos créditos de cada arquivo.
           </p>
         </section>

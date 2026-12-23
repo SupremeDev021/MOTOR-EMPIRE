@@ -21,3 +21,9 @@ Recuperação paga R$ 350 por serviço NPC, uma vez por dia apenas com caixa <R$
 Estética 0.3: lavagem R$80/30s, polimento R$600/75s até pintura 85%, higienização R$630/75s até interior 90%. Contratação apenas em carro próprio disponível, nunca durante outro serviço; custo capitalizado no veículo. Serviços sem melhoria são recusados, componentes permanecem intactos, sem aumento automático do valor de referência nem garantia de retorno. Leitura/arquivo/silêncio de mensagens não movem caixa.
 
 Carreira 0.4: presença concede 10 XP e um crédito cosmético por dia UTC. Marcos e objetivos concedem apenas XP/créditos, sem saldo, juros, desconto ou prioridade de lance. Meta semanal de R$5.000 usa margem de vendas realizadas (inclui perdas), não faturamento nem lucro líquido. Diagnóstico conta ao concluir e conversa só na primeira abertura daquele contato. Recompensas concluídas são preservadas para resgate único. Ativos não automotivos não geram receita nesta versão.
+
+## Vida e documentação — 0.5
+
+Resultado líquido inclui `life.netResult` além do lucro de veículos menos despesas/juros. Esse acumulador descreve linhas de ledger já efetivadas no mesmo caixa; não creditá-lo novamente. Acontecimento nasce após primeira aquisição, no máximo um por dia econômico, com resultado fixado e alternativa sem desembolso. Custos/risco e influência de reputação/estresse estão em docs/LIFE_SIMULATION.md.
+
+Débitos documentais nascem junto ao anúncio e reduzem a Tabela ME; quitá-los restaura a parcela documental da avaliação, mas custa caixa e entra nas despesas do ativo. Consulta anterior à compra é despesa operacional; após aquisição é custo do ativo. Não limpar passivos por lavagem, reparo, anúncio, penhor ou compra. Garantias contratuais do banco/leilão exigem seus próprios procedimentos. Passivos não são adicionados retroativamente a saves legados.

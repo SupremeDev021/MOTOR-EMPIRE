@@ -1,3 +1,4 @@
+import { circulationBlocked } from "./vehicles";
 import type { Game, Action } from "../engine";
 import { postLedger } from "../accounting";
 import { V2_RULES } from "./rules";
@@ -32,6 +33,7 @@ export function score(g: Game) {
       1000,
       Math.round(
         480 +
+          (g.simulation.reputation - 50) * 2 +
           g.sales * 18 +
           g.simulation.loans.filter((l) => l.status === "paid").length * 35 +
           Math.min(150, assets / 20000) -
@@ -85,9 +87,15 @@ export function quoteLoan(
   const car = collateral ? g.cars.find((c) => c.id === collateral) : undefined;
   if (
     collateral &&
-    (!car || car.status !== "garage" || car.loanLien || car.auctionLien)
+    (!car ||
+      car.status !== "garage" ||
+      car.loanLien ||
+      car.auctionLien ||
+      circulationBlocked(car))
   )
-    throw Error("Garantia indisponível.");
+    throw Error(
+      "Garantia indisponível: verifique vínculos, documentação e restrições.",
+    );
   if (car && principal > Math.floor(car.market * 0.6))
     throw Error("Crédito com garantia limitado a 60% da avaliação do veículo.");
   const rateBps = V2_RULES.interestBps + (car ? -50 : 100);
@@ -311,7 +319,7 @@ export function bankAction(g: Game, a: Action, now: number) {
       postLedger(
         g,
         35_000,
-        "ME Recuperação • serviço de avaliação para NPC",
+        "ME Recuperação • serviço de avaliação para o cliente",
         now,
         "recovery",
       );
@@ -341,6 +349,10 @@ export function bankTick(g: Game, now: number) {
       if (c) {
         c.loanLien = undefined;
         c.status = "withdrawn";
+        if (c.registry) {
+          c.registry.bankHistory = `Retomado pelo ME Bank por inadimplência (${l.id})`;
+          c.registry.bankSearch = true;
+        }
         c.history.push(`Retomado pelo ME Bank por inadimplência (${l.id})`);
         const disposal = Math.floor(c.market * 0.6);
         let recovery = disposal;

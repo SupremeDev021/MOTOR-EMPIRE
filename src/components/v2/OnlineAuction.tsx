@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { RoomView } from "@/server/rooms";
 import { modelOf } from "@/game/catalog";
+import { V2_RULES } from "@/game/v2/rules";
 import { money } from "@/game/config";
 export default function OnlineAuction({
   refresh,
@@ -73,7 +74,7 @@ export default function OnlineAuction({
       <div className="auction-layout">
         <section className="panel">
           <span className="eyebrow">
-            MEMBROS REAIS DA DEMO / ATUALIZAÇÃO A CADA 2s
+            JOGADORES DA SALA / ATUALIZAÇÃO A CADA 2s
           </span>
           <h2>
             {modelOf(room.car).brand} {modelOf(room.car).name}
@@ -83,8 +84,8 @@ export default function OnlineAuction({
             alt="Ilustração do lote compartilhado"
           />
           <p>
-            Mesma sala para sessões diferentes deste servidor. NPCs não são
-            apresentados como membros online.
+            Sala compartilhada exclusivamente por jogadores conectados a este
+            servidor.
           </p>
           <h3>{room.online.length} membro(s) online</h3>
           {room.online.map((p) => (
@@ -93,9 +94,8 @@ export default function OnlineAuction({
             </p>
           ))}
           <p className="muted">
-            Protótipo compartilhado em um servidor Node/SQLite. Atualização por
-            polling, sem Supabase Realtime nesta etapa. Salas distribuídas e
-            presença entre múltiplos servidores continuam pendentes.
+            A lista mostra as sessões com presença recente nesta sala. Confira o
+            edital e os custos antes de participar.
           </p>
         </section>
         <section className="panel auction-bids">
@@ -126,8 +126,8 @@ export default function OnlineAuction({
                   onChange={(e) => setAgree(e.target.checked)}
                 />{" "}
                 Aceito caução, comissão, custos, reserva de vaga, transporte
-                automático e prorrogação de 15s nos últimos 10s (máximo 5
-                minutos).
+                automático e prorrogação até 12s nos últimos 12s (máximo 90
+                segundos por lote).
               </label>
               <button
                 className="button primary"
@@ -161,7 +161,8 @@ export default function OnlineAuction({
           {room.closed && (
             <p>
               Liquidação e devoluções registradas. Confira contrato e garagem no
-              ME Bank. Uma nova sala será aberta após 30 segundos.
+              ME Bank. Uma nova sala será aberta após{" "}
+              {V2_RULES.roomCooldownMs / 1000} segundos.
             </p>
           )}
           {error && (

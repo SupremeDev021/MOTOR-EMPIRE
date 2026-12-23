@@ -161,9 +161,9 @@ export function roomRequest(
   return store.transaction(() => {
     processRoomTick(store, now);
     const s = store.load(sid);
-    if (!s) throw Error("Sessão da demonstração expirada.");
+    if (!s) throw Error("Sessão do jogo expirada.");
     let r = latest(store);
-    if (!r || (r.closed && now - r.lot.ends > 30_000)) {
+    if (!r || (r.closed && now - r.lot.ends >= V2_RULES.roomCooldownMs)) {
       const lot = auctionFactory(randomInt(1, 2_000_000_000), now);
       lot.id = `online-${now}`;
       r = {
@@ -175,7 +175,7 @@ export function roomRequest(
         history: [
           {
             at: now,
-            text: "Sala exclusiva para membros reais desta demo. Nenhum NPC é contado como jogador online.",
+            text: "Sala compartilhada por jogadores conectados a este servidor.",
           },
         ],
       };
@@ -281,7 +281,7 @@ export function roomRequest(
         if (r.lot.ends - now <= V2_RULES.antiSnipeMs)
           r.lot.ends = Math.min(
             r.lot.opened + V2_RULES.maxAuctionMs,
-            r.lot.ends + V2_RULES.extensionMs,
+            Math.max(r.lot.ends, now + V2_RULES.extensionMs),
           );
         r.history.push({ at: now, text: `${member.name}: ${money(bid)}` });
       }

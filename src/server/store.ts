@@ -1,3 +1,4 @@
+import { publicLife } from "../game/life/engine";
 import { processRoomTick } from "./rooms";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
@@ -25,6 +26,7 @@ export type StoreResult = {
 export function gameView(g: Game) {
   return {
     ...g,
+    life: publicLife(g),
     simulation: { ...g.simulation, seed: undefined },
     bankSummary: {
       score: score(g),
@@ -42,7 +44,10 @@ export function gameView(g: Game) {
         (g.onlineReserved ?? 0) -
         debt(g),
       netProfit:
-        g.profit - g.simulation.operatingPaid - g.simulation.interestPaid,
+        g.profit -
+        g.simulation.operatingPaid -
+        g.simulation.interestPaid +
+        (g.life?.netResult ?? 0),
     },
     cars: g.cars.map(publicCar),
     auction: {
@@ -117,8 +122,7 @@ export class GameStore {
         const count = this.db
           .prepare("SELECT count(*) AS count FROM demo_sessions")
           .get() as { count: number };
-        if (count.count >= 1000)
-          throw Error("Demonstração temporariamente lotada.");
+        if (count.count >= 1000) throw Error("Jogo temporariamente lotado.");
         id = randomUUID();
         s = {
           game: createGame(
@@ -135,6 +139,7 @@ export class GameStore {
         s.game.demoTools = process.env.NODE_ENV !== "production";
         s.game.scenarioTools = process.env.MOTOR_DEMO_SCENARIOS === "1";
       }
+      s.game.scenarioTools = process.env.MOTOR_DEMO_SCENARIOS === "1";
       s.expires = now + RULES.sessionMs;
       tick(s.game, now);
       s.game.simulation.absenceDaysCharged = 0;

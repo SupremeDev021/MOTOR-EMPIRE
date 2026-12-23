@@ -1,3 +1,14 @@
+# 0.5.0 — Vida e negócios, ME Check e pregões rápidos
+
+- Trajetória persistida: seis famílias de acontecimentos, decisões com resultados predefinidos no servidor, reputação, estresse, contatos setoriais e diário. Uma ocorrência por dia econômico; sem reroll/replay financeiro.
+- Resultado das decisões integrado ao caixa/extrato e resultado líquido. Reputação afeta score/ofertas futuras; estresse altera os próximos riscos. Fases de diversificação preservam a trajetória e permanecem explicitamente planejadas.
+- Placas fictícias, consulta R$40 e relatório de tributos/multas/financiamento/restrição. Débitos reduzem valor e impedem revenda/descarte; transferência com consentimento e regularização pelo orçamento do servidor. Não libera garantia ativa do ME Bank. Migração legada sem passivos inventados.
+- Proposta exclusivamente por barra em centavos e BRL, anúncio com máscara BRL, nomes de loja normalizados e bloqueio de caracteres de controle/invisíveis.
+- Leilões de 45s, janela final até 12s e teto de 90s, próxima sala online em 5s; lances rápidos, progressão do tempo, líder e histórico com nome/valor. Lojas e personagens com nomes; jogadores conectados somente na sala compartilhada.
+- Remove rótulos demo da interface, valores provisórios e simulação de planos. Preserva identificadores internos de save/cookie. Política de retenção corrigida para 30 dias.
+- Remove potência, combustível e câmbio inventados por fórmula, aguardando dados reais verificados por versão.
+- Importador de fotos passa a exigir faixa de ano e geração/acabamento revisados; uso fora da faixa é recusado. Fotos/arte derivada ainda bloqueadas pela rede, não entregues como se fossem modelos corretos.
+
 # 0.4.0 — Carreira, objetivos e expansão empresarial
 
 - Análise do vídeo Stradale/RepasseBR com inventário de fluxos e limites da observação.

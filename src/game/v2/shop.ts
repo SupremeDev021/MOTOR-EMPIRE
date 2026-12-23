@@ -30,8 +30,12 @@ export function shopAction(g: Game, a: Action, now: number) {
       const settings = a.settings;
       if (!settings) throw Error("Configurações ausentes.");
       if (settings.name !== undefined) {
-        const name = settings.name.trim();
-        if (name.length < 2 || name.length > 40)
+        const name = settings.name.normalize("NFC").trim().replace(/ +/g, " ");
+        if (
+          Array.from(name).length < 2 ||
+          Array.from(name).length > 40 ||
+          /[\p{Cc}\p{Cf}<>]/u.test(name)
+        )
           throw Error("Nome da empresa deve ter 2–40 caracteres.");
         s.company.name = name;
       }

@@ -96,7 +96,7 @@ export default function Home() {
             [
               Gavel,
               "Sinta o último lance",
-              "Entre em leilões de demonstração com relógio do servidor e saldo reservado.",
+              "Entre em leilões do jogo com relógio do servidor e saldo reservado.",
             ],
             [
               TrendingUp,
@@ -124,7 +124,7 @@ export default function Home() {
           </h2>
           <p>
             Uma garagem de duas vagas e um mercado cheio de possibilidades. A
-            demonstração é independente e dispensa cadastro.
+            partida dispensa cadastro para começar.
           </p>
           <Link href="/jogar" className="button primary">
             Começar minha jornada <ArrowUpRight size={18} />
@@ -162,8 +162,8 @@ export default function Home() {
         <details>
           <summary>Preciso pagar para jogar?</summary>
           <p>
-            Não. A demonstração é gratuita. Os planos VIP estão em apresentação,
-            sem checkout ou cobrança ativa.
+            Não. A partida é gratuita. Os planos VIP estão em apresentação, sem
+            checkout ou cobrança ativa.
           </p>
         </details>
         <details>
@@ -176,16 +176,17 @@ export default function Home() {
         <details>
           <summary>Meu progresso é salvo?</summary>
           <p>
-            A demonstração mantém uma sessão temporária no servidor por até 24
-            horas. Reinícios e novos deploys podem apagá-la. Contas persistentes
-            e multiplayer ainda não estão habilitados.
+            Seu progresso é salvo no servidor e identificado pelo cookie deste
+            navegador. A sessão expira após 30 dias de inatividade. Limpar o
+            cookie ou perder o disco do servidor impede recuperar a partida; a
+            conta de acesso ainda não está vinculada ao progresso.
           </p>
         </details>
         <details>
           <summary>Como criar uma conta?</summary>
           <p>
             O cadastro depende da configuração do Supabase. Acesse a área de
-            conta para verificar a disponibilidade; a demonstração continua
+            conta para verificar a disponibilidade; a partida continua
             independente.
           </p>
         </details>

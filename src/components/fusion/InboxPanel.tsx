@@ -144,7 +144,7 @@ export default function InboxPanel({
         </div>
       )}
       <p className="muted">
-        Contatos NPC identificados. Silenciar remove o contador; arquivar
+        Conversas com personagens do jogo. Silenciar remove o contador; arquivar
         preserva o histórico.
       </p>
     </section>

@@ -58,7 +58,7 @@ export function CollectionPanel({ g }: { g: Game }) {
     </div>
   );
 }
-export function ExpansionsPanel() {
+export function ExpansionsPanel({ g }: { g: Game }) {
   const icons = {
     vehicle: CarFront,
     property: Home,
@@ -89,7 +89,7 @@ export function ExpansionsPanel() {
                 <span className="eyebrow">
                   {s.phase} ·{" "}
                   {s.status === "live"
-                    ? "OPERACIONAL NA DEMO"
+                    ? "DISPONÍVEL NO JOGO"
                     : "EXPANSÃO PLANEJADA"}
                 </span>
                 <h2>{s.name}</h2>
@@ -106,6 +106,33 @@ export function ExpansionsPanel() {
         })}
       </div>
       <section className="panel">
+        <h3>Uma fase prepara a seguinte.</h3>
+        <p>
+          Seu ponto de partida hoje: {g.sales} vendas, reputação{" "}
+          {g.simulation.reputation}/100 e {g.life?.decisions ?? 0} decisões de
+          vida. A trajetória não será reiniciada ao mudar de mercado.
+        </p>
+        <ol className="phase-chain">
+          <li>
+            Carros: formar capital, aprender a diagnosticar e construir
+            reputação.
+          </li>
+          <li>
+            Imóveis: usar experiência e reserva da revenda para avaliar
+            documentação, reformas e ocupação.
+          </li>
+          <li>
+            Barcos: levar a reserva e o histórico anteriores para operações com
+            custos e riscos náuticos.
+          </li>
+          <li>
+            Empresas: consolidar contratos, imóveis, funcionários e passivos em
+            aquisições.
+          </li>
+          <li>
+            Holding: administrar o patrimônio e o legado das fases anteriores.
+          </li>
+        </ol>
         <h3>Crescimento com novas decisões.</h3>
         <p>
           Imóveis exigirão reforma e gestão de ocupação. Barcos terão custo de

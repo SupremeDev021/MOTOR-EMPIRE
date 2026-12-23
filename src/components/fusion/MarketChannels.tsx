@@ -48,7 +48,7 @@ export default function MarketChannels({
       </div>
       {channel === "offers" && (
         <section className="panel">
-          <span className="eyebrow">COMPRADORES NPC / SEU ESTOQUE</span>
+          <span className="eyebrow">PROPOSTAS DE COMPRA / SEU ESTOQUE</span>
           <h2>Quem quer negociar com você.</h2>
           <p>
             Propostas reais da sua partida, com prazo e orçamento. Anunciar não
@@ -82,7 +82,7 @@ export default function MarketChannels({
               <h3>Ainda sem propostas ativas.</h3>
               <p>
                 Anuncie um veículo da garagem para receber contato de um
-                comprador NPC.
+                comprador.
               </p>
               <button
                 className="button subtle"

@@ -212,7 +212,7 @@ export default function ShopPanel({
         <div className="employee-grid">
           {Object.entries(EMPLOYEES).map(([key, e]) => (
             <article className="employee-card" key={key}>
-              <span className="eyebrow">NPC / EQUIPE</span>
+              <span className="eyebrow">MINHA EQUIPE</span>
               <h3>{e.name}</h3>
               <p>{e.benefit}</p>
               <strong>{money(e.salary)}/dia econômico</strong>

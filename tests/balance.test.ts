@@ -4,6 +4,7 @@ import { postLedger } from "../src/game/accounting";
 import { V2_RULES } from "../src/game/v2/rules";
 import { debt } from "../src/game/v2/bank";
 import { modelOf } from "../src/game/catalog";
+import { registryDebt, REGISTRY_QUERY_COST } from "../src/game/registry-record";
 const profiles = [
   "conservador",
   "agressivo",
@@ -78,7 +79,8 @@ describe("simulações reproduzíveis de balanceamento, não previsão da econom
             const candidates = g.cars.filter(
               (c) =>
                 c.status === "market" &&
-                c.price + 25000 + 5000 < g.cash &&
+                c.price + 25000 + 5000 + registryDebt(c) + REGISTRY_QUERY_COST <
+                  g.cash &&
                 (!["popular", "premium"].includes(profile) ||
                   (profile === "popular"
                     ? modelOf(c).reference < 5_000_000
@@ -94,8 +96,27 @@ describe("simulações reproduzíveis de balanceamento, não previsão da econom
                   : a.price - b.price,
               )[0];
             if (c) {
-              g = act(g, { type: "buy", carId: c.id }, now);
-              g = act(g, { type: "list", carId: c.id, amount: c.market }, now);
+              g = act(g, { type: "plate-query", carId: c.id }, now);
+              g = act(
+                g,
+                { type: "buy", carId: c.id, choice: "accept-liabilities" },
+                now,
+              );
+              if (registryDebt(g.cars.find((x) => x.id === c.id)!))
+                g = act(
+                  g,
+                  { type: "regularize-vehicle", carId: c.id, choice: "accept" },
+                  now,
+                );
+              g = act(
+                g,
+                {
+                  type: "list",
+                  carId: c.id,
+                  amount: g.cars.find((x) => x.id === c.id)!.market,
+                },
+                now,
+              );
               g = act(g, { type: "counter", carId: c.id }, now);
               const before = g.profit;
               g = act(g, { type: "sell", carId: c.id }, now);

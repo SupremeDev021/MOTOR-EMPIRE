@@ -1,3 +1,7 @@
+import { migratePresentation } from "./presentation";
+import { lifeTick, lifeAction, type LifeState } from "./life/engine";
+import { ensureRegistries, registryAction } from "./registry-service";
+import { registryBlocked } from "./registry-record";
 import {
   careerAction,
   advanceCareer,
@@ -42,6 +46,8 @@ export type Entry = {
 };
 export type Auction = AuctionV2;
 export type Game = {
+  life?: LifeState;
+  copyVersion?: 1;
   career?: CareerState;
   inbox?: Record<string, InboxState>;
   onlineReserved?: number;
@@ -92,7 +98,7 @@ export function createGame(now = Date.now(), seed = 12345): Game {
       {
         id: 1,
         at: now,
-        description: "Capital inicial • demonstração",
+        description: "Capital inicial • Motor Empire",
         amount: RULES.startingCash,
         balance: RULES.startingCash,
       },
@@ -129,18 +135,23 @@ export function tick(g: Game, now = Date.now()) {
       g.auction.ends,
       g.auction.leading,
     ].join("|");
+  migratePresentation(g);
+  ensureRegistries(g);
   const oldWins = g.wins;
   const before = stamp();
   simulationTick(g, now);
   auctionTick(g, now);
+  ensureRegistries(g);
   if (g.wins > oldWins) recordCareer(g, "auction", now, g.auction.id);
   const careerChanged = advanceCareer(g, now);
+  const lifeChanged = lifeTick(g, now);
   g.messages = g.messages.slice(0, 60);
-  if (stamp() !== before || careerChanged) g.revision++;
+  if (stamp() !== before || careerChanged || lifeChanged) g.revision++;
 }
 export type Action = {
   type: string;
   carId?: string;
+  eventId?: string;
   amount?: number;
   choice?: string;
   term?: number;
@@ -168,6 +179,8 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       (g.auction.leading && !g.auction.collected ? 1 : 0) <
     g.capacity;
   if (
+    lifeAction(g, a, now) ||
+    registryAction(g, a, now) ||
     careerAction(g, a, now) ||
     inboxAction(g, a) ||
     scenarioAction(g, a, now) ||
@@ -175,6 +188,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
     auctionAction(g, a, now)
   ) {
     advanceCareer(g, now);
+    lifeTick(g, now);
     g.revision++;
     return g;
   }
@@ -205,11 +219,11 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       if (amount! >= c!.negotiationFloor) {
         c!.price = Math.min(c!.price, amount!);
         g.messages.unshift(
-          "Marina • NPC: Fechado! Atualizei o anúncio com o preço combinado.",
+          `${c!.seller?.name ?? "Marina"}: Fechado! Atualizei o anúncio com o preço combinado.`,
         );
       } else
         g.messages.unshift(
-          `Marina • NPC: Essa proposta não atende à minha margem. Considere a procura pelo modelo e os custos antes de insistir. Não posso garantir desconto.`,
+          `${c!.seller?.name ?? "Marina"}: Essa proposta não atende à minha margem. Considere a procura pelo modelo e os custos antes de insistir. Não posso garantir desconto.`,
         );
       {
         const chat = ensureConversation(g, c!, "buy", now);
@@ -222,7 +236,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
         addMessage(
           chat,
           "npc",
-          g.messages[0].replace("Marina • NPC: ", ""),
+          g.messages[0].replace(`${c!.seller?.name ?? "Marina"}: `, ""),
           now,
         );
       }
@@ -230,6 +244,11 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
     case "buy":
       check(c?.status === "market", "Anúncio indisponível.");
       check(space(), "Garagem cheia. Inclua o espaço reservado no leilão.");
+      check(
+        !registryBlocked(c!) ||
+          (!!c!.registry?.checked && a.choice === "accept-liabilities"),
+        "Consulte a placa no ME Check e aceite os débitos vinculados antes de comprar.",
+      );
       entry(g, -(c!.price + RULES.transferFee), "Compra + transferência", now);
       {
         const chat = ensureConversation(g, c!, "buy", now);
@@ -265,7 +284,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       );
       check(
         !circulationBlocked(c!),
-        "Restrições estruturais/de segurança impedem anúncio. Diagnostique e recupere os componentes ou destine a peças.",
+        "Restrições documentais, estruturais ou de segurança impedem anúncio. Consulte o ME Check e a oficina.",
       );
       check(
         Number.isSafeInteger(amount) &&
@@ -292,14 +311,15 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       );
       c!.saleCeiling = Math.round(
         c!.market * (0.8 + (saleDemand / 100) * 0.16) +
-          g.simulation.company.marketing * 0.2,
+          g.simulation.company.marketing * 0.2 +
+          (c!.market * (g.simulation.reputation - 50)) / 2500,
       );
       c!.offer = Math.min(amount!, Math.round(c!.saleCeiling * 0.96));
       c!.offerExpires = now + 180_000;
       c!.status = "listed";
       ensureConversation(g, c!, "sell", now);
       g.messages.unshift(
-        "Rafael • NPC: Gostei do veículo! Minha proposta já está na sua garagem.",
+        "Rafael • Atendimento: Gostei do veículo! Minha proposta já está na sua garagem.",
       );
       break;
     case "counter":
@@ -331,7 +351,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
         );
       }
       g.messages.unshift(
-        "Rafael • NPC: Consigo melhorar a oferta. Esse é meu limite, já considerando o mercado.",
+        "Rafael • Atendimento: Consigo melhorar a oferta. Esse é meu limite, já considerando o mercado.",
       );
       break;
     case "unlist":
@@ -350,7 +370,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       check(!c!.loanLien && !c!.auctionLien, "Garantia impede a venda.");
       check(
         !circulationBlocked(c!),
-        "Restrição de segurança/estrutura impede concluir a venda.",
+        "Débito ou restrição de segurança/estrutura impede concluir a venda.",
       );
       check(
         !c!.offerExpires || c!.offerExpires > now,
@@ -358,7 +378,12 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       );
       {
         const fee = Math.ceil((c!.offer! * RULES.saleFee) / 100);
-        entry(g, c!.offer! - fee, "Venda para NPC (líquida de taxa)", now);
+        entry(
+          g,
+          c!.offer! - fee,
+          "Venda para o cliente (líquida de taxa)",
+          now,
+        );
         {
           const chat = ensureConversation(g, c!, "sell", now);
           addMessage(
@@ -385,14 +410,17 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
         c!.saleProceeds = c!.offer!;
         g.simulation.revenue += c!.offer!;
         c!.status = "sold";
-        c!.history.push("Transferido para Rafael • NPC");
+        c!.history.push("Transferido para Rafael");
         g.sales++;
         g.xp += 65;
       }
       break;
     case "scrap": {
       check(c?.status === "garage", "Veículo indisponível.");
-      check(!c!.loanLien && !c!.auctionLien, "Garantia impede destinação.");
+      check(
+        !c!.loanLien && !c!.auctionLien && !registryBlocked(c!),
+        "Garantia ou débito impede destinação.",
+      );
       check(
         c!.damageClass === "grande",
         "Descarte restrito a veículos de grande monta nesta etapa.",
@@ -462,6 +490,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       (c.saleProceeds ?? 0) - c.cost - c.expenses,
     );
   advanceCareer(g, now);
+  lifeTick(g, now);
   g.revision++;
   return g;
 }

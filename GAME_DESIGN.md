@@ -17,3 +17,7 @@ Cinco cenários opcionais de homologação: iniciante, endividado, lojista, leil
 Escopo e pendências em PROJECT_STATUS.md; briefing integral em docs/GAMEPLAY_V2_BRIEF.md.
 
 0.4 acrescenta nove capítulos, objetivos diários/semanais e coleção. A home aponta o próximo capítulo; emblemas conquistados são equipáveis. Presença é opcional e não cria caixa; ausência não remove conquistas ou obriga gasto real. Novos mercados (imóveis, barcos, empresas e holding) estão planejados por domínio em docs/EMPIRE_EXPANSION_PLAN.md, sem prometer rendimentos automáticos.
+
+## Direção de trajetória pessoal e empresarial — 0.5
+
+O proprietário acrescentou referência ao formato de decisões de vida de BitLife: acontecimentos com alternativas e consequências positivas/negativas, conectados ao ciclo de negócios. Motor Empire mantém identidade própria e uma só trajetória: carros → imóveis → barcos → empresas → holding, carregando patrimônio, dívidas, reputação, contatos e histórico. O núcleo automotivo já recebe decisões persistidas e efeitos no caixa/crédito/ofertas; os mercados seguintes continuam planejados. Regras e limites em docs/LIFE_SIMULATION.md.

@@ -84,7 +84,7 @@ export default function Account() {
         });
         if (error) throw error;
         setMessage(
-          "Sessão autenticada. A economia persistente ainda não está conectada ao jogo de demonstração.",
+          "Sessão autenticada. A economia persistente ainda não está conectada ao jogo.",
         );
       }
     } catch (e) {
@@ -115,10 +115,10 @@ export default function Account() {
           <h2>Cadastro ainda não habilitado</h2>
           <p>
             O operador precisa conectar o Supabase e aplicar as migrations. Você
-            já pode jogar na demonstração sem cadastro.
+            já pode jogar na partida sem cadastro.
           </p>
           <Link className="button primary" href="/jogar">
-            Jogar demonstração ↗
+            Jogar Motor Empire ↗
           </Link>
         </section>
       ) : (
@@ -127,11 +127,11 @@ export default function Account() {
             <>
               <p>Sessão ativa: {email}</p>
               <p>
-                A demonstração permanece separada da conta e do capital inicial
+                A partida permanece separada da conta e do capital inicial
                 persistente.
               </p>
               <Link className="button primary" href="/jogar">
-                Jogar demonstração
+                Jogar Motor Empire
               </Link>
               <Link className="button subtle" href="/admin">
                 Área administrativa

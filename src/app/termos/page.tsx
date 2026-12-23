@@ -3,9 +3,9 @@ export default function Terms() {
   return (
     <main className="legal">
       <Brand />
-      <h1>Termos da demonstração</h1>
+      <h1>Termos do jogo</h1>
       <p>
-        Versão 0.4 · Documento provisório para homologação, sujeito a revisão
+        Versão 0.5 · Documento provisório para homologação, sujeito a revisão
         jurídica antes do lançamento comercial.
       </p>
       <h2>Universo virtual</h2>
@@ -16,11 +16,11 @@ export default function Terms() {
       </p>
       <h2>Partida temporária</h2>
       <p>
-        A demonstração é gratuita e dispensa cadastro. A partida fica em um
-        banco local e expira após 30 dias sem acesso, prazo renovado ao jogar. O
-        mesmo cookie e arquivo são necessários para retomá-la. Exclusão de
-        dados, cookies ou do ambiente pode impedir a recuperação. Não há
-        garantia de disponibilidade ou backup da demonstração.
+        A partida é gratuita e dispensa cadastro. A partida fica em um banco
+        local e expira após 30 dias sem acesso, prazo renovado ao jogar. O mesmo
+        cookie e arquivo são necessários para retomá-la. Exclusão de dados,
+        cookies ou do ambiente pode impedir a recuperação. Não há garantia de
+        disponibilidade ou backup da partida.
       </p>
       <h2>Uso adequado</h2>
       <p>

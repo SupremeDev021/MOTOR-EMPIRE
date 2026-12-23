@@ -1,6 +1,18 @@
-# Estado do projeto — 0.4.0
+# Estado do projeto — 0.5.0
 
 Homologação V2 em 2026-12-21. O núcleo jogável foi ampliado no checkout existente; o briefing completo de 22 seções **continua parcialmente implementado**. Requisitos preservados em `docs/GAMEPLAY_V2_BRIEF.md`.
+
+## Atualização 0.5
+
+Disponível no checkout: Minha trajetória (seis famílias de situações, sorteio privado imutável, escolhas únicas, caixa/reputação/estresse e diário), ME Check (placas fictícias, débitos, desvalorização, consentimento e quitação), proposta só por slider, anúncios BRL, validação Unicode de nomes de loja, pregões de 45s/teto90s/janela12s e lances rápidos. Rótulos demo e preços provisórios de planos removidos. Personagens recebem nomes, sem fingir presença real; sala online mantém somente sessões conectadas. Saves antigos recebem registros limpos, preservam patrimônio e identificadores.
+
+Reputação integra banco e novas ofertas; resultado de decisões integra resultado líquido. Rede de contatos setoriais e mapa conectam as próximas fases ao mesmo histórico; ainda não existe compra de imóveis, barcos ou empresas. Escopo e limites de vida em docs/LIFE_SIMULATION.md.
+
+Fotos exatas e transformação em arte continuam bloqueadas: Commons HTTP403 e nenhuma permissão customizada aplicada na rede Cloud. Manifesto permanece vazio; importação agora exige geração/acabamento e anos revisados e a UI não usa foto fora da faixa. Não afirmar catálogo fotográfico concluído. Potência, combustível e câmbio inventados por fórmula foram retirados, aguardando especificação verificada por versão.
+
+Persistência autenticada Supabase, multiplayer distribuído, P2P, cobrança e revisão comercial continuam pendentes. A retirada de rótulos não modifica esses limites.
+
+Validação 0.5: **130 testes de regras e 34 testes Playwright de produção aprovados**, tipos, lint e build. Smoke da3000 com compra/placa/decisão, ledger conservado, cenários desativados e backup local do progresso. Evidências e limites em TESTING.md.
 
 ## Carreira e expansão — 0.4
 

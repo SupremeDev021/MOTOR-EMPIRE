@@ -116,7 +116,7 @@ export function chapters(g: Game) {
     {
       id: "first-sale",
       title: "Seu primeiro cliente",
-      description: "Conclua uma venda para um comprador NPC.",
+      description: "Conclua uma venda para um comprador.",
       value: g.sales,
       target: 1,
       xp: 50,

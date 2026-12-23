@@ -53,3 +53,12 @@ Antes de alterar o projeto, leia README.md, PROJECT_STATUS.md, ROADMAP.md, CHANG
 - Recompensas de carreira são XP e créditos cosméticos sem conversão para caixa/limite bancário. Resgate único e premiação concluída preservados após virada do período.
 - Coleção deriva de ativos adquiridos, inclusive já vendidos. Não apagar esse histórico para liberar memória.
 - Sessões renovam 30 dias apenas em request do usuário, não no worker. Não migrar capital demo para contas reais. Vídeo/quadros de referência ficam privados em .data/, nunca em public/ ou Git.
+
+## Vida, placas e pregões — 0.5
+
+- Ler docs/LIFE_SIMULATION.md. Vida usa o mesmo Game/ledger, resultado separado em life.netResult e incluído no resultado líquido. Não somar novamente ao saldo, lucro de veículos ou operatingPaid.
+- Evento fixa risco na criação, omite roll na projeção pública e valida eventId/opção no servidor. Limite de um novo evento por dia econômico após primeira compra. Sempre preservar opção sem desembolso, contatos e contadores. Sem reroll por refresh, sem repetir crédito por replay.
+- ME Check usa placa fictícia válida por ativo, consulta única paga e passivos criados antes da compra. Nunca inventar passivos na migração de ativos legados. Regularização não remove gravames de empréstimo/penhor nem origem/sinistro. Não expor débitos não consultados pela API.
+- Propostas exclusivamente por range em centavos inteiros; não reintroduzir campo livre. Fotos exigem faixa de ano/acabamento revisados e atribuição; a falta de fonte não autoriza rotular imagem genérica como modelo correto.
+- Pregões:45s, anti-snipe até12s, máximo90s. Incrementos rápidos validados no servidor e reserva pelo custo total. Lojas/personagens têm nomes, mas não são jogadores online; manter distinção da sala compartilhada.
+- Interface sem demo não equivale a produção autenticada. IDs internos de cookie/banco preservam saves; não renomear/apagar sem migração explícita.

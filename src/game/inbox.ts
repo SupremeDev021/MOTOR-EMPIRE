@@ -26,7 +26,7 @@ export function inboxThreads(g: Game): InboxThread[] {
       id: `chat:${chat.id}`,
       name:
         chat.direction === "buy" ? (c.seller?.name ?? "Vendedor") : "Rafael",
-      subtitle: `NPC · ${m.brand} ${m.name}`,
+      subtitle: `${m.brand} ${m.name}`,
       text: last.text,
       at: last.at,
       token: `${last.id}:${last.at}`,
@@ -48,6 +48,16 @@ export function inboxThreads(g: Game): InboxThread[] {
     token: `${g.career?.awards.length ?? 0}:${pending.length}`,
     target: "Carreira",
   });
+  if (g.life?.pending || g.life?.history.length)
+    raw.push({
+      id: "life",
+      name: "Sua trajetória",
+      subtitle: "Vida e negócios",
+      text: g.life.pending?.title ?? g.life.history[0].title,
+      at: g.life.pending?.at ?? g.life.history[0].at,
+      token: g.life.pending?.id ?? `resolved:${g.life.history[0].id}`,
+      target: "Minha trajetória",
+    });
   const bank = g.ledger.find((e) => /ME Bank|empresariais/.test(e.description));
   const message = g.simulation.bankMessages[0];
   raw.push({

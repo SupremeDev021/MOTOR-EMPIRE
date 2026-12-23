@@ -2,6 +2,9 @@ import type { Component, WorkshopJob } from "./v2/types";
 import realModels from "./real-models.json";
 import photos from "./photos.json";
 export type PhotoCredit = {
+  yearFrom: number;
+  yearTo: number;
+  variant: string;
   image: string;
   author: string;
   license: string;
@@ -17,10 +20,10 @@ export type Model = {
   name: string;
   category: string;
   reference: number;
-  power: number;
+  power?: number;
   rarity: string;
-  fuel: string;
-  transmission: string;
+  fuel?: string;
+  transmission?: string;
   image: string;
   photo?: PhotoCredit;
   yearFrom: number;
@@ -28,19 +31,17 @@ export type Model = {
 };
 export const catalog: Model[] = realModels.map((model, i) => ({
   ...model,
-  power: 75 + (i % 10) * 40 + Math.floor(i / 10) * 3,
   rarity:
     model.category === "Superesportivo"
       ? "Raro"
       : model.category === "Esportivo"
         ? "Incomum"
         : "Comum",
-  fuel: i % 3 === 0 ? "Flex" : "Gasolina",
-  transmission: i % 10 > 3 ? "Automático" : "Manual",
   image: credits[model.id]?.image || `/cars/${i % 3}.svg`,
   photo: credits[model.id],
 }));
 export type Car = {
+  registry?: import("./registry-record").VehicleRegistry;
   id: string;
   modelId: string;
   year: number;
@@ -125,9 +126,23 @@ export function makeCar(index: number, id: string): Car {
     status: "market",
     history: [
       "Identidade virtual emitida",
-      "Vistoria NPC: documentação regular",
+      "Vistoria de cadastro: documentação regular",
     ],
   };
 }
-export const modelOf = (car: Pick<Car, "modelId">) =>
-  catalog.find((m) => m.id === car.modelId)!;
+export const modelOf = (
+  car: Pick<Car, "modelId"> & Partial<Pick<Car, "year">>,
+) => {
+  const model = catalog.find((m) => m.id === car.modelId)!;
+  if (
+    model.photo &&
+    car.year !== undefined &&
+    (car.year < model.photo.yearFrom || car.year > model.photo.yearTo)
+  )
+    return {
+      ...model,
+      photo: undefined,
+      image: `/cars/${catalog.indexOf(model) % 3}.svg`,
+    };
+  return model;
+};

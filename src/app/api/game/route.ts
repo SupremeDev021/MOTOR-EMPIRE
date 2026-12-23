@@ -9,6 +9,9 @@ const schema = z
   .object({
     type: z.enum([
       "favorite",
+      "life-choice",
+      "plate-query",
+      "regularize-vehicle",
       "career-checkin",
       "career-claim",
       "career-cosmetic",
@@ -54,6 +57,11 @@ const schema = z
       "leave-auction",
     ]),
     carId: z.string().max(50).optional(),
+    eventId: z
+      .string()
+      .regex(/^life-[1-9]\d*$/)
+      .max(50)
+      .optional(),
     amount: z.number().int().positive().max(1e12).optional(),
     choice: z.string().max(180).optional(),
     inboxMode: z.enum(["read", "archive", "unarchive", "mute"]).optional(),

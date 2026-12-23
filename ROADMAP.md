@@ -21,3 +21,7 @@ Interface 0.3 concluída na demo: classificados lista/grade, temas, caixa de men
 ## Caminho de expansão do império
 
 0.4 implementa carreira, objetivos pessoais recorrentes, coleção e emblemas. Próximas entregas: fundação autenticada e automotivo avançado (clientes, trocas, consignação e pós-venda); fase 2 imóveis/casas; fase 3 barcos; fase 4 empresas; fase 5 holding. Eventos públicos dependem de contas reais e antiabuso. Critérios de entrega e regras completas em docs/EMPIRE_EXPANSION_PLAN.md. Categorias futuras permanecem fechadas na UI.
+
+## Trajetória interligada
+
+Base 0.5: decisões de vida e negócios, reputação/estresse/diário e relações setoriais integradas à economia automotiva. Próximos módulos devem usar esse mesmo personagem, carteira, score, passivos, histórico e relações: carros → imóveis → barcos → empresas → holding. A implementação de cada mercado segue a homologação de persistência e balanceamento; não há desbloqueio comercial automático nesta versão.
