@@ -4,7 +4,7 @@ export default function Privacy() {
     <main className="legal">
       <Brand />
       <h1>Privacidade do jogo</h1>
-      <p>Versão 0.5 · Documento provisório para homologação.</p>
+      <p>Versão 0.6 · Documento provisório para homologação.</p>
       <h2>Dados tratados</h2>
       <p>
         A partida usa um cookie essencial, HttpOnly e SameSite Strict, para

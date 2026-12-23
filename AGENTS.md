@@ -62,3 +62,11 @@ Antes de alterar o projeto, leia README.md, PROJECT_STATUS.md, ROADMAP.md, CHANG
 - Propostas exclusivamente por range em centavos inteiros; não reintroduzir campo livre. Fotos exigem faixa de ano/acabamento revisados e atribuição; a falta de fonte não autoriza rotular imagem genérica como modelo correto.
 - Pregões:45s, anti-snipe até12s, máximo90s. Incrementos rápidos validados no servidor e reserva pelo custo total. Lojas/personagens têm nomes, mas não são jogadores online; manter distinção da sala compartilhada.
 - Interface sem demo não equivale a produção autenticada. IDs internos de cookie/banco preservam saves; não renomear/apagar sem migração explícita.
+
+## Experiência e prontidão — 0.6
+
+- Ler docs/DESIGN_SYSTEM.md e docs/LAUNCH_READINESS.md. Estilos novos em experience.css, importados depois do legado; preservar o contraste dos dois temas e os limites de tela móvel.
+- Navegação é definida em components/experience/navigation.ts; hashes preservam a área e histórico, nunca dados financeiros. Busca é local e abre as mesmas telas/detalhes, sem escrita econômica.
+- TodayPanel deriva pendências reais, usa relógio recebido por prop para validade de ofertas e inclui parcelas devidas. Não criar tarefa/dívida por apresentação; não exibir tudo resolvido se há vencimentos.
+- Modais focam apenas elementos visíveis. Contadores não devem alterar o nome acessível básico de um botão de navegação; descrição complementar pode informar pendências.
+- Health não cria sessão nem expõe dados. audit:launch só lê e relata; código2 é bloqueio esperado, não autorização para aplicar migrations, publicar ou cobrar. Um HTTP200 de health não é atestado de prontidão comercial.

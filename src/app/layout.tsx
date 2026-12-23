@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./experience.css";
 import PWA from "@/components/PWA";
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   },
 };
 export const viewport: Viewport = {
-  themeColor: "#0b1010",
+  themeColor: "#0e141f",
   width: "device-width",
   initialScale: 1,
 };

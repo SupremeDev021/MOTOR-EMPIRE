@@ -1,6 +1,6 @@
 # Motor Empire · Supreme Tech
 
-Simulador automotivo empresarial em português. Versão **0.5.0, validação jogável**, com dinheiro exclusivamente virtual. O escopo completo V2 permanece em [docs/GAMEPLAY_V2_BRIEF.md](docs/GAMEPLAY_V2_BRIEF.md); esta entrega implementa o núcleo, não todos os módulos comerciais do briefing.
+Simulador automotivo empresarial em português. Versão **0.6.0, validação jogável**, com dinheiro exclusivamente virtual. O escopo completo V2 permanece em [docs/GAMEPLAY_V2_BRIEF.md](docs/GAMEPLAY_V2_BRIEF.md); esta entrega implementa o núcleo, não todos os módulos comerciais do briefing.
 
 ## Executar
 
@@ -52,3 +52,9 @@ A área **Minha trajetória** conecta acontecimentos de vida/negócios ao caixa,
 ME Check consulta placas fictícias com tributos, multas, financiamento anterior e restrições bancárias que desvalorizam o ativo e bloqueiam revenda. Consulta R$40 uma vez por veículo/partida; regularização exige consentimento, saldo e ativo próprio sem garantia. Propostas somente por slider, centavos inteiros e BRL. Pregões de 45s, janela final de 12s e teto 90s (próxima sala online em 5s), com incrementos rápidos e lojas/personagens identificados no regulamento. Sala online separada usa presença real do servidor.
 
 Interface sem rótulos de demonstração; preços provisórios/seletores de plano removidos. Fotos exatas ainda bloqueadas pela política de rede; importador exige geração/acabamento e anos revisados e recusa usar fotografia fora da faixa da instância. O progresso anterior é preservado, sem inventar novas dívidas em veículos legados. Cobranças não foram habilitadas.
+
+## Redesenho e publicação — 0.6
+
+Visual unificado em temas claro/escuro, menu por operação/jornada, busca rápida (Ctrl/⌘K), URLs de seção e agenda do negócio. Relatório de publicação em [docs/LAUNCH_READINESS.md](docs/LAUNCH_READINESS.md) e padrões de interface em [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
+
+`GET /api/health` verifica saúde local sem criar sessão. `npm run audit:launch -- --network` produz relatório sem segredos; retorna2 enquanto houver bloqueios e não aplica configurações. A versão permanece de validação controlada: faltam vínculo conta/progresso, integração/validação do banco hospedado, infraestrutura permanente e obrigações operacionais descritas no relatório. Planos e pagamentos continuam posteriores à validação gratuita.

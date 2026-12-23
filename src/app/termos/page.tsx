@@ -5,7 +5,7 @@ export default function Terms() {
       <Brand />
       <h1>Termos do jogo</h1>
       <p>
-        Versão 0.5 · Documento provisório para homologação, sujeito a revisão
+        Versão 0.6 · Documento provisório para homologação, sujeito a revisão
         jurídica antes do lançamento comercial.
       </p>
       <h2>Universo virtual</h2>

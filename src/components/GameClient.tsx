@@ -1,4 +1,12 @@
 "use client";
+import CommandSearch from "./experience/CommandSearch";
+import TodayPanel from "./experience/TodayPanel";
+import {
+  NAVIGATION,
+  NAV_GROUPS,
+  tabs,
+  tabFromHash,
+} from "./experience/navigation";
 import LifePanel from "./life/LifePanel";
 import { COSMETICS } from "@/game/career/engine";
 import CareerPanel, { CareerPrompt, EventsPanel } from "./career/CareerPanel";
@@ -11,36 +19,24 @@ import { DEMO_SCENARIOS } from "@/game/v2/scenario-labels";
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState, useCallback } from "react";
 import {
-  Flag,
-  CalendarDays,
-  Layers,
-  Compass,
   MessageCircle,
   Sun,
   Moon,
   LayoutGrid,
   List,
-  LayoutDashboard,
-  Store,
-  Gavel,
   CarFront,
-  Wrench,
-  Trophy,
-  Wallet,
   Target,
   Crown,
   ArrowUpRight,
   Search,
   Heart,
   X,
-  ArrowDownLeft,
   Plus,
   Check,
   ChevronRight,
   Menu,
   Bell,
   TrendingUp,
-  Building2,
   SlidersHorizontal,
   LoaderCircle,
   BookOpen,
@@ -60,26 +56,6 @@ import NegotiationChat, { conversationKey } from "./NegotiationChat";
 import { Game, Action } from "@/game/engine";
 import { Car, catalog, modelOf } from "@/game/catalog";
 import { money, level, title, RULES, PLANS } from "@/game/config";
-const tabs = [
-  ["Visão geral", LayoutDashboard],
-  ["Marketplace", Store],
-  ["Carreira", Flag],
-  ["Minha trajetória", BookOpen],
-  ["Eventos", CalendarDays],
-  ["Coleção", Layers],
-  ["Expansões", Compass],
-  ["Mensagens", MessageCircle],
-  ["Repasses", ArrowDownLeft],
-  ["Leilões", Gavel],
-  ["Minha garagem", CarFront],
-  ["Oficina", Wrench],
-  ["ME Check", Search],
-  ["Minha loja", Building2],
-  ["Missões", Target],
-  ["Conquistas", Trophy],
-  ["Financeiro", Wallet],
-  ["Clube VIP", Crown],
-] as const;
 const tutorial = [
   "Boas-vindas! Você recebeu R$ 30.000 virtuais e duas vagas. Consulte a placa, planeje os custos e construa sua loja.",
   "No Marketplace, pesquise um Fiat Uno. Compare preço, Tabela ME e despesas antes de agir.",
@@ -89,6 +65,7 @@ const tutorial = [
   "Anuncie seu carro, receba uma proposta e faça uma contraproposta. A venda desconta 3% de taxa. Confira o lucro no Financeiro.",
 ];
 export default function GameClient() {
+  const [commandOpen, setCommandOpen] = useState(false);
   const [theme, setTheme] = useState("dark");
   const [layout, setLayout] = useState("auto");
   const [channel, setChannel] = useState("sale");
@@ -156,6 +133,45 @@ export default function GameClient() {
     }, 3000);
     return () => clearInterval(i);
   }, [refresh]);
+  useEffect(() => {
+    function route() {
+      setTab(tabFromHash(window.location.hash));
+      setMobile(false);
+      setSelected(null);
+      setChatOpen(false);
+    }
+    route();
+    window.addEventListener("hashchange", route);
+    return () => window.removeEventListener("hashchange", route);
+  }, []);
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.key.toLowerCase() === "k" &&
+        !selected
+      ) {
+        e.preventDefault();
+        setCommandOpen((v) => !v);
+      }
+      if (e.key === "Escape") setMobile(false);
+    }
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [selected]);
+  useEffect(() => {
+    if (!mobile) return;
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = old;
+    };
+  }, [mobile]);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 6500);
+    return () => clearTimeout(timer);
+  }, [notice]);
   async function run(a: Action) {
     if (!g || busy) return false;
     setBusy(true);
@@ -192,7 +208,31 @@ export default function GameClient() {
               ? "Recompensa resgatada: XP e créditos de estilo."
               : ["career-cosmetic", "career-equip"].includes(a.type)
                 ? "Emblema atualizado na sua carreira."
-                : "Operação concluída. Seu patrimônio foi atualizado.",
+                : ((
+                    {
+                      buy: "Veículo comprado. As chaves já estão na sua garagem.",
+                      list: "Anúncio publicado. Confira a proposta recebida.",
+                      sell: "Venda concluída. O recebimento já está no extrato.",
+                      "plate-query":
+                        "Consulta concluída. Seu relatório está disponível.",
+                      "regularize-vehicle":
+                        "Documentação regularizada. O custo foi registrado no veículo.",
+                      "life-choice":
+                        "Decisão registrada. Veja a consequência no seu diário.",
+                      "shop-settings": "Configurações da loja salvas.",
+                      "credit-review":
+                        "Análise concluída. Confira as condições do crédito.",
+                      "take-loan":
+                        "Contrato criado. Consulte parcelas e vencimentos.",
+                      "auction-join":
+                        "Participação habilitada. Defina seu limite de lance.",
+                      bid: "Lance registrado. Acompanhe a disputa.",
+                      diagnose:
+                        "Diagnóstico contratado. Acompanhe o prazo na oficina.",
+                      "repair-components":
+                        "Reparo contratado. O serviço está em andamento.",
+                    } as Record<string, string>
+                  )[a.type] ?? "Ação concluída. Seus dados foram salvos."),
       );
       return true;
     } catch (e) {
@@ -204,13 +244,19 @@ export default function GameClient() {
     }
   }
   function go(t: string) {
-    requestAnimationFrame(() =>
-      window.scrollTo({ top: 0, behavior: "instant" }),
-    );
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      document
+        .getElementById("game-page-title")
+        ?.focus({ preventScroll: true });
+    });
     setChatOpen(false);
     setChatId(null);
     setError("");
     setTab(t);
+    const destination = NAVIGATION.find((n) => n.label === t);
+    if (destination && window.location.hash !== `#${destination.slug}`)
+      window.history.pushState(null, "", `#${destination.slug}`);
     setMobile(false);
     setPage(0);
     setSelected(null);
@@ -382,45 +428,101 @@ export default function GameClient() {
   }
   return (
     <div
-      className={`game-shell fusion-shell theme-${theme}`}
+      className={`game-shell fusion-shell experience-shell theme-${theme}`}
       data-theme={theme}
       data-section={tab}
     >
-      <aside className={`sidebar ${mobile ? "mobile-open" : ""}`}>
+      <a
+        className="skip-link"
+        href="#game-main-content"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("game-main-content")?.focus();
+        }}
+      >
+        Ir para o conteúdo
+      </a>
+      {mobile && (
+        <button
+          className="menu-scrim"
+          aria-label="Fechar área de navegação"
+          onClick={() => setMobile(false)}
+        />
+      )}
+      <aside
+        aria-label="Menu principal"
+        className={`sidebar ${mobile ? "mobile-open" : ""}`}
+      >
         <Brand />
-        <div className="workspace-label">SEU IMPÉRIO</div>
-        <nav>
-          {tabs.map(([label, Icon]) => (
-            <button
-              key={label}
-              onClick={() => go(label)}
-              className={tab === label ? "active" : ""}
-            >
-              <Icon size={18} />
-              {label === "Financeiro" ? "ME Bank" : label}
-              {label === "Mensagens" &&
-                inboxThreads(g).some(
-                  (t) => t.unread && !t.muted && !t.archived,
-                ) && <i className="live-dot" />}
-              {label === "Leilões" && !g.auction.closed && (
-                <i className="live-dot" />
-              )}
-            </button>
+        <button
+          className="sidebar-close icon-button"
+          aria-label="Fechar menu"
+          onClick={() => setMobile(false)}
+        >
+          <X size={20} />
+        </button>
+        <button
+          className="nav-search"
+          onClick={() => {
+            setMobile(false);
+            setCommandOpen(true);
+          }}
+        >
+          <Search size={17} />
+          <span>Buscar no império</span>
+          <kbd>⌘ K</kbd>
+        </button>
+        <nav aria-label="Áreas do jogo">
+          {NAV_GROUPS.map((group) => (
+            <div className="nav-group" key={group}>
+              <span className="nav-group-label">{group}</span>
+              {NAVIGATION.filter((n) => n.group === group).map((n) => {
+                const Icon = n.icon;
+                return (
+                  <button
+                    key={n.slug}
+                    aria-label={n.label === "Financeiro" ? "ME Bank" : n.label}
+                    aria-description={
+                      n.label === "Minha trajetória" && g.life?.pending
+                        ? "Uma decisão aguarda sua escolha"
+                        : undefined
+                    }
+                    onClick={() => go(n.label)}
+                    className={tab === n.label ? "active" : ""}
+                    aria-current={tab === n.label ? "page" : undefined}
+                  >
+                    <Icon size={18} />
+                    <span>
+                      {n.label === "Financeiro" ? "ME Bank" : n.label}
+                    </span>
+                    {n.label === "Mensagens" &&
+                      inboxThreads(g).some(
+                        (t) => t.unread && !t.muted && !t.archived,
+                      ) && <i className="live-dot" />}
+                    {n.label === "Minha trajetória" && g.life?.pending && (
+                      <span className="nav-count">1</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="club-promo">
-            <Crown size={21} />
-            <strong>Um novo nível de estilo.</strong>
-            <p>Conheça o Clube VIP.</p>
-            <button onClick={() => go("Clube VIP")}>
-              Explorar planos <ArrowUpRight size={15} />
-            </button>
-          </div>
-          <button className="profile" onClick={() => setStep(0)}>
+          <button
+            className="sidebar-notifications"
+            onClick={() => {
+              go("Visão geral");
+              setShowNews(true);
+            }}
+          >
+            <Bell size={16} />
+            Notificações
+          </button>
+          <button className="profile" onClick={() => go("Minha loja")}>
             <span className="avatar">ME</span>
             <span>
-              Minha empresa
+              {g.simulation.company.name}
               <small>
                 {COSMETICS.find((c) => c.id === g.career?.equipped)?.name ??
                   title(g.xp)}
@@ -434,7 +536,8 @@ export default function GameClient() {
         <header className="game-topbar">
           <button
             className="mobile-menu icon-button"
-            aria-label="Abrir menu"
+            aria-label={mobile ? "Fechar menu de navegação" : "Abrir menu"}
+            aria-expanded={mobile}
             onClick={() => setMobile(!mobile)}
           >
             <Menu />
@@ -443,6 +546,15 @@ export default function GameClient() {
             Meu império <ChevronRight size={13} />
             <span>{tab}</span>
           </div>
+          <button
+            className="topbar-search"
+            aria-label="Abrir busca rápida"
+            onClick={() => setCommandOpen(true)}
+          >
+            <Search size={18} />
+            <span>Buscar no império</span>
+            <kbd>⌘ K</kbd>
+          </button>
           <div className="topbar-right">
             <button
               className="icon-button theme-toggle"
@@ -471,9 +583,6 @@ export default function GameClient() {
                 }
               </b>
             </button>
-            <span className="demo-badge">
-              <i /> MOTOR EMPIRE
-            </span>
             <span className="balance">
               <small>SALDO DISPONÍVEL</small>
               {money(g.cash)}
@@ -489,7 +598,7 @@ export default function GameClient() {
             <span className="avatar small">ME</span>
           </div>
         </header>
-        <main className="game-content">
+        <main className="game-content" id="game-main-content" tabIndex={-1}>
           <div className="page-heading">
             <div>
               <span className="eyebrow">
@@ -500,20 +609,14 @@ export default function GameClient() {
                     ? "SEU PRÓXIMO CAPÍTULO"
                     : "CENTRAL DO JOGADOR"}
               </span>
-              <h1>
+              <h1 id="game-page-title" tabIndex={-1}>
                 {tab === "Visão geral"
                   ? "Seu império começa aqui."
                   : tab === "Financeiro"
                     ? "ME Bank"
                     : tab}
               </h1>
-              <p>
-                {tab === "Marketplace"
-                  ? "Grandes negócios não esperam. Encontre o seu próximo movimento."
-                  : tab === "Visão geral"
-                    ? "O mercado está aberto. Qual será o seu próximo movimento?"
-                    : "Cada decisão faz parte da sua história."}
-              </p>
+              <p>{NAVIGATION.find((n) => n.label === tab)?.description}</p>
             </div>
             <button
               className="button subtle compact"
@@ -522,14 +625,11 @@ export default function GameClient() {
               <BookOpen size={16} /> Como jogar
             </button>
           </div>
-          <div className="demo-note">
-            Seu império automotivo · dinheiro virtual · personagens do jogo.{" "}
-            <Link href="/">Sobre o jogo ↗</Link>
-          </div>
-          {(error || notice) && (
+          {!car && !commandOpen && (error || notice) && (
             <div
               className={`toast ${error ? "error" : ""}`}
               role={error ? "alert" : "status"}
+              aria-live={error ? "assertive" : "polite"}
             >
               {error || notice}
               <button
@@ -578,8 +678,6 @@ export default function GameClient() {
                   )}
                 </section>
               )}
-              <LifePanel g={g} busy={busy} run={run} compact navigate={go} />
-              <CareerPrompt g={g} navigate={go} />
               <div className="stats-grid">
                 {[
                   [
@@ -617,6 +715,11 @@ export default function GameClient() {
                     <small>{caption}</small>
                   </div>
                 ))}
+              </div>
+              <TodayPanel game={g} navigate={go} now={now || g.started} />
+              <div className="dashboard-progress">
+                <CareerPrompt g={g} navigate={go} />
+                <LifePanel g={g} busy={busy} run={run} compact navigate={go} />
               </div>
               <section className="dashboard-banner">
                 <div>
@@ -1080,7 +1183,7 @@ export default function GameClient() {
           )}
           <div className="game-footer">
             <span>SUPREME TECH © {new Date().getFullYear()}</span>
-            <span>ME / 0.5 · SOMENTE MOEDA VIRTUAL</span>
+            <span>ME / 0.6 · SOMENTE MOEDA VIRTUAL</span>
             <Link href="/creditos">Créditos das imagens</Link>
             <Link href="/privacidade">Privacidade</Link>
           </div>
@@ -1114,6 +1217,18 @@ export default function GameClient() {
             </button>
           ))}
       </nav>
+      {commandOpen && (
+        <CommandSearch
+          game={g}
+          onNavigate={go}
+          onClose={() => setCommandOpen(false)}
+          onCar={(c) => {
+            setCommandOpen(false);
+            go(c.status === "market" ? "Marketplace" : "Minha garagem");
+            open(c);
+          }}
+        />
+      )}
       {car && (
         <Modal
           label={chatOpen ? "Negociação do veículo" : "Detalhes do veículo"}
@@ -1165,6 +1280,14 @@ export default function GameClient() {
                 <img src={modelOf(car).image} alt={modelOf(car).name} />
               </div>
               <div className="modal-content">
+                {(error || notice) && (
+                  <p
+                    className={`modal-feedback ${error ? "error" : ""}`}
+                    role={error ? "alert" : "status"}
+                  >
+                    {error || notice}
+                  </p>
+                )}
                 <span className="eyebrow">
                   {car.origin} / IDENTIDADE {car.id}
                 </span>

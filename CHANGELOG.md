@@ -1,3 +1,12 @@
+# 0.6.0 — Redesenho e experiência do jogador
+
+- Linguagem visual compartilhada em jogo, entrada e conta: azul escuro, superfícies neutras, temas próprios, tipografia legível, foco visível e controles de toque.
+- Navegação em quatro grupos, busca global de áreas/modelos/placas com Ctrl/⌘K, menu móvel e URLs por seção com recarga/Voltar/Avançar.
+- Início com indicadores e agenda real de contas/parcelas, decisões, ofertas válidas e serviços. Resumo compacto da trajetória e acesso ao diário completo.
+- Melhorias em catálogo, negociação, oficina, loja, banco, carreira e leilões; correção de overflow dos planos no celular.
+- Mensagens de conclusão específicas e foco de modal restrito a controles visíveis. Economia, consentimentos, ledger e validações do servidor preservados.
+- Endpoint de saúde sem sessão e preflight somente leitura. Relatório de bloqueios para publicação em docs/LAUNCH_READINESS.md; nenhum pagamento/deploy comercial ativado.
+
 # 0.5.0 — Vida e negócios, ME Check e pregões rápidos
 
 - Trajetória persistida: seis famílias de acontecimentos, decisões com resultados predefinidos no servidor, reputação, estresse, contatos setoriais e diário. Uma ocorrência por dia econômico; sem reroll/replay financeiro.

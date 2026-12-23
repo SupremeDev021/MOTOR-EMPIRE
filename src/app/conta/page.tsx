@@ -100,7 +100,7 @@ export default function Account() {
   return (
     <main className="legal">
       <Brand />
-      <span className="eyebrow">SUA CONTA / SUPABASE AUTH</span>
+      <span className="eyebrow">SUA CONTA / MOTOR EMPIRE</span>
       <h1>
         {mode === "signup"
           ? "Comece sua história."
@@ -114,8 +114,8 @@ export default function Account() {
         <section className="panel">
           <h2>Cadastro ainda não habilitado</h2>
           <p>
-            O operador precisa conectar o Supabase e aplicar as migrations. Você
-            já pode jogar na partida sem cadastro.
+            O cadastro está indisponível no momento. Você pode continuar na
+            partida deste navegador, sem criar uma conta.
           </p>
           <Link className="button primary" href="/jogar">
             Jogar Motor Empire ↗
@@ -127,8 +127,8 @@ export default function Account() {
             <>
               <p>Sessão ativa: {email}</p>
               <p>
-                A partida permanece separada da conta e do capital inicial
-                persistente.
+                Sua conta de acesso ainda não recupera o progresso da partida.
+                Para continuar, use o mesmo navegador.
               </p>
               <Link className="button primary" href="/jogar">
                 Jogar Motor Empire

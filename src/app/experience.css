@@ -1,0 +1,1800 @@
+/* Motor Empire 0.6 — shared visual language, independent of financial rules. */
+:root {
+  --bg: #0e141f;
+  --panel: #151e2c;
+  --panel2: #1c2737;
+  --line: #2a374a;
+  --text: #f2f5fb;
+  --muted: #a1afc4;
+  --green: #b9ed75;
+  --emerald: #77d9bf;
+  --gold: #edc17e;
+}
+body {
+  font-family:
+    Inter,
+    ui-sans-serif,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  background: var(--bg);
+  color: var(--text);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button,
+a,
+input,
+select,
+textarea,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 4px;
+}
+button {
+  touch-action: manipulation;
+}
+input,
+select,
+textarea {
+  min-height: 44px;
+  border-radius: 10px;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  min-height: 18px;
+  accent-color: var(--green);
+}
+input[type="range"] {
+  accent-color: var(--green);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+.button {
+  min-height: 44px;
+  padding: 11px 17px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
+}
+.button.primary {
+  color: #182410;
+  background: var(--green);
+  border: 1px solid transparent;
+  box-shadow: 0 3px 8px #00000014;
+}
+.button.primary:hover:not(:disabled) {
+  background: #c9f596;
+  transform: translateY(-1px);
+}
+.button.subtle {
+  background: var(--panel2);
+  color: var(--text);
+  border-color: var(--line);
+}
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+  transform: none;
+}
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.icon-button {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 10px;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-button:hover {
+  background: var(--panel2);
+  color: var(--text);
+}
+.skip-link {
+  position: fixed;
+  left: 18px;
+  top: -100px;
+  z-index: 150;
+  padding: 10px 16px;
+  background: var(--green);
+  color: #182410;
+  border-radius: 10px;
+}
+.skip-link:focus {
+  top: 15px;
+}
+.experience-shell {
+  --bg: #0e141f;
+  --panel: #151e2c;
+  --panel2: #1c2737;
+  --line: #2a374a;
+  --text: #f2f5fb;
+  --muted: #a1afc4;
+  --green: #b9ed75;
+  --emerald: #77d9bf;
+  --gold: #edc17e;
+  background: var(--bg);
+  color: var(--text);
+}
+.experience-shell.theme-light {
+  --bg: #f2f5fa;
+  --panel: #fff;
+  --panel2: #edf2f8;
+  --line: #d8e0eb;
+  --text: #1c2a40;
+  --muted: #5c6d85;
+  --green: #aee969;
+  --emerald: #146e60;
+  --gold: #8e601c;
+  background: var(--bg);
+}
+.experience-shell .sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 248px;
+  padding: 25px 15px 14px;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  z-index: 60;
+}
+.experience-shell .sidebar > .brand {
+  margin: 0 9px 24px;
+  flex-shrink: 0;
+}
+.experience-shell .brand {
+  color: var(--text);
+}
+.experience-shell .brand-symbol {
+  background: var(--green);
+  color: #26371c;
+  border: 0;
+  border-radius: 10px;
+  width: 37px;
+  height: 37px;
+  transform: none;
+}
+.experience-shell .brand > span:last-child {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+.experience-shell .brand small {
+  font-size: 7px;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+}
+.nav-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 11px;
+  border-radius: 10px;
+  color: var(--muted);
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  margin-bottom: 18px;
+  font-size: 12px;
+}
+kbd {
+  font:
+    10px ui-monospace,
+    monospace;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 3px 5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.nav-search kbd {
+  margin-left: auto;
+}
+.experience-shell .sidebar nav {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  padding: 0 2px 10px;
+}
+.nav-group {
+  margin-bottom: 18px;
+}
+.nav-group-label {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin: 0 10px 7px;
+  font-weight: 650;
+}
+.experience-shell .sidebar nav button {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 3px 0;
+  padding: 10px 12px;
+  width: 100%;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  border-left: 0;
+  background: transparent;
+}
+.experience-shell .sidebar nav button:hover {
+  background: var(--panel2);
+  color: var(--text);
+}
+.experience-shell .sidebar nav button.active {
+  background: #b9ed7515;
+  color: var(--green);
+  box-shadow: inset 3px 0 var(--green);
+}
+.experience-shell.theme-light .sidebar nav button.active {
+  background: #e8f2dd;
+  color: #35551f;
+  box-shadow: inset 3px 0 #6c9a39;
+}
+.nav-count {
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--green);
+  color: #26371c;
+  font-size: 11px;
+}
+.experience-shell .sidebar-bottom {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.experience-shell .profile {
+  width: 100%;
+  padding: 10px 6px;
+  color: var(--text);
+  font-size: 12px;
+}
+.experience-shell .profile small {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 3px;
+}
+.experience-shell .avatar {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--green);
+}
+.sidebar-close,
+.menu-scrim {
+  display: none;
+}
+.experience-shell .game-main {
+  margin-left: 248px;
+  min-width: 0;
+}
+.experience-shell .game-topbar {
+  height: 76px;
+  padding: 0 32px;
+  gap: 22px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 35;
+}
+.experience-shell .breadcrumb {
+  font-size: 12px;
+  color: var(--muted);
+  gap: 10px;
+  white-space: nowrap;
+}
+.experience-shell .breadcrumb span {
+  color: var(--text);
+  font-weight: 600;
+}
+.topbar-search {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  padding: 9px 12px;
+  font-size: 12px;
+}
+.topbar-search kbd {
+  margin-left: 15px;
+}
+.experience-shell .topbar-right {
+  margin-left: 0;
+  gap: 10px;
+}
+.experience-shell .balance {
+  padding: 0 16px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.experience-shell .balance small {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+.experience-shell .topbar-right > .avatar {
+  display: none;
+}
+.experience-shell .inbox-shortcut b {
+  background: var(--green);
+  color: #26371c;
+  border: 2px solid var(--bg);
+  font-size: 10px;
+}
+.experience-shell .game-content {
+  padding: 30px 32px 12px;
+  max-width: 1500px;
+  outline: none;
+}
+.experience-shell .page-heading {
+  margin-bottom: 24px;
+  align-items: flex-start;
+}
+.experience-shell .page-heading .eyebrow {
+  font-size: 10px;
+}
+.experience-shell .page-heading h1 {
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: -1px;
+  margin: 9px 0 10px;
+  font-weight: 750;
+}
+.experience-shell .page-heading p {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 660px;
+  line-height: 1.6;
+}
+.experience-shell
+  :is(
+    .panel,
+    .stat,
+    .premise-card,
+    .employee-card,
+    .component-card,
+    .mission,
+    .objective-card,
+    .expansion-card,
+    .collection-card
+  ) {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: none;
+}
+.experience-shell .panel {
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.experience-shell :is(.panel, .workshop-panel) h2 {
+  font-size: 22px;
+  letter-spacing: -0.6px;
+  line-height: 1.3;
+}
+.experience-shell :is(.panel, .workshop-panel) h3 {
+  font-size: 17px;
+  letter-spacing: -0.3px;
+}
+.experience-shell :is(.panel, .workshop-panel) p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+.experience-shell :is(.panel, .workshop-panel) small {
+  font-size: 11px;
+  line-height: 1.5;
+}
+.experience-shell .stats-grid {
+  gap: 14px;
+  margin: 0 0 24px;
+}
+.experience-shell .stat {
+  padding: 18px 20px;
+  min-width: 0;
+}
+.experience-shell .stat > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.experience-shell .stat > span svg {
+  color: var(--muted);
+  opacity: 0.6;
+}
+.experience-shell .stat strong {
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 15px 0 9px;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.experience-shell .stat small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.experience-shell .section-heading {
+  margin: 22px 0 16px;
+}
+.experience-shell .section-heading h2 {
+  font-size: 20px;
+  margin: 5px 0;
+  letter-spacing: -0.5px;
+}
+.experience-shell .section-heading h2 span {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.5px;
+}
+.experience-shell .section-heading > button {
+  font-size: 12px;
+  min-height: 40px;
+  color: var(--emerald);
+}
+.today-panel {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.today-panel .section-heading {
+  margin: 0 0 12px;
+}
+.today-day {
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  border-radius: 7px;
+  padding: 5px 9px;
+}
+.today-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.today-item {
+  display: flex;
+  text-align: left;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  background: var(--panel2);
+  padding: 13px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  min-width: 0;
+}
+.today-item:hover {
+  border-color: var(--emerald);
+}
+.today-item > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.today-item strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+.today-item small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 3px;
+}
+.today-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--emerald);
+}
+.today-clear {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  grid-column: 1/-1;
+  color: var(--emerald);
+  padding: 10px;
+}
+.today-clear p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 3px 0;
+}
+.today-clear .text-button {
+  margin-left: auto;
+  font-size: 12px;
+}
+.dashboard-progress {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.experience-shell .career-prompt {
+  margin: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 13px;
+}
+.experience-shell .career-prompt h3 {
+  font-size: 18px;
+  margin: 8px 0;
+}
+.experience-shell .career-prompt p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.experience-shell .career-prompt > svg {
+  width: 22px;
+  color: var(--emerald);
+  margin-top: 3px;
+}
+.experience-shell .career-prompt .button {
+  margin-top: auto;
+}
+.life-preview {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  padding: 22px;
+}
+.life-preview.has-decision {
+  border-color: #e6b86e80;
+}
+.life-preview h3 {
+  font-size: 18px;
+  letter-spacing: -0.4px;
+  margin: 10px 0;
+}
+.life-preview p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0 0 10px;
+}
+.life-preview-metrics {
+  display: flex;
+  gap: 20px;
+  margin: 15px 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+.life-preview-metrics b {
+  color: var(--text);
+  margin-left: 4px;
+}
+.experience-shell .dashboard-banner {
+  border: 1px solid var(--line);
+  background: #1a2a3d;
+  border-radius: 16px;
+  min-height: 240px;
+  padding: 25px 30px;
+  margin-bottom: 28px;
+}
+.experience-shell.theme-light .dashboard-banner {
+  background: #e3edf6;
+}
+.experience-shell .dashboard-banner h2 {
+  font-size: 31px;
+  line-height: 1.15;
+  letter-spacing: -1px;
+  margin: 12px 0;
+}
+.experience-shell .dashboard-banner p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.experience-shell .dashboard-banner img {
+  width: 52%;
+  right: 0;
+  max-height: 240px;
+  opacity: 0.9;
+}
+.experience-shell .car-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px #00000008;
+}
+.experience-shell .car-card:hover {
+  border-color: #6a7d96;
+  transform: translateY(-2px);
+}
+.experience-shell .car-art {
+  background: var(--panel2);
+  border-bottom: 1px solid var(--line);
+}
+.experience-shell .car-info {
+  padding: 17px;
+}
+.experience-shell .car-title h3 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.experience-shell .car-title > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.experience-shell .media-label {
+  font-size: 10px;
+  color: var(--muted);
+}
+.experience-shell .car-meta {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.experience-shell .vehicle-tags span {
+  font-size: 9px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: #77d9bf13;
+  color: var(--emerald);
+}
+.experience-shell .vehicle-tags span:nth-child(2) {
+  background: #edc17e14;
+  color: var(--gold);
+}
+.experience-shell .car-price strong {
+  font-size: 25px;
+  font-weight: 750;
+  color: var(--text);
+}
+.experience-shell .car-bottom {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.experience-shell .car-bottom button {
+  font-size: 12px;
+  color: var(--emerald);
+  min-height: 36px;
+}
+.experience-shell .car-bottom span {
+  font-size: 10px;
+}
+.experience-shell .car-details-button {
+  color: var(--text);
+}
+.experience-shell .filters,
+.experience-shell .advanced-filters {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  gap: 10px;
+}
+.experience-shell .search-box {
+  background: var(--panel2);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.experience-shell .search-box input {
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+}
+.experience-shell .filter-chip {
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 12px;
+  border: 1px solid var(--line);
+  min-height: 40px;
+}
+.experience-shell .filter-chip.chosen {
+  border-color: var(--emerald);
+  color: var(--emerald);
+  background: #77d9bf0c;
+}
+.experience-shell .fusion-segments,
+.experience-shell .layout-switch {
+  background: var(--panel2);
+  border-color: var(--line);
+  border-radius: 11px;
+}
+.experience-shell .fusion-segments button {
+  min-height: 42px;
+  font-size: 12px;
+  padding: 9px 12px;
+}
+.experience-shell .fusion-segments .selected {
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 2px 7px #00000018;
+}
+.experience-shell .classifieds-heading h2 {
+  font-size: 23px;
+}
+.experience-shell .classifieds-heading p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.experience-shell .input-label {
+  font-size: 12px;
+  color: var(--text);
+  gap: 8px;
+  margin-block: 16px;
+}
+.experience-shell
+  :is(
+    input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea
+  ) {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 14px;
+  padding: 11px 12px;
+  border-radius: 10px;
+}
+.experience-shell label:has(input[type="checkbox"]) {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.experience-shell :is(.financial-dl, .detail-grid) {
+  font-size: 12px;
+}
+.experience-shell .financial-dl div {
+  padding: 13px 0;
+  border-color: var(--line);
+}
+.experience-shell :is(.bank-hero, .shop-hero, .career-hero, .auction-patio) {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 22px;
+}
+.experience-shell :is(.bank-hero, .shop-hero, .career-hero, .auction-patio) h2 {
+  color: var(--text);
+  font-size: 26px;
+  margin: 10px 0;
+  letter-spacing: -0.7px;
+}
+.experience-shell :is(.bank-hero, .shop-hero, .career-hero, .auction-patio) p {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 680px;
+}
+.experience-shell :is(.bank-hero, .career-hero) > svg {
+  color: var(--emerald);
+  width: 42px;
+  height: 42px;
+}
+.experience-shell .shop-monogram {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--emerald);
+}
+.experience-shell .component-card {
+  padding: 15px;
+}
+.experience-shell .component-card h3 {
+  font-size: 14px;
+}
+.experience-shell .component-card p {
+  font-size: 12px;
+}
+.experience-shell .vehicle-diagram {
+  background: var(--panel2);
+  border-color: var(--line);
+  border-radius: 12px;
+}
+.experience-shell .diagram-buttons button {
+  font-size: 12px;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.experience-shell .diagram-buttons button.selected {
+  background: #77d9bf20;
+  color: var(--emerald);
+  border-color: var(--emerald);
+}
+.experience-shell .damage-warning {
+  background: #edc17e0c;
+  border: 1px solid #edc17e45;
+  color: var(--gold);
+  border-radius: 10px;
+  padding: 13px;
+}
+.experience-shell .damage-warning p {
+  color: var(--gold);
+  font-size: 12px;
+}
+.experience-shell .repair-quote {
+  background: var(--panel2);
+  border-color: var(--line);
+  border-radius: 12px;
+  padding: 18px;
+}
+.experience-shell .inbox-row {
+  border-color: var(--line);
+  background: var(--panel);
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+.experience-shell .inbox-row:hover {
+  background: var(--panel2);
+}
+.experience-shell .inbox-avatar {
+  background: var(--panel2);
+  color: var(--emerald);
+  border: 1px solid var(--line);
+}
+.experience-shell .inbox-copy h3 {
+  font-size: 14px;
+}
+.experience-shell .inbox-copy p {
+  font-size: 12px;
+}
+.experience-shell .inbox-meta small {
+  font-size: 11px;
+}
+.experience-shell .life-choice {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+}
+.experience-shell .life-choice:hover:not(:disabled) {
+  border-color: var(--emerald);
+}
+.experience-shell .life-choice strong {
+  font-size: 14px;
+}
+.experience-shell .life-choice :is(span, small) {
+  font-size: 12px;
+  color: var(--muted);
+}
+.experience-shell .auction-mode button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.experience-shell .auction-mode button.selected {
+  background: #77d9bf15;
+  border-color: var(--emerald);
+  color: var(--emerald);
+}
+.experience-shell .auction-stage {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.experience-shell .auction-stage > img {
+  background: var(--panel2);
+}
+.experience-shell .auction-clock {
+  color: var(--gold);
+}
+.experience-shell .auction-quick-bids {
+  background: var(--panel);
+}
+.experience-shell .big-money {
+  color: var(--text);
+}
+.experience-shell .empty {
+  background: var(--panel);
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  padding: 36px 20px;
+}
+.experience-shell .empty > svg {
+  color: var(--emerald);
+}
+.experience-shell .empty h2 {
+  font-size: 21px;
+}
+.experience-shell .empty p {
+  font-size: 13px;
+}
+.experience-shell .toast {
+  position: fixed;
+  bottom: 24px;
+  right: 28px;
+  z-index: 95;
+  max-width: 460px;
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--emerald);
+  border-radius: 12px;
+  padding: 15px 18px;
+  box-shadow: 0 10px 45px #0004;
+  font-size: 13px;
+}
+.experience-shell .toast.error {
+  border-color: #df8c92;
+  background: #30232d;
+  color: #ffd6d9;
+}
+.experience-shell .toast button {
+  min-width: 32px;
+  min-height: 32px;
+}
+.experience-shell .game-footer {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 35px;
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+}
+.experience-shell .game-footer a {
+  color: var(--muted);
+}
+.experience-shell .modal-backdrop {
+  background: #060b15bb;
+  backdrop-filter: blur(7px);
+}
+.experience-shell .modal {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 22px 100px #0006;
+}
+.experience-shell .modal-content {
+  padding: 25px;
+}
+.experience-shell .modal-content > h2 {
+  font-size: 28px;
+  letter-spacing: -0.8px;
+}
+.experience-shell .modal-art {
+  background: var(--panel2);
+  max-height: 235px;
+}
+.experience-shell .modal-art img {
+  max-height: 225px;
+}
+.experience-shell .modal-content > .muted {
+  font-size: 11px;
+}
+.experience-shell .detail-grid > div {
+  background: var(--panel2);
+  border-radius: 10px;
+  padding: 14px;
+}
+.experience-shell .detail-grid small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.experience-shell .detail-grid strong {
+  font-size: 18px;
+}
+.experience-shell .registry-panel {
+  padding: 18px;
+}
+.experience-shell .registry-plate {
+  border-color: #607c9b;
+  border-top-color: #527cc2;
+}
+.experience-shell .chat-header {
+  background: var(--panel2);
+  border-color: var(--line);
+}
+.experience-shell .chat-contact strong {
+  font-size: 16px;
+}
+.experience-shell .chat-contact small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.experience-shell .chat-vehicle {
+  background: var(--panel2);
+  border-color: var(--line);
+}
+.experience-shell .chat-log {
+  background: var(--bg);
+}
+.experience-shell .chat-controls {
+  background: var(--panel);
+  border-color: var(--line);
+}
+.experience-shell .chat-action {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.experience-shell .chat-action.offer {
+  background: #77d9bf14;
+  border-color: #77d9bf50;
+  color: var(--emerald);
+}
+.experience-shell .chat-composer {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+}
+.experience-shell .chat-offer-form {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.experience-shell .guided-offer {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.experience-shell .proposal-value {
+  font-size: 30px;
+  color: var(--text);
+  margin: 12px 0;
+}
+.experience-shell .guided-offer small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.experience-shell .message-bubble {
+  background: var(--panel2);
+  color: var(--text);
+}
+.experience-shell .message-row.player .message-bubble {
+  background: #195849;
+  color: #edfdf7;
+}
+.experience-shell.theme-light .message-row.npc .message-bubble {
+  background: #e9f0f7;
+  color: var(--text);
+}
+.experience-shell .chat-day {
+  color: var(--muted);
+}
+.experience-shell .chat-registry {
+  padding: 10px 0;
+}
+.experience-shell .chat-registry summary {
+  font-size: 12px;
+  color: var(--emerald);
+}
+.command-modal {
+  width: min(650px, 100%);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 80dvh;
+  overflow: hidden;
+}
+.command-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.command-input > svg {
+  color: var(--emerald);
+  flex-shrink: 0;
+}
+.experience-shell .command-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  padding: 10px 0;
+  outline-offset: 0;
+}
+.command-results {
+  overflow-y: auto;
+  padding: 10px 12px 20px;
+}
+.command-caption {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 12px;
+}
+.command-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  width: 100%;
+  border-radius: 10px;
+  color: var(--text);
+  text-align: left;
+  min-width: 0;
+}
+.command-result:hover,
+.command-result:focus-visible {
+  background: var(--panel2);
+}
+.command-result > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.command-result strong {
+  display: block;
+  font-size: 13px;
+}
+.command-result small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.command-icon {
+  flex: 0 0 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  background: var(--panel2);
+  border-radius: 9px;
+  color: var(--emerald);
+}
+.command-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 20px;
+  background: var(--panel2);
+  border-top: 1px solid var(--line);
+  font-size: 10px;
+  color: var(--muted);
+}
+/* Public entry, account and legal screens share the same typography and surfaces. */
+.landing {
+  background: var(--bg);
+}
+.landing-nav {
+  border-color: var(--line);
+  padding-block: 23px;
+}
+.landing-nav nav a {
+  font-size: 12px;
+  color: var(--muted);
+}
+.landing .hero {
+  padding-top: 65px;
+  padding-bottom: 75px;
+}
+.landing .hero h1 {
+  font-size: clamp(52px, 5.5vw, 88px);
+  line-height: 1.03;
+  letter-spacing: -4px;
+}
+.landing .hero p {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.8;
+}
+.landing .hero-visual {
+  background: radial-gradient(ellipse, #38557430, transparent 70%);
+}
+.landing .hero-visual .orbit {
+  border-color: #3c597d45;
+}
+.landing .floating-card {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 12px;
+  box-shadow: 0 14px 40px #0003;
+}
+.landing .ticker {
+  color: var(--muted);
+  background: var(--panel);
+  border-color: var(--line);
+  font-size: 11px;
+}
+.landing :is(.feature, .feature-card) {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--panel);
+}
+.landing .landing-section {
+  padding-block: 65px;
+}
+.landing .landing-section h2 {
+  font-size: clamp(30px, 3vw, 48px);
+  line-height: 1.15;
+}
+.landing .landing-section p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.landing .faq details {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: 12px;
+  padding: 18px 22px;
+}
+.landing footer {
+  border-color: var(--line);
+  color: var(--muted);
+}
+.legal {
+  max-width: 920px;
+  padding: 45px 25px;
+}
+.legal > .brand {
+  margin-bottom: 35px;
+}
+.legal h1 {
+  font-size: 36px;
+  letter-spacing: -1px;
+}
+.legal h2 {
+  font-size: 23px;
+}
+.legal p {
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--muted);
+}
+.legal .panel {
+  background: var(--panel);
+  border-color: var(--line);
+  border-radius: 14px;
+  padding: 25px;
+}
+.legal .input-label {
+  font-size: 13px;
+}
+.legal input {
+  background: var(--panel2);
+  color: var(--text);
+  border-color: var(--line);
+}
+@media (min-width: 981px) and (max-width: 1250px) {
+  .topbar-search span,
+  .topbar-search kbd {
+    display: none;
+  }
+  .experience-shell .game-topbar {
+    padding-inline: 23px;
+    gap: 12px;
+  }
+  .experience-shell .balance {
+    font-size: 18px;
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 980px) {
+  .experience-shell .sidebar {
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.2s;
+    width: 280px;
+    z-index: 80;
+    padding-top: 23px;
+  }
+  .experience-shell .sidebar.mobile-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+  .experience-shell .sidebar > .brand {
+    padding-right: 20px;
+  }
+  .sidebar-close {
+    display: flex;
+    position: absolute;
+    top: 21px;
+    right: 10px;
+  }
+  .menu-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #020714a8;
+    z-index: 70;
+    backdrop-filter: blur(3px);
+    border: 0;
+  }
+  .experience-shell .game-main {
+    margin-left: 0;
+  }
+  .experience-shell .game-topbar {
+    height: 68px;
+    padding: 0 18px;
+    gap: 12px;
+  }
+  .experience-shell .mobile-menu {
+    display: inline-flex;
+  }
+  .experience-shell .breadcrumb {
+    display: none;
+  }
+  .topbar-search {
+    margin-left: 0;
+    padding: 8px;
+    min-height: 40px;
+    width: 40px;
+    justify-content: center;
+  }
+  .topbar-search span,
+  .topbar-search kbd {
+    display: none;
+  }
+  .experience-shell .topbar-right {
+    margin-left: auto;
+    gap: 5px;
+  }
+  .experience-shell .balance {
+    font-size: 18px;
+    padding: 0 10px;
+  }
+  .experience-shell .game-content {
+    padding: 24px 20px 85px;
+  }
+  .experience-shell .page-heading h1 {
+    font-size: 28px;
+  }
+  .experience-shell .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .experience-shell .dashboard-progress {
+    gap: 14px;
+  }
+  .experience-shell .bottom-nav {
+    display: flex;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    padding: 6px 10px max(7px, env(safe-area-inset-bottom));
+    height: auto;
+    min-height: 66px;
+    z-index: 55;
+  }
+  .experience-shell .bottom-nav button {
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 7px 2px;
+    min-width: 0;
+  }
+  .experience-shell .bottom-nav button.active {
+    background: #77d9bf12;
+    color: var(--emerald);
+  }
+  .experience-shell .bottom-nav small {
+    font-size: 10px;
+  }
+  .experience-shell .toast {
+    left: 18px;
+    right: 18px;
+    bottom: 85px;
+    max-width: none;
+  }
+  .experience-shell .modal-backdrop {
+    padding: 16px;
+  }
+  .experience-shell .command-modal {
+    width: 650px;
+  }
+}
+@media (max-width: 600px) {
+  .experience-shell .game-topbar {
+    gap: 5px;
+    padding: 0 10px;
+  }
+  .experience-shell .balance {
+    font-size: 15px;
+    padding: 0 7px;
+  }
+  .experience-shell .balance small {
+    font-size: 8px;
+    letter-spacing: 0.5px;
+  }
+  .experience-shell .notification {
+    display: none;
+  }
+  .experience-shell .game-content {
+    padding: 22px 16px 83px;
+  }
+  .experience-shell .page-heading {
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .experience-shell .page-heading h1 {
+    font-size: 27px;
+    margin-top: 7px;
+    letter-spacing: -0.8px;
+  }
+  .experience-shell .page-heading .eyebrow {
+    font-size: 8px;
+    letter-spacing: 1.1px;
+  }
+  .experience-shell .page-heading p {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .experience-shell .page-heading > .button {
+    font-size: 0;
+    padding: 9px;
+    min-width: 40px;
+  }
+  .experience-shell .page-heading > .button svg {
+    width: 18px;
+    height: 18px;
+  }
+  .experience-shell .stat {
+    padding: 15px 13px;
+  }
+  .experience-shell .stat strong {
+    font-size: 22px;
+    margin-block: 13px 6px;
+  }
+  .experience-shell .stat > span {
+    font-size: 11px;
+  }
+  .experience-shell .stat > span svg {
+    display: none;
+  }
+  .experience-shell .stat small {
+    font-size: 10px;
+    line-height: 1.4;
+    display: block;
+  }
+  .today-panel {
+    padding: 16px;
+  }
+  .today-list {
+    grid-template-columns: 1fr;
+  }
+  .today-item {
+    padding: 11px;
+  }
+  .today-panel .section-heading h2 {
+    font-size: 18px;
+  }
+  .today-item strong {
+    font-size: 12px;
+  }
+  .today-clear {
+    flex-wrap: wrap;
+  }
+  .today-clear .text-button {
+    margin: 0 0 0 38px;
+  }
+  .experience-shell .dashboard-progress {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .experience-shell .career-prompt {
+    padding: 18px;
+  }
+  .experience-shell .career-prompt h3 {
+    font-size: 17px;
+  }
+  .experience-shell .career-prompt > div {
+    flex: 1;
+  }
+  .experience-shell .career-prompt .button {
+    margin-left: 35px;
+  }
+  .life-preview {
+    padding: 18px;
+  }
+  .experience-shell .dashboard-banner {
+    min-height: 215px;
+    padding: 22px;
+  }
+  .experience-shell .dashboard-banner h2 {
+    font-size: 27px;
+  }
+  .experience-shell .dashboard-banner img {
+    display: none;
+  }
+  .experience-shell .section-heading h2 {
+    font-size: 18px;
+  }
+  .experience-shell .section-heading h2 span {
+    display: none;
+  }
+  .experience-shell .panel {
+    padding: 18px;
+  }
+  .experience-shell :is(.bank-hero, .shop-hero, .career-hero, .auction-patio) {
+    padding: 20px;
+  }
+  .experience-shell
+    :is(.bank-hero, .shop-hero, .career-hero, .auction-patio)
+    h2 {
+    font-size: 24px;
+  }
+  .experience-shell .car-info {
+    padding: 13px;
+  }
+  .experience-shell .car-title h3 {
+    font-size: 15px;
+  }
+  .experience-shell .car-price strong {
+    font-size: 22px;
+  }
+  .experience-shell .fusion-market.layout-list .car-art,
+  .experience-shell .fusion-market.layout-auto .car-art {
+    width: 100px;
+    height: 95px;
+    background: var(--panel2);
+    border: 0;
+    border-radius: 10px;
+  }
+  .experience-shell .fusion-market.layout-list .car-card,
+  .experience-shell .fusion-market.layout-auto .car-card {
+    padding: 10px;
+    gap: 12px;
+  }
+  .experience-shell .fusion-market.layout-list .car-info,
+  .experience-shell .fusion-market.layout-auto .car-info {
+    padding: 0;
+  }
+  .experience-shell .fusion-segments button {
+    font-size: 11px;
+    padding: 8px 5px;
+    gap: 5px;
+  }
+  .experience-shell .classifieds-heading h2 {
+    font-size: 20px;
+  }
+  .experience-shell .filter-chip {
+    font-size: 11px;
+  }
+  .experience-shell .v2-form-row {
+    gap: 12px;
+  }
+  .experience-shell .bank-hero > svg,
+  .experience-shell .career-hero > svg {
+    display: none;
+  }
+  .experience-shell .auction-quick-bids {
+    bottom: 72px;
+  }
+  .experience-shell .auction-experience .auction-bids {
+    padding: 17px;
+  }
+  .experience-shell .auction-experience .big-money {
+    font-size: 34px;
+  }
+  .experience-shell .life-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .experience-shell .life-stats > :last-child {
+    grid-column: 1/-1;
+  }
+  .experience-shell .modal-backdrop:has(.negotiation-modal) {
+    padding: 0;
+  }
+  .experience-shell .negotiation-modal {
+    border-radius: 0;
+  }
+  .experience-shell .negotiation-chat {
+    height: 100dvh;
+  }
+  .experience-shell .chat-contact strong {
+    font-size: 15px;
+  }
+  .experience-shell .chat-vehicle {
+    margin: 10px 12px;
+    padding: 12px;
+  }
+  .experience-shell .chat-controls {
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+  }
+  .experience-shell .chat-action {
+    font-size: 12px;
+    padding: 12px;
+  }
+  .experience-shell .chat-quick-replies {
+    gap: 7px;
+  }
+  .experience-shell .message-bubble p {
+    font-size: 14px;
+  }
+  .experience-shell .proposal-value {
+    font-size: 27px;
+  }
+  .experience-shell .command-modal {
+    align-self: flex-start;
+    margin-top: 10px;
+    border-radius: 14px;
+    max-height: 86dvh;
+  }
+  .command-input {
+    padding: 10px 14px;
+    gap: 9px;
+  }
+  .command-result {
+    padding: 11px 8px;
+  }
+  .command-result small {
+    font-size: 10px;
+  }
+  .command-footer {
+    font-size: 9px;
+    padding: 10px 15px;
+  }
+  .landing-nav {
+    padding: 18px 20px;
+  }
+  .landing .hero {
+    padding: 45px 20px 35px;
+  }
+  .landing .hero h1 {
+    font-size: 54px;
+    letter-spacing: -2.5px;
+  }
+  .landing .hero p {
+    font-size: 14px;
+  }
+  .landing .landing-section {
+    padding: 40px 20px;
+  }
+  .landing .hero-visual {
+    min-height: 280px;
+  }
+  .legal {
+    padding: 30px 20px;
+  }
+  .legal h1 {
+    font-size: 30px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.sidebar-notifications {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  padding: 8px 12px;
+  font-size: 12px;
+  min-height: 38px;
+  width: 100%;
+}
+
+/* Explicit responsive overrides for the legacy list variants. */
+.experience-shell .mobile-menu {
+  display: none;
+}
+@media (max-width: 980px) {
+  .experience-shell .mobile-menu {
+    display: inline-flex;
+  }
+}
+@media (max-width: 600px) {
+  .experience-shell
+    .fusion-market:is(.layout-auto, .layout-list)
+    .car-title
+    h3 {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .experience-shell .fusion-market:is(.layout-auto, .layout-list) .car-meta {
+    font-size: 11px;
+    line-height: 1.55;
+  }
+  .experience-shell .fusion-market:is(.layout-auto, .layout-list) .media-label {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+  .experience-shell
+    .fusion-market:is(.layout-auto, .layout-list)
+    .vehicle-tags
+    span {
+    font-size: 8px;
+  }
+  .experience-shell
+    .fusion-market:is(.layout-auto, .layout-list)
+    .car-price
+    strong {
+    font-size: 22px;
+  }
+  .experience-shell
+    .fusion-market:is(.layout-auto, .layout-list)
+    .car-bottom
+    button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .experience-shell .inbox-shortcut {
+    display: none;
+  }
+}
+.experience-shell .plans {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.experience-shell .plans .panel {
+  min-width: 0;
+}
+.experience-shell .plan-price {
+  font-size: 24px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1200px) {
+  .experience-shell .plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .experience-shell .plans {
+    grid-template-columns: 1fr;
+  }
+}
+#game-page-title:focus {
+  outline: none;
+}
+/* Dialogs must stay above every navigation surface. */
+.experience-shell .modal-backdrop {
+  z-index: 100;
+}
+.modal-feedback {
+  padding: 12px 14px;
+  border: 1px solid var(--emerald);
+  background: var(--panel2);
+  color: var(--text);
+  border-radius: 10px;
+  font-size: 12px;
+  margin-bottom: 18px;
+}
+.modal-feedback.error {
+  border-color: #df8c92;
+  color: #df8c92;
+}

@@ -20,15 +20,21 @@ export default function Modal({
     const old = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    ref.current?.focus();
+    (
+      ref.current?.querySelector<HTMLElement>("[data-autofocus]") ?? ref.current
+    )?.focus();
     function key(e: KeyboardEvent) {
       if (e.key === "Escape") close.current();
       if (e.key !== "Tab") return;
       const items = [
         ...ref.current!.querySelectorAll<HTMLElement>(
-          "button:not(:disabled), a[href], input:not(:disabled), summary, select",
+          'button:not(:disabled), a[href], input:not(:disabled), textarea:not(:disabled), summary, select:not(:disabled), [tabindex="0"]',
         ),
-      ];
+      ].filter(
+        (el) =>
+          el.getClientRects().length > 0 &&
+          el.getAttribute("aria-hidden") !== "true",
+      );
       const first = items[0],
         last = items.at(-1);
       if (!first) {

@@ -1,6 +1,14 @@
-# Estado do projeto — 0.5.0
+# Estado do projeto — 0.6.0
 
 Homologação V2 em 2026-12-21. O núcleo jogável foi ampliado no checkout existente; o briefing completo de 22 seções **continua parcialmente implementado**. Requisitos preservados em `docs/GAMEPLAY_V2_BRIEF.md`.
+
+## Atualização 0.6 — visual e experiência
+
+Implementado: sistema visual compartilhado, navegação agrupada, busca de áreas/modelos/placas, URL de seção e histórico, agenda derivada da partida, resumos da trajetória e feedback específico. Banco, oficina, loja, catálogo, negociação, carreira e demais telas receberam o mesmo padrão visual e revisão móvel. Foco de modal considera apenas controles visíveis. A economia foi preservada.
+
+Verificação de publicação em docs/LAUNCH_READINESS.md e ferramenta audit:launch, somente leitura. Conta/progresso seguem independentes, infraestrutura permanente e domínio final não comprovados, fotos0/100. Supabase e Commons retornaram403 no proxy desta sessão; não comprova indisponibilidade do serviço externo nem erro de credencial. Endpoint /api/health checa banco sem sessão. Sem cobrança, deploy público ou publicação social.
+
+Validação0.6:130 testes Vitest e42 cenários Playwright distintos aprovados, com repetição final dos oito cenários afetados pelos ajustes do menu/camadas.72 capturas de áreas/temas/tamanhos e20 checagens extras de largura sem overflow. Build/lint/tipos e smoke da3000 aprovados. Evidências/limites em TESTING.md.
 
 ## Atualização 0.5
 

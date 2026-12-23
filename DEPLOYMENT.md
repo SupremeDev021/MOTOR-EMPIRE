@@ -35,3 +35,9 @@ Node 24+; preservar .data/ no volume e definir MOTOR_DB_PATH quando necessário.
 E2E usa porta 3001/banco separado. Para backup experimental, parar o servidor e copiar banco e arquivos WAL/SHM juntos; validar restauração antes de considerar durável. Nenhuma política automática de backup foi implantada. Não publicar SQLite local como multiplayer distribuído.
 
 Domínio do Supabase e Commons estão salvos no rascunho Cloud; salvar o rascunho não aplica as regras ao ambiente atual. Revisar/salvar e aplicar em Edit Environment; publicar configuração para reutilização futura. Credenciais públicas presentes não autorizam migrations privilegiadas.
+
+## Pré-publicação 0.6
+
+Relatório operacional em docs/LAUNCH_READINESS.md; executar `npm run audit:launch -- --network` antes de escolher a implantação final. Código2 é bloqueio esperado no estado atual, não uma falha de build. `GET /api/health` verifica acesso local ao banco sem criar sessão ou retornar dados privados; pode ser usado na supervisão do serviço. Não comprova autenticação ou recuperação de conta.
+
+A prévia atual está na3000 com cenários desativados e build de produção. Sem launcher disponível em /run/codex/preview.py, pode precisar de início manual após suspensão. Isso não substitui hospedagem permanente. Variáveis NEXT_PUBLIC devem ser configuradas antes do build; não basta mudá-las no processo depois que o bundle foi gerado. Nenhum pagamento ou deploy público foi habilitado nesta etapa.

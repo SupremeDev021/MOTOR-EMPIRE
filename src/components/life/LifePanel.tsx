@@ -17,6 +17,30 @@ export default function LifePanel({
 }) {
   const s = g.life,
     event = s?.pending;
+  if (compact && navigate)
+    return (
+      <section className={`life-preview ${event ? "has-decision" : ""}`}>
+        <span className="eyebrow">VIDA & NEGÓCIOS</span>
+        <h3>{event ? "Uma escolha pode mudar o caminho." : lifeStage(g)}</h3>
+        <p>
+          {event?.title ?? "Sua reputação e suas escolhas seguem com você."}
+        </p>
+        <div className="life-preview-metrics">
+          <span>
+            Reputação <b>{g.simulation.reputation}/100</b>
+          </span>
+          <span>
+            Estresse <b>{s?.stress ?? 25}/100</b>
+          </span>
+        </div>
+        <button
+          className="button subtle"
+          onClick={() => navigate("Minha trajetória")}
+        >
+          {event ? "Tomar uma decisão" : "Ver minha história ↗"}
+        </button>
+      </section>
+    );
   return (
     <div className="life-panel">
       <section className="career-hero">

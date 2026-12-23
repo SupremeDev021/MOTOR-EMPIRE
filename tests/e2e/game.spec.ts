@@ -660,7 +660,7 @@ test("carreira registra presença, guarda capítulos e mostra coleção adquirid
   expect(r.status()).toBe(200);
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Seu império começa aqui." }),
+    page.getByRole("heading", { name: "Carreira", exact: true }),
   ).toBeVisible();
   await nav(page, "Carreira");
   await clickAction(
@@ -926,4 +926,128 @@ test("documentação irregular exige consentimento na conversa e permite regular
   await page.screenshot({
     path: `test-results/registry-settle-${test.info().project.name}.png`,
   });
+});
+
+test("busca rápida, atalhos e navegação preservada não movimentam dinheiro", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  const before = await (await page.request.get("/api/game")).json();
+  await page.keyboard.press("Control+k");
+  const search = page.getByRole("dialog", { name: "Busca rápida" });
+  const input = search.getByLabel("Buscar telas, veículos e atalhos");
+  await expect(input).toBeFocused();
+  await input.fill("banco");
+  await search.getByRole("button", { name: /^ME Bank/ }).click();
+  await expect(page).toHaveURL(/#banco$/);
+  await expect(
+    page.getByRole("heading", { name: "ME Bank", exact: true }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "ME Bank", exact: true }),
+  ).toBeVisible();
+  await nav(page, "Marketplace");
+  await page.goBack();
+  await expect(
+    page.getByRole("heading", { name: "ME Bank", exact: true }),
+  ).toBeVisible();
+  const after = await (await page.request.get("/api/game")).json();
+  expect(after.cash).toBe(before.cash);
+  expect(after.ledger.length).toBe(before.ledger.length);
+});
+
+test("busca encontra placa, mantém foco e abre os detalhes corretos", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  const g = await (await page.request.get("/api/game")).json();
+  const c = g.cars[0];
+  await page.getByRole("button", { name: "Abrir busca rápida" }).click();
+  let search = page.getByRole("dialog", { name: "Busca rápida" });
+  await search
+    .getByLabel("Buscar telas, veículos e atalhos")
+    .fill("sem-resultados-123");
+  await expect(search.getByText("Nenhum resultado por aqui.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Abrir busca rápida" }),
+  ).toBeFocused();
+  await page.getByRole("button", { name: "Abrir busca rápida" }).click();
+  search = page.getByRole("dialog", { name: "Busca rápida" });
+  await search
+    .getByLabel("Buscar telas, veículos e atalhos")
+    .fill(c.registry.plate);
+  await search.getByRole("button", { name: /^Fiat Uno/ }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Detalhes do veículo" }),
+  ).toBeVisible();
+  await expect(page.locator("#vehicle-title")).toHaveText("Fiat Uno");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("saúde do serviço é verificável sem criar sessão ou expor dados", async ({
+  request,
+}) => {
+  const response = await request.get("/api/health");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toBe("no-store");
+  expect(response.headers()["set-cookie"]).toBeUndefined();
+  expect(await response.json()).toEqual({
+    status: "ok",
+    version: "0.6.0",
+    storage: "single-server",
+    database: "reachable",
+  });
+});
+
+test("todas as áreas mantêm navegação e largura em ambos os temas", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  for (const theme of ["dark", "light"]) {
+    if (theme === "light")
+      await page.getByRole("button", { name: "Ativar tema claro" }).click();
+    for (const label of [
+      "Marketplace",
+      "Minha garagem",
+      "Oficina",
+      "ME Check",
+      "Minha loja",
+      "ME Bank",
+      "Mensagens",
+      "Minha trajetória",
+      "Carreira",
+      "Eventos",
+      "Coleção",
+      "Missões",
+      "Conquistas",
+      "Expansões",
+      "Clube VIP",
+      "Leilões",
+    ]) {
+      await nav(page, label);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        label + " " + theme,
+      ).toBe(true);
+      await expect(page.locator(".game-shell")).toHaveAttribute(
+        "data-theme",
+        theme,
+      );
+    }
+  }
 });

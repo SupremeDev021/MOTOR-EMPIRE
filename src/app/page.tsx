@@ -74,7 +74,7 @@ export default function Home() {
       <div className="ticker">
         <span>100 MODELOS REAIS</span>
         <i>✦</i>
-        <span>NEGOCIAÇÕES REAIS. DINHEIRO VIRTUAL.</span>
+        <span>NEGOCIAÇÃO. GESTÃO. EVOLUÇÃO.</span>
         <i>✦</i>
         <span>ESTRATÉGIA EM CADA ESCOLHA</span>
         <i>✦</i>
