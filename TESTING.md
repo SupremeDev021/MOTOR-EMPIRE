@@ -1,3 +1,11 @@
+# Validação0.8.0
+
+- Vitest:165 aprovados e1 teste remoto opt-in ignorado na suíte normal. Inclui SQL/RLS, contas, regras, balanceamento e14 cenários novos de negociação/serviços/decisões.
+- Playwright:56 cenários distintos desktop/mobile (46 gameplay/tutorial e10 conta). A rodada completa aprovou54; duas asserções ainda esperavam uma frase anterior da conversa e foram corrigidas/reexecutadas separadamente nos dois tamanhos. Não houve alteração financeira para ajustar o teste.
+- Tipos e ESLint aprovados. Build e evidências da publicação ficam em docs/VERCEL_DEPLOYMENT.md.
+- A fixture privada de relógio dos testes verifica o contrato1–5min e vence somente jobs da sessão no banco dedicado e2e. Regras de atraso, limites e preservação de contratos antigos também são testadas pelo relógio do motor. Não há acelerador em produção.
+- Homologação hospedada usa exclusivamente contas temporárias com marcador, sem envio de e-mail, sem alterar capital manualmente e com limpeza dos próprios IDs. A prova de cron real é independente da fixture local.
+
 # Verificação V2
 
 Node 24+ e `npm ci`. Executar `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `E2E_PRODUCTION=1 npm run test:e2e`.

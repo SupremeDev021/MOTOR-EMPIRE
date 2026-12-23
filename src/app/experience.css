@@ -1826,3 +1826,38 @@ kbd {
   gap: 14px;
   overflow-wrap: anywhere;
 }
+
+/* Mandatory life decisions stay readable on small screens. */
+.experience .mandatory-decision,
+.game-shell .mandatory-decision {
+  max-width: 640px;
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+.mandatory-decision .life-choices {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+.mandatory-decision .life-choice {
+  text-align: left;
+  white-space: normal;
+}
+.mandatory-decision .life-choice span,
+.mandatory-decision .life-choice small {
+  display: block;
+  margin-top: 6px;
+}
+
+.service-progress {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.service-progress progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.service-progress small {
+  color: var(--muted);
+}

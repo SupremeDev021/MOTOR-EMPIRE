@@ -1,3 +1,4 @@
+import { readyBuyer, saleAct } from "./helpers";
 import { it, expect } from "vitest";
 import { act, createGame, tick } from "../src/game/engine";
 import {
@@ -58,11 +59,11 @@ it("diagnóstico só conta ao concluir; recuperação após meia-noite preserva 
     at + 1,
   );
   expect(g.career?.inspections).toBe(0);
-  tick(g, at + 4999);
+  tick(g, at + 59999);
   expect(g.career?.inspections).toBe(0);
-  tick(g, at + 5001);
+  tick(g, at + 60001);
   expect(g.career?.inspections).toBe(1);
-  const task = objectives(g, at + 5001, "daily").find(
+  const task = objectives(g, at + 60001, "daily").find(
     (o) => o.key === "inspection",
   )!;
   expect(g.career?.awards.some((a) => a.id === task.id)).toBe(true);
@@ -129,7 +130,8 @@ it("coleção deriva propriedade adquirida e preserva descoberta após venda", (
   g = act(g, { type: "buy", carId: "v0" }, 1);
   expect(collection(g)).toEqual([g.cars[0].modelId]);
   g = act(g, { type: "list", carId: "v0", amount: g.cars[0].market }, 2);
-  g = act(g, { type: "sell", carId: "v0" }, 3);
+  g = readyBuyer(g);
+  g = saleAct(g, { type: "sell", carId: "v0" }, 3);
   expect(collection(g)).toEqual([g.cars[0].modelId]);
   expect(objectives(g, 3, "daily").find((o) => o.key === "sale")!.value).toBe(
     1,

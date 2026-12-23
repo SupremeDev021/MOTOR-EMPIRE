@@ -1,3 +1,4 @@
+import { DISPATCHER_FEE } from "../src/game/registry-service";
 import { describe, expect, it } from "vitest";
 import { act, createGame, tick, type Game } from "../src/game/engine";
 import { postLedger } from "../src/game/accounting";
@@ -44,9 +45,23 @@ describe("simulações reproduzíveis de balanceamento, não previsão da econom
               },
               1,
             );
+          const advance = (at: number) => {
+            tick(g, at);
+            if (g.life?.pending) {
+              const e = g.life.pending;
+              const c = e.choices.find(
+                (c) => c.goodCash >= 0 && c.badCash >= 0,
+              )!;
+              g = act(
+                g,
+                { type: "life-choice", eventId: e.id, choice: c.id },
+                at,
+              );
+            }
+          };
           for (let day = 0; day < 10; day++) {
-            const now = day * V2_RULES.dayMs + 2;
-            tick(g, now);
+            let now = day * V2_RULES.dayMs + 2;
+            advance(now);
             if (
               profile === "leiloeiro" &&
               !g.auction.closed &&
@@ -79,7 +94,12 @@ describe("simulações reproduzíveis de balanceamento, não previsão da econom
             const candidates = g.cars.filter(
               (c) =>
                 c.status === "market" &&
-                c.price + 25000 + 5000 + registryDebt(c) + REGISTRY_QUERY_COST <
+                c.price +
+                  25000 +
+                  5000 +
+                  registryDebt(c) +
+                  DISPATCHER_FEE +
+                  REGISTRY_QUERY_COST <
                   g.cash &&
                 (!["popular", "premium"].includes(profile) ||
                   (profile === "popular"
@@ -95,7 +115,13 @@ describe("simulações reproduzíveis de balanceamento, não previsão da econom
                   ? a.price / a.market - b.price / b.market
                   : a.price - b.price,
               )[0];
-            if (c) {
+            const slots =
+              g.cars.filter((c) =>
+                ["garage", "listed", "repair", "transit"].includes(c.status),
+              ).length +
+              (g.auction.leading && !g.auction.collected ? 1 : 0) +
+              (g.onlineSlot ? 1 : 0);
+            if (c && slots < g.capacity) {
               g = act(g, { type: "plate-query", carId: c.id }, now);
               g = act(
                 g,
@@ -108,6 +134,11 @@ describe("simulações reproduzíveis de balanceamento, não previsão da econom
                   { type: "regularize-vehicle", carId: c.id, choice: "accept" },
                   now,
                 );
+              const docs = g.cars.find((x) => x.id === c.id)!.documentationJob;
+              if (docs) {
+                now = docs.ends;
+                advance(now);
+              }
               g = act(
                 g,
                 {
@@ -117,9 +148,26 @@ describe("simulações reproduzíveis de balanceamento, não previsão da econom
                 },
                 now,
               );
-              g = act(g, { type: "counter", carId: c.id }, now);
+              now = g.cars.find((x) => x.id === c.id)!.sale!.nextAt!;
+              advance(now);
+              const contactId = g.cars.find((x) => x.id === c.id)!.sale!.active!
+                .id;
+              g = act(g, { type: "buyer-check", carId: c.id, contactId }, now);
+              if (
+                g.cars.find((x) => x.id === c.id)!.sale!.active!.checkResult ===
+                "pending"
+              ) {
+                g = act(
+                  g,
+                  { type: "buyer-decline", carId: c.id, contactId },
+                  now,
+                );
+                g = act(g, { type: "unlist", carId: c.id }, now);
+                continue;
+              }
+              g = act(g, { type: "counter", carId: c.id, contactId }, now);
               const before = g.profit;
-              g = act(g, { type: "sell", carId: c.id }, now);
+              g = act(g, { type: "sell", carId: c.id, contactId }, now);
               if (g.profit > before) profitable++;
               else losses++;
               trades++;
@@ -132,9 +180,9 @@ describe("simulações reproduzíveis de balanceamento, não previsão da econom
             g.profit - g.simulation.operatingPaid - g.simulation.interestPaid,
           );
           // Saldo creditado por empréstimo continua representado por obrigação contratual.
-          expect(g.cash - initial - g.profit).toBeLessThanOrEqual(
-            debt(g) + (g.auction.reserved ?? 0) + 1,
-          );
+          expect(
+            g.cash - initial - g.profit - (g.life?.netResult ?? 0),
+          ).toBeLessThanOrEqual(debt(g) + (g.auction.reserved ?? 0) + 1);
         }
         if (profile === "conservador") expect(profitable).toBeGreaterThan(0);
         console.info(

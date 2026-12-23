@@ -1,3 +1,4 @@
+import { readyBuyer, saleAct } from "./helpers";
 import { describe, it, expect } from "vitest";
 import { parseBRL, maskBRL } from "../src/game/currency";
 import { money, RULES } from "../src/game/config";
@@ -75,12 +76,13 @@ describe("limites de proposta no servidor", () => {
   it("venda não aceita contraproposta abaixo da oferta atual nem acima do anúncio", () => {
     let g = act(createGame(0), { type: "buy", carId: "v0" }, 1);
     g = act(g, { type: "list", carId: "v0", amount: g.cars[0].market }, 2);
+    g = readyBuyer(g);
     const b = offerBounds(g.cars[0], "sell", g.cash);
     for (const amount of [b.min - 1, b.max + 1])
-      expect(() => act(g, { type: "counter", carId: "v0", amount }, 3)).toThrow(
-        "Proposta permitida",
-      );
-    const n = act(g, { type: "counter", carId: "v0", amount: b.max }, 3);
+      expect(() =>
+        saleAct(g, { type: "counter", carId: "v0", amount }, 3),
+      ).toThrow("Proposta permitida");
+    const n = saleAct(g, { type: "counter", carId: "v0", amount: b.max }, 3);
     expect(n.cash).toBe(g.cash);
     expect(n.cars[0].offer).toBeLessThanOrEqual(
       Math.round(g.cars[0].market * 0.99),

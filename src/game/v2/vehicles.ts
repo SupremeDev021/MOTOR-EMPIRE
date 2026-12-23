@@ -3,6 +3,7 @@ import {
   registryBlocked,
   publicRegistry,
 } from "../registry-record";
+import { publicSale } from "../sales";
 import type { Car } from "../catalog";
 import { modelOf } from "../catalog";
 import type { Component } from "./types";
@@ -164,6 +165,19 @@ export function circulationBlocked(c: Car) {
 export function publicCar(c: Car) {
   return {
     ...c,
+    documents: c.registry?.checked
+      ? c.documents
+      : "Documentação não consultada",
+    sale: publicSale(c.sale),
+    seller: c.seller
+      ? {
+          ...c.seller,
+          honesty: undefined,
+          wealth: undefined,
+          debt: undefined,
+          patience: undefined,
+        }
+      : undefined,
     registry: publicRegistry(c),
     negotiationFloor: undefined,
     saleCeiling: undefined,

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Gavel, ShieldAlert, Truck, FileText, Users } from "lucide-react";
 import type { Game, Action } from "@/game/engine";
 import { modelOf } from "@/game/catalog";
-import { auctionTotal } from "@/game/v2/auctions";
+import { auctionTotal, auctionTiming } from "@/game/v2/auctions";
 import { V2_RULES } from "@/game/v2/rules";
 import { RULES, money } from "@/game/config";
 import { parseBRL, maskBRL } from "@/game/currency";
@@ -28,6 +28,7 @@ export default function AuctionPanel({
     [pledge, setPledge] = useState(""),
     [limit, setLimit] = useState("R$ 10.000,00");
   const a = g.auction;
+  const timing = auctionTiming(a);
   const next = a.bid + RULES.bidStep;
   const countdown = Math.max(
     0,
@@ -55,7 +56,10 @@ export default function AuctionPanel({
           <strong>
             {a.closed ? "Consulte o resultado" : `${countdown}s para encerrar`}
           </strong>
-          <small>45s por lote · prorrogação até 12s · máximo 90s</small>
+          <small>
+            {timing.duration / 1000}s por lote · prorrogação até{" "}
+            {timing.extension / 1000}s · máximo {timing.maximum / 1000}s
+          </small>
         </div>
       </section>
       <div className="auction-mode">
@@ -161,8 +165,8 @@ export default function AuctionPanel({
               <progress
                 className="auction-progress"
                 aria-label="Tempo restante do lote"
-                max={V2_RULES.auctionDuration / 1000}
-                value={Math.min(V2_RULES.auctionDuration / 1000, countdown)}
+                max={timing.duration / 1000}
+                value={Math.min(timing.duration / 1000, countdown)}
               />
               <div className="auction-clock">
                 {a.closed ? "Encerrado" : `${countdown}s`}{" "}
@@ -170,8 +174,8 @@ export default function AuctionPanel({
               </div>
               <p className="muted">
                 {a.npcs.length + (a.joined ? 1 : 0)} participantes na disputa •
-                lance no fim mantém até 12s, com encerramento em até 90s por
-                lote.
+                lance no fim mantém até {timing.extension / 1000}s, com
+                encerramento em até {timing.maximum / 1000}s por lote.
               </p>
               <details className="auction-cost-details">
                 <summary>

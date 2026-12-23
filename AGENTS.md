@@ -60,7 +60,7 @@ Antes de alterar o projeto, leia README.md, PROJECT_STATUS.md, ROADMAP.md, CHANG
 - Evento fixa risco na criação, omite roll na projeção pública e valida eventId/opção no servidor. Limite de um novo evento por dia econômico após primeira compra. Sempre preservar opção sem desembolso, contatos e contadores. Sem reroll por refresh, sem repetir crédito por replay.
 - ME Check usa placa fictícia válida por ativo, consulta única paga e passivos criados antes da compra. Nunca inventar passivos na migração de ativos legados. Regularização não remove gravames de empréstimo/penhor nem origem/sinistro. Não expor débitos não consultados pela API.
 - Propostas exclusivamente por range em centavos inteiros; não reintroduzir campo livre. Fotos exigem faixa de ano/acabamento revisados e atribuição; a falta de fonte não autoriza rotular imagem genérica como modelo correto.
-- Pregões:45s, anti-snipe até12s, máximo90s. Incrementos rápidos validados no servidor e reserva pelo custo total. Lojas/personagens têm nomes, mas não são jogadores online; manter distinção da sala compartilhada.
+- Pregões novos:20s, anti-snipe até8s, máximo40s; contratos legados45/12/90 preservados. Incrementos rápidos validados no servidor e reserva pelo custo total. Lojas/personagens têm nomes, mas não são jogadores online; manter distinção da sala compartilhada.
 - Interface sem demo não equivale a produção autenticada. IDs internos de cookie/banco preservam saves; não renomear/apagar sem migração explícita.
 
 ## Experiência e prontidão — 0.6
@@ -85,3 +85,12 @@ Antes de alterar o projeto, leia README.md, PROJECT_STATUS.md, ROADMAP.md, CHANG
 - Formulário usa validação por campo; manter foco no erro real e preservar dados. Senha/termos não podem ser pulados ao remover validação nativa. Nunca colocar senha no URL.
 - Textos públicos devem refletir progresso na conta Supabase. Navegador mantém sessão/preferências; limpeza local não apaga o snapshot da conta. Modo local legado continua isolado.
 - Agendador externo e redirects foram comprovados; SMTP de caixa real não foi. Não confundir gerar/confirmar link administrativo sem envio com entrega de e-mail.
+
+## Negociação e serviços 0.8
+
+- Ler docs/GAMEPLAY_08.md. Anúncio novo não cria oferta imediatamente; contato tem ID/orçamento fixo privado. Nunca aceitar ação de contato antigo nem rerrolar ao recarregar. Ofertas legadas migram honestas, sem golpe retroativo.
+- Conferência não credita dinheiro. Entrega sem conferência exige aceite; fraude perde o ativo e reconhece custo uma vez, sem novo débito de caixa/receita/XP de venda. Pagamento já identificado como pendente bloqueia entrega.
+- Pedido do proprietário admite compra arriscada com passivos ocultos somente mediante consentimento explícito buy-unchecked. Consulta continua necessária para revelar o cadastro; nenhum diálogo substitui cadastro ou cria passivo retroativo.
+- Novos serviços1–5min, diagnóstico completo2min. Prazos de contratos anteriores preservados. Despachante cobra uma vez, conclui pelo worker e nunca apaga origem/garantias ou novos débitos.
+- Guia usa o mesmo capital inicial. Decisões aparecem agendadas uma por vez, bloqueiam ações até escolha e sempre têm alternativa sem desembolso. Não interromper liquidações automáticas/offline.
+- A fixture de relógio Playwright só pode acessar loopback3001 e .data/e2e*.sqlite. Não criar acelerador de produção nem tocar saves reais para testar.

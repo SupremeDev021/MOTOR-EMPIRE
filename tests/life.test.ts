@@ -4,8 +4,12 @@ import { gameView } from "../src/server/store";
 import { publicLife } from "../src/game/life/engine";
 import { score } from "../src/game/v2/bank";
 import { V2_RULES } from "../src/game/v2/rules";
-const start = (seed = 12345) =>
-  act(createGame(0, seed), { type: "buy", carId: "v0" }, 1);
+const start = (seed = 12345) => {
+  const g = act(createGame(0, seed), { type: "buy", carId: "v0" }, 1);
+  g.life!.nextAt = 1;
+  tick(g, 1);
+  return g;
+};
 describe("vida e negócios conectados", () => {
   it("inicia após primeira compra, guarda risco privado e não muda com refresh", () => {
     const empty = createGame(0);
@@ -131,6 +135,7 @@ describe("vida e negócios conectados", () => {
     for (const x of [g, saved]) {
       x.life!.pending = undefined;
       x.life!.lastEventDay = -1;
+      x.life!.nextAt = 3;
     }
     saved.life.stress = 100;
     saved.simulation.reputation = 0;

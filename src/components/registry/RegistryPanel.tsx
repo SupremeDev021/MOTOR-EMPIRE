@@ -1,4 +1,7 @@
 "use client";
+import { documentationQuote } from "@/game/registry-service";
+import { durationLabel } from "@/game/v2/timing";
+import ServiceProgress from "../ServiceProgress";
 import { useState } from "react";
 import type { Game, Action } from "@/game/engine";
 import { modelOf, type Car } from "@/game/catalog";
@@ -7,7 +10,6 @@ import { loanDebt } from "@/game/v2/bank";
 import {
   normalizePlate,
   validPlate,
-  registryDebt,
   registryBlocked,
   REGISTRY_QUERY_COST,
 } from "@/game/registry-record";
@@ -29,7 +31,8 @@ export default function RegistryPanel({
   const vehicle = car ?? cars.find((c) => c.registry?.plate === selected);
   const r = vehicle?.registry;
   const loan = game.simulation.loans.find((l) => l.id === vehicle?.loanLien);
-  const total = vehicle ? registryDebt(vehicle) : 0;
+  const quote = vehicle && r?.checked ? documentationQuote(vehicle) : undefined;
+  const total = quote?.total ?? 0;
   return (
     <section className="registry-panel panel" aria-label="Relatório ME Check">
       <span className="eyebrow">ME CHECK • CADASTRO VEICULAR DO JOGO</span>
@@ -68,6 +71,22 @@ export default function RegistryPanel({
             Consultar placa
           </button>
         </form>
+      )}
+      {vehicle?.documentationJob && (
+        <div className="panel">
+          <h3>ME Despachante · protocolo em andamento</h3>
+          <p>
+            Débitos reservados e serviço contratado. Conclusão prevista:{" "}
+            {new Date(vehicle.documentationJob.ends).toLocaleTimeString(
+              "pt-BR",
+            )}
+            . Restrições permanecem até a conclusão.
+          </p>
+          <ServiceProgress
+            started={vehicle.documentationJob.started}
+            ends={vehicle.documentationJob.ends}
+          />
+        </div>
       )}
       {vehicle && (
         <>
@@ -120,7 +139,7 @@ export default function RegistryPanel({
                   <dd>{money(r.bankSearch ? r.releaseFee : 0)}</dd>
                 </div>
                 <div>
-                  <dt>Total para regularizar</dt>
+                  <dt>Débitos + serviço do despachante</dt>
                   <dd>{money(total)}</dd>
                 </div>
                 <div>
@@ -171,6 +190,7 @@ export default function RegistryPanel({
                 </p>
               )}
               {vehicle.status === "garage" &&
+                !vehicle.documentationJob &&
                 registryBlocked(vehicle) &&
                 !vehicle.loanLien &&
                 !vehicle.auctionLien && (
@@ -181,7 +201,9 @@ export default function RegistryPanel({
                         checked={consent}
                         onChange={(e) => setConsent(e.target.checked)}
                       />
-                      Autorizo quitar {money(total)} com o saldo da loja.
+                      Autorizo contratar o despachante por {money(total)}{" "}
+                      (débitos + {money(quote?.fee ?? 0)} de serviço). Prazo:{" "}
+                      {durationLabel(quote?.duration ?? 60000)}.
                     </label>
                     <button
                       className="button primary"
@@ -194,7 +216,7 @@ export default function RegistryPanel({
                         })
                       }
                     >
-                      Regularizar documentação • {money(total)}
+                      Contratar despachante • {money(total)}
                     </button>
                   </>
                 )}

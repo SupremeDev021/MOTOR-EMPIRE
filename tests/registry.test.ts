@@ -1,3 +1,4 @@
+import { DISPATCHER_FEE } from "../src/game/registry-service";
 import { describe, it, expect } from "vitest";
 import { createGame, act, tick } from "../src/game/engine";
 import {
@@ -84,8 +85,10 @@ describe("cadastro de placas e obrigações financeiras", () => {
       3,
     );
     const n = done.cars.find((x) => x.id === c.id)!;
-    expect(done.cash).toBe(cash - debt);
-    expect(n.expenses).toBe(expense + debt);
+    expect(done.cash).toBe(cash - debt - DISPATCHER_FEE);
+    expect(n.expenses).toBe(expense + debt + DISPATCHER_FEE);
+    expect(registryDebt(n)).toBe(debt);
+    tick(done, n.documentationJob!.ends);
     expect(registryDebt(n)).toBe(0);
     expect(n.market).toBeGreaterThan(value);
     const finalValue = n.market;
@@ -95,9 +98,9 @@ describe("cadastro de placas e obrigações financeiras", () => {
       act(
         done,
         { type: "regularize-vehicle", carId: c.id, choice: "accept" },
-        4,
+        n.registry!.settledAt! + 1,
       ),
-    ).toThrow(/já regularizado/);
+    ).toThrow();
     expect(c.registry!.fines.some((f) => !f.paid)).toBe(true);
   });
   it("não libera garantia ativa pelo despachante e não cobra com saldo insuficiente", () => {

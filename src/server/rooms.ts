@@ -1,7 +1,12 @@
 import { recordCareer, advanceCareer } from "../game/career/engine";
 import { randomInt, randomUUID } from "node:crypto";
 import type { GameStore } from "./store";
-import { auctionFactory, auctionTotal, AuctionV2 } from "../game/v2/auctions";
+import {
+  auctionFactory,
+  auctionTotal,
+  auctionTiming,
+  AuctionV2,
+} from "../game/v2/auctions";
 import { V2_RULES } from "../game/v2/rules";
 import { RULES, money } from "../game/config";
 import { postLedger } from "../game/accounting";
@@ -47,6 +52,7 @@ export function roomView(r: Room, sid: string, now: number) {
     totalNext: auctionTotal(r.lot, r.lot.bid + RULES.bidStep),
     ends: r.lot.ends,
     opened: r.lot.opened,
+    timing: auctionTiming(r.lot),
     feePercent: r.lot.feePercent,
     transport: r.lot.transport,
     documents: r.lot.documents,
@@ -197,6 +203,8 @@ export function roomRequest(
         saveRoom(store, r);
         return roomView(r, sid, now);
       }
+      if (g.life?.pending)
+        throw Error("Resolva a decisão da trajetória antes de agir no leilão.");
       if (action.revision !== r.revision)
         throw Error(
           "A sala recebeu outra atualização. Confira o lance atual e tente novamente.",
@@ -278,10 +286,11 @@ export function roomRequest(
         }
         r.leader = sid;
         r.lot.bid = bid;
-        if (r.lot.ends - now <= V2_RULES.antiSnipeMs)
+        const timing = auctionTiming(r.lot);
+        if (r.lot.ends - now <= timing.antiSnipe)
           r.lot.ends = Math.min(
-            r.lot.opened + V2_RULES.maxAuctionMs,
-            Math.max(r.lot.ends, now + V2_RULES.extensionMs),
+            r.lot.opened + timing.maximum,
+            Math.max(r.lot.ends, now + timing.extension),
           );
         r.history.push({ at: now, text: `${member.name}: ${money(bid)}` });
       }

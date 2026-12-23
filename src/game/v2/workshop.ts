@@ -1,3 +1,4 @@
+import { diagnosisDuration, repairDuration } from "./timing";
 import { recordCareer } from "../career/engine";
 import { careQuote, CARE_SERVICES, type CareService } from "./care";
 import type { Game, Action } from "../engine";
@@ -17,6 +18,7 @@ export function workshopAction(g: Game, a: Action, now: number) {
         kind: "care",
         keys: [],
         cost: service.cost,
+        started: now,
         ends: now + service.ms,
         service: a.choice as CareService,
       },
@@ -45,7 +47,7 @@ export function workshopAction(g: Game, a: Action, now: number) {
     const appraiser = staffLevel(s.company.employees, "appraiser");
     if (appraiser)
       cost = Math.ceil(cost * (1 - Math.min(0.4, 0.15 + appraiser * 0.05)));
-    ends = now + V2_RULES.diagnosisMs;
+    ends = now + diagnosisDuration(group === "all");
   } else {
     if (c.status !== "garage")
       throw Error("Apenas veículos próprios podem ser reparados.");
@@ -75,15 +77,9 @@ export function workshopAction(g: Game, a: Action, now: number) {
     );
     ends =
       now +
-      Math.ceil(
-        V2_RULES.repairMs *
-          (1 -
-            Math.min(
-              0.5,
-              staffLevel(s.company.employees, "mechanic")
-                ? 0.2 + staffLevel(s.company.employees, "mechanic") * 0.05
-                : 0,
-            )),
+      repairDuration(
+        components.map((p) => p!),
+        staffLevel(s.company.employees, "mechanic"),
       );
     c.status = "repair";
   }
@@ -104,6 +100,7 @@ export function workshopAction(g: Game, a: Action, now: number) {
       kind: a.type === "diagnose" ? "diagnosis" : "repair",
       keys,
       cost,
+      started: now,
       ends,
       quality:
         a.type === "repair-components" ? (a.choice as Quality) : undefined,

@@ -63,7 +63,7 @@ export function createRegistry(
     releaseFee: 20000,
   };
 }
-export function registryDebt(c: Car) {
+export function registryDebt(c: Pick<Car, "registry">) {
   const r = c.registry;
   return r
     ? (r.taxes ?? 0) +

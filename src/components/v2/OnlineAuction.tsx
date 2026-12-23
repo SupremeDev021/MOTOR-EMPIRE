@@ -127,7 +127,9 @@ export default function OnlineAuction({
                   onChange={(e) => setAgree(e.target.checked)}
                 />{" "}
                 Aceito caução, comissão, custos, reserva de vaga, transporte
-                automático e prorrogação até 12s nos últimos 12s (máximo 90
+                automático e prorrogação até {room.timing.extension / 1000}s nos
+                últimos {room.timing.antiSnipe / 1000}s (máximo{" "}
+                {room.timing.maximum / 1000}
                 segundos por lote).
               </label>
               <button

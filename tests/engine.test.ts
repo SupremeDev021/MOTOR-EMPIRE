@@ -1,7 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { act, createGame, tick } from "../src/game/engine";
 import { RULES } from "../src/game/config";
-import { established, repaired, fundedBid } from "./helpers";
+import {
+  established,
+  repaired,
+  fundedBid,
+  readyBuyer,
+  saleAct,
+} from "./helpers";
 import { V2_RULES } from "../src/game/v2/rules";
 import { auctionTotal } from "../src/game/v2/auctions";
 import { catalog } from "../src/game/catalog";
@@ -79,10 +85,11 @@ describe("economia controlada no servidor", () => {
       { type: "list", carId: "v0", amount: g.cars[0].market },
       ends + 1,
     );
-    g = act(g, { type: "counter", carId: "v0" }, ends + 2);
+    g = readyBuyer(g, "v0", ends + 2);
+    g = saleAct(g, { type: "counter", carId: "v0" }, ends + 2);
     const c = g.cars[0],
       sale = c.offer!;
-    g = act(g, { type: "sell", carId: "v0" }, ends + 3);
+    g = saleAct(g, { type: "sell", carId: "v0" }, ends + 3);
     expect(g.profit).toBe(
       sale - c.cost - c.expenses - Math.ceil((sale * RULES.saleFee) / 100),
     );
@@ -141,7 +148,7 @@ describe("economia controlada no servidor", () => {
     const n = g.ledger.length;
     tick(g, 6003);
     expect(g.ledger).toHaveLength(n);
-    tick(g, g.auction.ends + 1);
+    tick(g, g.auction.opened + V2_RULES.maxAuctionMs + 1);
     expect(g.auction.reserved).toBe(0);
     expect(g.cash).toBe(RULES.startingCash);
     expect(g.wins).toBe(0);

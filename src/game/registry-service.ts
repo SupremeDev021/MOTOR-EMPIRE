@@ -53,38 +53,84 @@ export function registryAction(g: Game, a: Action, now: number) {
     r.checkedAt = now;
     c.history.push(`Cadastro ${r.plate} consultado pelo ME Check`);
   } else {
-    if (c.status !== "garage" || c.cost <= 0 || c.loanLien || c.auctionLien)
+    if (
+      c.status !== "garage" ||
+      c.cost <= 0 ||
+      c.loanLien ||
+      c.auctionLien ||
+      c.documentationJob
+    )
       throw Error(
         "Regularização exige veículo próprio disponível e sem garantia ativa.",
       );
     if (!r.checked || a.choice !== "accept")
       throw Error("Consulte a placa e aceite o orçamento de regularização.");
     if (!registryBlocked(c)) throw Error("Cadastro já regularizado.");
-    const amount = registryDebt(c);
+    const quote = documentationQuote(c);
     postLedger(
       g,
-      -amount,
-      `ME Despachante • regularização ${r.plate}`,
+      -quote.total,
+      `ME Despachante • débitos e serviço ${r.plate}`,
       now,
       "documentation",
     );
-    c.expenses += amount;
-    r.taxes = 0;
-    r.licensing = 0;
-    r.financing = 0;
-    r.fines = r.fines.map((f) => ({ ...f, paid: true }));
-    r.bankSearch = false;
-    r.settledAt = now;
-    c.documents =
-      c.damageClass === "media"
-        ? "Regularização estrutural pendente"
-        : c.damageClass === "grande"
-          ? "Somente peças / descarte"
-          : "Regular";
+    c.expenses += quote.total;
+    c.documentationJob = {
+      id: `docs-${++g.simulation.jobSequence}`,
+      started: now,
+      ends: now + quote.duration,
+      cost: quote.total,
+      taxes: r.taxes,
+      licensing: r.licensing,
+      financing: r.financing,
+      fines: r.fines.filter((f) => !f.paid).map((f) => f.id),
+      bankSearch: r.bankSearch,
+    };
     c.history.push(
-      `Débitos e restrição de banco regularizados; custo ${amount} centavos`,
+      "ME Despachante contratado: débitos reservados e protocolo em andamento.",
     );
-    recalculate(c);
   }
   return true;
+}
+
+export const DISPATCHER_FEE = 18000;
+export function documentationQuote(
+  c: Pick<import("./catalog").Car, "registry">,
+) {
+  const r = c.registry;
+  const debt = registryDebt(c);
+  const duration = Math.min(
+    300000,
+    60000 +
+      (r?.financing ? 60000 : 0) +
+      (r?.bankSearch ? 60000 : 0) +
+      (r?.fines?.filter((fine) => !fine.paid).length ?? 0) * 15000 +
+      (r?.licensing ? 30000 : 0),
+  );
+  const fee = debt > 0 ? DISPATCHER_FEE : 0;
+  return { debt, fee, total: debt + fee, duration };
+}
+export function documentationTick(g: Game, now: number) {
+  let changed = false;
+  for (const c of g.cars) {
+    const job = c.documentationJob,
+      r = c.registry;
+    if (!job || !r || job.ends > now) continue;
+    r.taxes = Math.max(0, r.taxes - job.taxes);
+    r.licensing = Math.max(0, r.licensing - job.licensing);
+    r.financing = Math.max(0, r.financing - job.financing);
+    r.fines = r.fines.map((f) =>
+      job.fines.includes(f.id) ? { ...f, paid: true } : f,
+    );
+    if (job.bankSearch) r.bankSearch = false;
+    r.settledAt = now;
+    c.documentationJob = undefined;
+    recalculate(c);
+    c.history.push(
+      "ME Despachante: serviço concluído; origem e garantias próprias preservadas.",
+    );
+    g.messages.unshift(`ME Despachante: documentação de ${r.plate} concluída.`);
+    changed = true;
+  }
+  return changed;
 }

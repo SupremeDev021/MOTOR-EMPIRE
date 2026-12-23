@@ -11,6 +11,9 @@ const schema = z
   .object({
     type: z.enum([
       "favorite",
+      "guide-complete",
+      "buyer-check",
+      "buyer-decline",
       "life-choice",
       "plate-query",
       "regularize-vehicle",
@@ -59,6 +62,7 @@ const schema = z
       "leave-auction",
     ]),
     carId: z.string().max(50).optional(),
+    contactId: z.string().max(100).optional(),
     eventId: z
       .string()
       .regex(/^life-[1-9]\d*$/)

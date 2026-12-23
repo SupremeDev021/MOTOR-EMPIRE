@@ -3,7 +3,7 @@ export const CARE_SERVICES = {
   wash: {
     name: "Lavagem completa",
     cost: 8000,
-    ms: 30000,
+    ms: 60000,
     field: "cleanliness",
     target: 100,
     description: "Limpa o veículo. Não corrige danos físicos ou mecânicos.",
@@ -11,7 +11,7 @@ export const CARE_SERVICES = {
   polish: {
     name: "Polimento",
     cost: 60000,
-    ms: 75000,
+    ms: 120000,
     field: "paint",
     target: 85,
     description: "Melhora o acabamento da pintura até 85%. Não repara peças.",
@@ -19,7 +19,7 @@ export const CARE_SERVICES = {
   interior: {
     name: "Higienização interna",
     cost: 63000,
-    ms: 75000,
+    ms: 120000,
     field: "interior",
     target: 90,
     description:

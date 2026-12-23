@@ -1,3 +1,9 @@
+# Situação atual — 0.8.0
+
+Implementação de negociação e serviços no checkout: anúncios com chegada posterior, contatos aleatórios, conferência de pagamento e riscos virtuais, diálogos variados, oficina em lote, despachante, contratos de1–5min, tutorial inicial e decisões obrigatórias inesperadas. Novos leilões20/8/40s. Snapshot e contas existentes preservados; contratos antigos mantêm prazos e ofertas, sem golpe retroativo. Nenhuma migration adicional necessária.
+
+Validação/publicação desta versão registrada em TESTING.md e docs/VERCEL_DEPLOYMENT.md. Especificação:docs/GAMEPLAY_08.md. As evidências0.7.1 abaixo são históricas e não representam por si a validação0.8.
+
 # Situação atual — 0.7.1
 
 Publicado e conferido: https://motor-empire-sigma.vercel.app. Deployment de produção dpl_6NKAZyaGGGhNo7rYcnus9nNvRP9V, fonte cb85857, Node24.x, PostgreSQL/Supabase e login obrigatório. Cadastro corrigido para nomes com maiúsculas/acentos/espaços, erros por campo e confirmação explícita. Textos antigos sobre cookie e migração futura removidos das páginas públicas. Preservados progresso, identificadores e regras financeiras.

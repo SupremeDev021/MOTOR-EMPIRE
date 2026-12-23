@@ -1,3 +1,12 @@
+# 0.8.0 — Interessados, riscos de negociação e serviços com prazo
+
+- Anúncios aguardam contatos aleatórios com nomes, preços e conversas próprios. Conferência no banco, recusa e novas ofertas; riscos virtuais de Pix/cheque/intermediário com consentimento e perda contábil sem débito duplicado.
+- Diálogos mais naturais, vendedores evasivos e passivos ocultos até consulta. Compra sem consulta exige aceitar risco de obrigações desconhecidas.
+- Oficina diagnostica/seleciona todas as peças elegíveis. Novos serviços de1–5min; despachante com orçamento, taxa, protocolo e conclusão offline.
+- Guia inicial de7 passos sem novo dinheiro. Decisões inesperadas e obrigatórias, uma por vez, com opção sem desembolso e bloqueio no servidor.
+- Novos pregões20s, extensão final8s, teto40s e intervalo3s. Prazos/ofertas/serviços anteriores preservados; sem reset de contas.
+- Regras e compatibilidade em docs/GAMEPLAY_08.md. Fotos, expansões patrimoniais e pagamentos mantêm seus status anteriores.
+
 # 0.7.1 — Cadastro, mensagens de progresso e validação offline
 
 - Cadastro ajusta maiúsculas, acentos e espaços do nome de usuário antes do envio, preservando o formato ASCII existente no banco. Não altera identificadores de contas existentes.

@@ -6,7 +6,10 @@ export function offerBounds(car: Car, direction: "buy" | "sell", cash: number) {
       min: Math.ceil((car.price * RULES.minimumOfferPercent) / 100),
       max: Math.min(car.price, Math.max(0, cash - RULES.transferFee)),
     };
-  return { min: car.offer ?? 0, max: car.asking ?? car.market };
+  return {
+    min: car.offer ?? 0,
+    max: Math.max(car.asking ?? car.market, car.offer ?? 0),
+  };
 }
 export function validateOffer(
   car: Car,

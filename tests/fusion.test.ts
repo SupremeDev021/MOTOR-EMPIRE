@@ -1,3 +1,4 @@
+import { deferLife } from "./helpers";
 import { it, expect } from "vitest";
 import { act, createGame, tick } from "../src/game/engine";
 import { inboxThreads } from "../src/game/inbox";
@@ -45,6 +46,7 @@ it("arquivo e silêncio persistem no mesmo snapshot com idempotência", () => {
 });
 it("lavagem cobra uma vez, termina no relógio do servidor e não cura componentes", () => {
   let g = act(createGame(0), { type: "buy", carId: "v0" }, 1);
+  deferLife(g);
   const parts = structuredClone(g.cars[0].components),
     cash = g.cash,
     market = g.cars[0].market;
@@ -54,18 +56,18 @@ it("lavagem cobra uma vez, termina no relógio do servidor e não cura component
   expect(() =>
     act(g, { type: "care-service", carId: "v0", choice: "wash" }, 3),
   ).toThrow();
-  tick(g, 30001);
+  tick(g, 60001);
   expect(g.cars[0].cleanliness).toBeUndefined();
-  tick(g, 30002);
+  tick(g, 60002);
   expect(g.cars[0].cleanliness).toBe(100);
   expect(g.cars[0].components).toEqual(parts);
   expect(g.cars[0].market).toBe(market);
   expect(g.cars[0].status).toBe("garage");
-  tick(g, 30003);
+  tick(g, 60003);
   expect(g.cash).toBe(cash - 8000);
   expect(g.repairs).toBe(0);
   expect(() =>
-    act(g, { type: "care-service", carId: "v0", choice: "wash" }, 30004),
+    act(g, { type: "care-service", carId: "v0", choice: "wash" }, 60004),
   ).toThrow("acabamento");
   expect(g.ledger.reduce((s, e) => s + e.amount, 0)).toBe(g.cash);
 });
@@ -97,10 +99,10 @@ it("worker conclui estética sem navegador e preserva acabamento após revisão"
         { ...a, key: crypto.randomUUID(), revision: r.session.game.revision },
         1,
       );
-    store.processDue(30002);
+    store.processDue(60002);
     expect(store.load(r.id)!.game.cars[0].cleanliness).toBe(100);
     expect(store.load(r.id)!.game.simulation.completedJobs).toHaveLength(1);
-    store.processDue(30003);
+    store.processDue(60003);
     expect(store.load(r.id)!.game.simulation.completedJobs).toHaveLength(1);
   } finally {
     store.close();

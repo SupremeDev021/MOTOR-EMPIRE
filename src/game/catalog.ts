@@ -41,6 +41,18 @@ export const catalog: Model[] = realModels.map((model, i) => ({
   photo: credits[model.id],
 }));
 export type Car = {
+  documentationJob?: {
+    id: string;
+    started: number;
+    ends: number;
+    cost: number;
+    taxes: number;
+    licensing: number;
+    financing: number;
+    fines: string[];
+    bankSearch: boolean;
+  };
+  sale?: import("./sales").SaleCampaign;
   registry?: import("./registry-record").VehicleRegistry;
   id: string;
   modelId: string;
@@ -72,7 +84,8 @@ export type Car = {
     | "sold"
     | "withdrawn"
     | "transit"
-    | "scrapped";
+    | "scrapped"
+    | "lost";
   components?: Component[];
   jobs?: WorkshopJob[];
   damageClass?: "normal" | "pequena" | "media" | "grande";
@@ -85,6 +98,7 @@ export type Car = {
   transportEnd?: number;
   saleProceeds?: number;
   seller?: {
+    honesty?: "direct" | "evasive";
     name: string;
     profile: string;
     urgency: number;

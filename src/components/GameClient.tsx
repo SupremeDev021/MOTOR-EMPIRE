@@ -13,6 +13,8 @@ import {
   tabs,
   tabFromHash,
 } from "./experience/navigation";
+import DecisionDialog from "./life/DecisionDialog";
+import DispatcherDesk from "./registry/DispatcherDesk";
 import LifePanel from "./life/LifePanel";
 import { COSMETICS } from "@/game/career/engine";
 import CareerPanel, { CareerPrompt, EventsPanel } from "./career/CareerPanel";
@@ -63,12 +65,13 @@ import { Action } from "@/game/engine";
 import { Car, catalog, modelOf } from "@/game/catalog";
 import { money, level, title, RULES, PLANS } from "@/game/config";
 const tutorial = [
-  "Boas-vindas! Você recebeu R$ 30.000 virtuais e duas vagas. Consulte a placa, planeje os custos e construa sua loja.",
-  "No Marketplace, pesquise um Fiat Uno. Compare preço, Tabela ME e despesas antes de agir.",
-  "Abra os detalhes e faça uma proposta ao vendedor. A faixa de envio não garante aceite; consulte histórico e custos.",
-  "Compre o veículo. O servidor desconta o preço e a taxa de transferência juntos.",
-  "Na oficina, diagnostique os sistemas e escolha os componentes que quer reparar. Estética tem serviços separados, com preço e prazo próprios.",
-  "Anuncie seu carro, receba uma proposta e faça uma contraproposta. A venda desconta 3% de taxa. Confira o lucro no Financeiro.",
+  "Você começa com R$ 30.000 virtuais e duas vagas. Esse é o capital da sua partida: taxas, diagnósticos, serviços e compras saem desse mesmo saldo.",
+  "No Marketplace, compare preço pedido e Tabela ME. O vendedor pode omitir problemas: promessa na conversa não substitui checagem.",
+  "Abra o ME Check e consulte a placa. Débitos, multas e restrições só aparecem na consulta. Na oficina, use Diagnosticar todas as peças para conhecer os sistemas.",
+  "Negocie pela barra de proposta e confirme a compra. Comprar sem consulta exige aceitar o risco de obrigações desconhecidas. Reserve caixa para transferência e reparos.",
+  "Na garagem, selecione as peças diagnosticadas ou use Selecionar todas as peças reparáveis. Os serviços levam de 1 a 5 minutos e continuam com o jogo fechado. O despachante cuida da documentação.",
+  "Publique o anúncio e aguarde as mensagens. Compare os interessados, recuse ofertas ruins e confira o pagamento no banco. Um comprovante ou promessa de cheque não garante recebimento.",
+  "Acompanhe o ME Bank, os prazos e sua loja. Acontecimentos surgem ao longo da jornada: escolha uma resposta para continuar. O progresso fica vinculado à sua conta.",
 ];
 export default function GameClient() {
   const [commandOpen, setCommandOpen] = useState(false);
@@ -264,7 +267,7 @@ export default function GameClient() {
                 : ((
                     {
                       buy: "Veículo comprado. As chaves já estão na sua garagem.",
-                      list: "Anúncio publicado. Confira a proposta recebida.",
+                      list: "Anúncio publicado. Aguarde os interessados nas mensagens.",
                       sell: "Venda concluída. O recebimento já está no extrato.",
                       "plate-query":
                         "Consulta concluída. Seu relatório está disponível.",
@@ -364,6 +367,13 @@ export default function GameClient() {
   const net =
     g.cash + stock + g.auction.reserved + (g.onlineReserved ?? 0) - debt(g);
   const car = g.cars.find((c) => c.id === selected);
+  const guideStep = step ?? (g.guide && !g.guide.completed ? 0 : null);
+  async function finishGuide() {
+    if (g?.guide && !g.guide.completed) {
+      if (!(await run({ type: "guide-complete" }))) return;
+    }
+    setStep(null);
+  }
   const filtered = g.cars
     .filter(
       (c) =>
@@ -1149,9 +1159,7 @@ export default function GameClient() {
           {tab === "Minha trajetória" && (
             <LifePanel g={g} busy={busy} run={run} />
           )}
-          {tab === "ME Check" && (
-            <RegistryPanel game={g} busy={busy} run={run} />
-          )}
+          {tab === "ME Check" && <DispatcherDesk g={g} busy={busy} run={run} />}
           {tab === "Oficina" && <WorkshopHub g={g} busy={busy} run={run} />}
           {tab === "Leilões" && (
             <AuctionPanel
@@ -1293,7 +1301,7 @@ export default function GameClient() {
           }}
         />
       )}
-      {car && (
+      {car && !g.life?.pending && (
         <Modal
           label={chatOpen ? "Negociação do veículo" : "Detalhes do veículo"}
           className={chatOpen ? "negotiation-modal" : ""}
@@ -1303,7 +1311,7 @@ export default function GameClient() {
         >
           {chatOpen ? (
             <NegotiationChat
-              key={`${car.id}:${car.listingRound ?? 0}:${car.status === "market" ? "buy" : "owned"}`}
+              key={`${car.id}:${car.listingRound ?? 0}:${car.sale?.active?.id ?? "waiting"}:${car.status === "market" ? "buy" : "owned"}`}
               game={g}
               car={car}
               cash={g.cash}
@@ -1492,6 +1500,7 @@ export default function GameClient() {
                         busy ||
                         !!car.loanLien ||
                         !!car.auctionLien ||
+                        !!car.documentationJob ||
                         circulationBlocked(car)
                       }
                       onClick={() =>
@@ -1526,10 +1535,13 @@ export default function GameClient() {
                 )}
                 {car.status === "listed" && (
                   <section className="negotiation-entry">
-                    <h3>Rafael • Comprador</h3>
+                    <h3>
+                      {car.sale?.active?.name ?? "Aguardando interessados"}
+                    </h3>
                     <p>
-                      Você recebeu uma proposta de {money(car.offer!)}. Abra a
-                      conversa para negociar ou concluir a venda.
+                      {car.offer
+                        ? `Você recebeu uma proposta de ${money(car.offer)}. Abra a conversa, compare e confira o pagamento.`
+                        : "O anúncio está no ar. Novos interessados entram em contato com o tempo; você receberá mensagens quando chegarem."}
                     </p>
                     <button
                       className="button primary full"
@@ -1583,38 +1595,49 @@ export default function GameClient() {
           )}
         </Modal>
       )}
-      {step !== null && (
+      {guideStep !== null && !g.life?.pending && (
         <Modal
           label="Tutorial"
           className="tutorial"
-          onClose={() => setStep(null)}
+          onClose={() => {
+            void finishGuide();
+          }}
         >
           <span className="eyebrow">
-            PRIMEIROS NEGÓCIOS / {step + 1} DE {tutorial.length}
+            PRIMEIROS NEGÓCIOS / {guideStep + 1} DE {tutorial.length}
           </span>
           <BookOpen size={42} />
           <h2>
-            {step === 0
+            {guideStep === 0
               ? "Sua jornada começa agora."
               : "Um passo para o próximo negócio."}
           </h2>
-          <p>{tutorial[step]}</p>
+          <p>{tutorial[guideStep]}</p>
           <div className="hero-actions">
             <button
               className="button primary"
               onClick={() =>
-                step < tutorial.length - 1 ? setStep(step + 1) : setStep(null)
+                guideStep < tutorial.length - 1
+                  ? setStep(guideStep + 1)
+                  : void finishGuide()
               }
             >
-              {step === tutorial.length - 1 ? "Vamos jogar" : "Próximo"}{" "}
+              {guideStep === tutorial.length - 1 ? "Vamos jogar" : "Próximo"}{" "}
               <ChevronRight size={16} />
             </button>
-            <button className="text-button" onClick={() => setStep(null)}>
-              Pular tutorial
+            <button
+              className="text-button"
+              disabled={busy}
+              onClick={() => {
+                void finishGuide();
+              }}
+            >
+              Começar a jogar
             </button>
           </div>
         </Modal>
       )}
+      <DecisionDialog g={g} busy={busy} run={run} error={error} />
     </div>
   );
 }

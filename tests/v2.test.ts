@@ -1,3 +1,4 @@
+import { deferLife } from "./helpers";
 import { describe, it, expect } from "vitest";
 import { act, createGame, tick } from "../src/game/engine";
 import { V2_RULES } from "../src/game/v2/rules";
@@ -418,7 +419,8 @@ it("treinamento melhora prazo mecânico e mantém custo salarial", () => {
   let g = act(createGame(0), { type: "buy", carId: "v0" }, 1);
   g = act(g, { type: "hire", choice: "mechanic" }, 2);
   g = act(g, { type: "diagnose", carId: "v0", choice: "motor" }, 3);
-  tick(g, 5003);
+  deferLife(g);
+  tick(g, 60003);
   const p = g.cars[0].components!.find(
     (p) => p.group === "motor" && p.condition < 88,
   )!;
@@ -428,10 +430,10 @@ it("treinamento melhora prazo mecânico e mantém custo salarial", () => {
     choice: "aftermarket",
     componentIds: [p.id],
   };
-  const normal = act(g, action, 5004);
+  const normal = act(g, action, 60004);
   const e = g.simulation.company.employees[0];
-  g = act(g, { type: "train", choice: e.id }, 5004);
-  const trained = act(g, action, 5004);
+  g = act(g, { type: "train", choice: e.id }, 60004);
+  const trained = act(g, action, 60004);
   expect(trained.cars[0].jobs![0].ends).toBeLessThan(
     normal.cars[0].jobs![0].ends,
   );

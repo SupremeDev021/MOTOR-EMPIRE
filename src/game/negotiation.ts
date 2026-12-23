@@ -11,6 +11,7 @@ export type ChatMessage = {
 export type Conversation = {
   id: string;
   carId: string;
+  contactName?: string;
   direction: "buy" | "sell";
   messages: ChatMessage[];
 };
@@ -28,7 +29,9 @@ export const SELL_REPLIES = {
   payment: "Como será o pagamento?",
 } as const;
 export function conversationKey(car: Car, direction: "buy" | "sell") {
-  return `${car.id}:${direction}:${direction === "sell" ? (car.listingRound ?? 0) : 0}`;
+  if (direction === "sell" && car.sale?.active?.chatKey)
+    return car.sale.active.chatKey;
+  return `${car.id}:${direction}:${direction === "sell" ? (car.listingRound ?? 0) : 0}${direction === "sell" && car.sale ? ":" + (car.sale.active?.id ?? "waiting") : ""}`;
 }
 export function addMessage(
   chat: Conversation,
@@ -58,6 +61,10 @@ export function ensureConversation(
       id: key,
       carId: c.id,
       direction,
+      contactName:
+        direction === "buy"
+          ? c.seller?.name
+          : (c.sale?.active?.name ?? "Seu anúncio"),
       messages: [],
     };
     const m = modelOf(c);
@@ -65,23 +72,64 @@ export function ensureConversation(
       addMessage(
         chat,
         "player",
-        `Olá! Tenho interesse no ${m.brand} ${m.name}. Ainda está disponível?`,
+        `Oi! Vi o anúncio do ${m.name}. Ainda tá com ele?`,
         now,
       );
       addMessage(
         chat,
         "npc",
-        `Oi! Está disponível, sim. Estou pedindo ${money(c.price)}. Podemos conversar sobre o veículo e sua proposta.`,
+        [
+          `Opa, tá sim! Tô pedindo ${money(c.price)}. Quer saber alguma coisa dele?`,
+          `Oi! Ainda não fechei com ninguém. O ${m.name} tá disponível, pode perguntar.`,
+          `Tudo bem? Tá comigo ainda. Anunciei por ${money(c.price)}, mas vamos conversar.`,
+        ][(g.simulation.seed + chat.id.length) % 3],
         now,
       );
     } else {
-      addMessage(
-        chat,
-        "npc",
-        `Olá! Vi seu ${m.brand} ${m.name} e tenho interesse. Posso oferecer ${money(c.offer!)}. O que acha?`,
-        now,
-      );
+      const buyer = c.sale?.active;
+      if (!buyer)
+        addMessage(
+          chat,
+          "system",
+          "Anúncio no ar. Vamos avisar quando alguém chamar; nenhuma proposta chegou ainda.",
+          now,
+        );
+      else {
+        const openings = [
+          `Oi! Vi seu ${m.name}. Sou ${buyer.name.split(" ")[0]}. Tenho ${money(c.offer!)} pra fechar, dá negócio?`,
+          `Boa! Gostei do ${m.name}. Se estiver disponível, consigo oferecer ${money(c.offer!)}.`,
+          `Tudo bem? Tô procurando um carro assim. Chega em ${money(c.offer!)} pra eu ir olhar?`,
+        ];
+        addMessage(
+          chat,
+          "npc",
+          openings[(g.simulation.seed + chat.id.length) % openings.length],
+          now,
+        );
+        if (buyer.kind === "pix-scam")
+          addMessage(
+            chat,
+            "npc",
+            "O Pix fica agendado. Posso te mostrar um comprovante, aí você já libera o carro pra mim?",
+            now,
+          );
+        if (buyer.kind === "cheque-scam")
+          addMessage(
+            chat,
+            "npc",
+            "Posso pagar em cheque e buscar hoje? A compensação fica pra depois, mas pode confiar.",
+            now,
+          );
+        if (buyer.kind === "intermediary-scam")
+          addMessage(
+            chat,
+            "npc",
+            "Quem vai buscar é outra pessoa. O pagamento fica com um terceiro, vamos acertando por mensagem.",
+            now,
+          );
+      }
     }
+
     g.conversations[key] = chat;
   }
   return g.conversations[key];
@@ -93,24 +141,62 @@ export function talk(g: Game, c: Car, choice: string, now: number) {
     throw Error("Resposta de negociação inválida.");
   const chat = ensureConversation(g, c, direction, now);
   addMessage(chat, "player", (allowed as Record<string, string>)[choice], now);
+  const checked = !!c.registry?.checked,
+    evasive = c.seller?.honesty === "evasive";
+  const choose = (lines: string[]) =>
+    lines[
+      (g.simulation.seed + chat.messages.length + c.id.length) % lines.length
+    ];
   const replies: Record<string, string> =
     direction === "buy"
       ? {
-          condition: `A condição mecânica está em ${c.condition}%. Pneus em ${c.tires}% e carroceria em ${c.body}%. Prefiro ser transparente: considere esses pontos e o custo de reparo antes de fechar.`,
+          condition: evasive
+            ? choose([
+                "Pra mim tá normal. Tô usando direto, sabe? Melhor você dar uma olhada quando vier.",
+                "Não fiz revisão detalhada. Pelo que eu percebo, tá andando bem.",
+              ])
+            : choose([
+                "Uso no dia a dia, mas carro usado sempre merece uma olhada na oficina. Pode levar pra diagnosticar.",
+                "Prefiro que você confira os sistemas. Não quero prometer revisão sem um laudo.",
+              ]),
           reason:
             c.origin === "Repasse"
-              ? "Sou lojista e preciso girar o estoque. Estou oferecendo este veículo no repasse, já considerando sua condição."
-              : "Estou renovando os veículos disponíveis. Analise com calma o estado e a Tabela ME antes de decidir.",
-          owners: `O histórico virtual registra ${c.owners} proprietário(s) e ${c.km.toLocaleString("pt-BR")} km. Você também pode consultar os detalhes do anúncio.`,
-          documents: `A situação documental é: ${c.documents}. Consulte a placa ${c.registry?.plate ?? "no cadastro"} no ME Check para verificar débitos, multas, financiamento e restrições do banco. A transferência custa R$ 250.`,
-          cash: "Pagamento à vista ajuda! Me envie uma proposta em reais virtuais. O veículo só é transferido quando você confirma a compra.",
+              ? "Preciso girar o estoque. Se fechar logo e fizer sentido nos valores, a gente resolve."
+              : choose([
+                  "Tô mudando os planos por aqui, por isso anunciei.",
+                  "Quero trocar de carro. Já apareceram interessados, mas ainda não fechei.",
+                ]),
+          owners: `Pelo histórico que tenho, foram ${c.owners} donos. A quilometragem anunciada é ${c.km.toLocaleString("pt-BR")} km. Pode conferir com calma.`,
+          documents: checked
+            ? `Agora você tem o relatório do ME Check. Vamos considerar o que apareceu ali antes de fechar.`
+            : evasive
+              ? choose([
+                  "Até onde sei tá tranquilo, é só transferir. Essa parte eu deixo pra resolver depois.",
+                  "O antigo dono disse que tava tudo certo. Nunca fui atrás de consultar, não.",
+                ])
+              : "Ainda não tenho a consulta atualizada. Confere a placa no ME Check antes de bater o martelo.",
+          cash: choose([
+            "À vista ajuda. Me diz quanto você consegue e a gente vê se fecha.",
+            "Se vier buscar e o valor fizer sentido, podemos resolver. Qual sua proposta?",
+          ]),
         }
       : {
-          interest: `Gostei do modelo. Estou considerando o estado de ${c.condition}% e a referência da Tabela ME. Minha oferta atual é ${money(c.offer!)}.`,
+          interest: choose([
+            `Gostei, mas tô comparando com outros. Minha proposta é ${money(c.offer ?? 0)}.`,
+            `O carro me atende. Só preciso encaixar o preço no meu orçamento.`,
+          ]),
           collection:
-            "Na simulação, a transferência é imediata quando você aceita minha oferta. Não há retirada física ou espera por outro jogador.",
-          condition: `Obrigado pelas informações! Estou considerando a condição atual de ${c.condition}%. Podemos conversar sobre o valor, mas preciso respeitar meu orçamento.`,
-          payment: `Pagamento integral em moeda virtual pelo jogo. Ao aceitar ${money(c.offer!)}, você recebe o valor menos a taxa de venda. Não existe pagamento ou saque em dinheiro real.`,
+            "Se acertarmos o pagamento e a transferência, combino a retirada com você.",
+          condition:
+            "Entendi. Tem diagnóstico e histórico dos serviços? Quero saber o que já foi feito.",
+          payment:
+            c.sale?.active?.payment === "cheque"
+              ? "Seria em cheque, com compensação depois da retirada. Consegue fazer assim?"
+              : c.sale?.active?.payment === "intermediario"
+                ? "Tem um terceiro no meio da negociação. Eu queria adiantar a retirada antes de ele liquidar."
+                : c.sale?.active?.kind === "pix-scam"
+                  ? "Tenho um comprovante, só falta cair. Dá pra liberar antes da confirmação?"
+                  : "Fazemos a liquidação junto da transferência pelo banco do jogo. Pode conferir os dados antes.",
         };
   addMessage(chat, "npc", replies[choice], now);
 }

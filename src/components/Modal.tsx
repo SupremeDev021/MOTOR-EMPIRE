@@ -5,11 +5,13 @@ export default function Modal({
   onClose,
   label,
   className = "",
+  dismissible = true,
 }: {
   children: ReactNode;
   onClose: () => void;
   label: string;
   className?: string;
+  dismissible?: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
   const close = useRef(onClose);
@@ -24,7 +26,10 @@ export default function Modal({
       ref.current?.querySelector<HTMLElement>("[data-autofocus]") ?? ref.current
     )?.focus();
     function key(e: KeyboardEvent) {
-      if (e.key === "Escape") close.current();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        if (dismissible) close.current();
+      }
       if (e.key !== "Tab") return;
       const items = [
         ...ref.current!.querySelectorAll<HTMLElement>(
@@ -68,12 +73,12 @@ export default function Modal({
       document.body.style.overflow = overflow;
       old?.focus();
     };
-  }, []);
+  }, [dismissible]);
   return (
     <div
       className="modal-backdrop"
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (dismissible && e.target === e.currentTarget) onClose();
       }}
     >
       <section

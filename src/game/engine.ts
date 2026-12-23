@@ -1,6 +1,18 @@
+import {
+  salesTick,
+  scheduleBuyer,
+  buyerAction,
+  requireBuyer,
+  isScam,
+  recordFraudLoss,
+} from "./sales";
 import { migratePresentation } from "./presentation";
 import { lifeTick, lifeAction, type LifeState } from "./life/engine";
-import { ensureRegistries, registryAction } from "./registry-service";
+import {
+  ensureRegistries,
+  registryAction,
+  documentationTick,
+} from "./registry-service";
 import { registryBlocked } from "./registry-record";
 import {
   careerAction,
@@ -9,7 +21,7 @@ import {
   type CareerState,
 } from "./career/engine";
 import { inboxAction, type InboxState } from "./inbox";
-import { staffLevel } from "./v2/rules";
+
 import { scenarioAction } from "./v2/scenarios";
 import { postLedger } from "./accounting";
 import type { Simulation } from "./v2/types";
@@ -47,6 +59,7 @@ export type Entry = {
 export type Auction = AuctionV2;
 export type Game = {
   life?: LifeState;
+  guide?: { completed: boolean };
   copyVersion?: 1;
   career?: CareerState;
   inbox?: Record<string, InboxState>;
@@ -76,6 +89,7 @@ export type Game = {
 };
 export function createGame(now = Date.now(), seed = 12345): Game {
   return {
+    guide: { completed: false },
     simulation: createSimulation(seed, now),
     cash: RULES.startingCash,
     xp: 0,
@@ -145,13 +159,23 @@ export function tick(g: Game, now = Date.now()) {
   if (g.wins > oldWins) recordCareer(g, "auction", now, g.auction.id);
   const careerChanged = advanceCareer(g, now);
   const lifeChanged = lifeTick(g, now);
+  const salesChanged = salesTick(g, now);
+  const docsChanged = documentationTick(g, now);
   g.messages = g.messages.slice(0, 60);
-  if (stamp() !== before || careerChanged || lifeChanged) g.revision++;
+  if (
+    stamp() !== before ||
+    careerChanged ||
+    lifeChanged ||
+    salesChanged ||
+    docsChanged
+  )
+    g.revision++;
 }
 export type Action = {
   type: string;
   carId?: string;
   eventId?: string;
+  contactId?: string;
   amount?: number;
   choice?: string;
   term?: number;
@@ -171,6 +195,8 @@ export type Action = {
 export function act(original: Game, a: Action, now = Date.now()): Game {
   const g = structuredClone(original);
   tick(g, now);
+  if (g.life?.pending && a.type !== "life-choice")
+    throw Error("Tome a decisão pendente da trajetória antes de continuar.");
   const c = g.cars.find((c) => c.id === a.carId);
   const amount = a.amount;
   const space = () =>
@@ -180,6 +206,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
     g.capacity;
   if (
     lifeAction(g, a, now) ||
+    buyerAction(g, a, now) ||
     registryAction(g, a, now) ||
     careerAction(g, a, now) ||
     inboxAction(g, a) ||
@@ -193,6 +220,9 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
     return g;
   }
   switch (a.type) {
+    case "guide-complete":
+      g.guide = { completed: true };
+      break;
     case "favorite":
       check(c, "Veículo inexistente.");
       g.favorites = g.favorites.includes(c!.id)
@@ -246,8 +276,9 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       check(space(), "Garagem cheia. Inclua o espaço reservado no leilão.");
       check(
         !registryBlocked(c!) ||
+          a.choice === "buy-unchecked" ||
           (!!c!.registry?.checked && a.choice === "accept-liabilities"),
-        "Consulte a placa no ME Check e aceite os débitos vinculados antes de comprar.",
+        "Consulte o ME Check ou aceite expressamente comprar sem conhecer débitos e restrições.",
       );
       entry(g, -(c!.price + RULES.transferFee), "Compra + transferência", now);
       {
@@ -279,7 +310,10 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
     case "list":
       check(c?.status === "garage", "Veículo indisponível para anúncio.");
       check(
-        !c!.loanLien && !c!.auctionLien,
+        !c!.loanLien &&
+          !c!.auctionLien &&
+          !c!.documentationJob &&
+          !c!.jobs?.length,
         "Veículo vinculado a garantia ou penhor. Quite/libere o vínculo.",
       );
       check(
@@ -296,34 +330,22 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       c!.expenses += RULES.listingFee;
       c!.listingRound = (c!.listingRound ?? 0) + 1;
       c!.asking = amount;
-      const saleDemand = Math.min(
-        100,
-        c!.demand +
-          Math.min(
-            15,
-            staffLevel(g.simulation.company.employees, "seller") * 5,
-          ) +
-          (g.simulation.company.city === c!.location ? 3 : 0) +
-          (g.simulation.company.specialty === "Populares" &&
-          c!.modelId.endsWith("0")
-            ? 2
-            : 0),
-      );
-      c!.saleCeiling = Math.round(
-        c!.market * (0.8 + (saleDemand / 100) * 0.16) +
-          g.simulation.company.marketing * 0.2 +
-          (c!.market * (g.simulation.reputation - 50)) / 2500,
-      );
-      c!.offer = Math.min(amount!, Math.round(c!.saleCeiling * 0.96));
-      c!.offerExpires = now + 180_000;
       c!.status = "listed";
+      c!.sale = {
+        round: c!.listingRound!,
+        sequence: 0,
+        past: c!.sale?.past ?? [],
+      };
+      scheduleBuyer(g, c!, now);
       ensureConversation(g, c!, "sell", now);
       g.messages.unshift(
-        "Rafael • Atendimento: Gostei do veículo! Minha proposta já está na sua garagem.",
+        "Anúncio publicado. Os interessados chegarão pelas mensagens; compare as propostas e confira o pagamento.",
       );
       break;
     case "counter":
       check(c?.status === "listed", "Não há negociação ativa.");
+      const buyer = requireBuyer(c!, a);
+      buyer.counterCount++;
       if (amount !== undefined) validateOffer(c!, "sell", g.cash, amount);
       c!.offer = Math.max(
         c!.offer!,
@@ -346,12 +368,16 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
         addMessage(
           chat,
           "npc",
-          `Revisei os números. Consigo oferecer ${money(c!.offer)}; esse valor respeita meu orçamento. Você pode aceitar ou continuar analisando.`,
+          [
+            `Olha, consigo chegar em ${money(c!.offer)}. Se topar, a gente combina os detalhes.`,
+            `Fiz as contas aqui. Meu limite fica em ${money(c!.offer)}, dá pra fechar assim?`,
+            `Pra mim aperta um pouco, mas ${money(c!.offer)} eu consigo. O que acha?`,
+          ][(g.simulation.seed + buyer.counterCount) % 3],
           now,
         );
       }
       g.messages.unshift(
-        "Rafael • Atendimento: Consigo melhorar a oferta. Esse é meu limite, já considerando o mercado.",
+        `${buyer.name}: pra fechar, consigo ir até ${money(c!.offer!)}. Mais que isso fica fora do meu orçamento.`,
       );
       break;
     case "unlist":
@@ -367,6 +393,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       break;
     case "sell":
       check(c?.status === "listed" && c!.offer, "Não há proposta disponível.");
+      const saleBuyer = requireBuyer(c!, a);
       check(!c!.loanLien && !c!.auctionLien, "Garantia impede a venda.");
       check(
         !circulationBlocked(c!),
@@ -376,6 +403,18 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
         !c!.offerExpires || c!.offerExpires > now,
         "Proposta expirada. Retire e republique para receber novo cliente.",
       );
+      check(
+        saleBuyer.checked || a.choice === "release-unverified",
+        "Confira o pagamento ou aceite expressamente o risco de liberar sem conferência.",
+      );
+      if (isScam(saleBuyer)) {
+        check(
+          a.choice === "release-unverified",
+          "Confira o pagamento no banco ou confirme expressamente o risco antes de liberar o veículo.",
+        );
+        recordFraudLoss(g, c!, now);
+        break;
+      }
       {
         const fee = Math.ceil((c!.offer! * RULES.saleFee) / 100);
         entry(
@@ -410,7 +449,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
         c!.saleProceeds = c!.offer!;
         g.simulation.revenue += c!.offer!;
         c!.status = "sold";
-        c!.history.push("Transferido para Rafael");
+        c!.history.push(`Transferido para ${saleBuyer.name}`);
         g.sales++;
         g.xp += 65;
       }
@@ -481,7 +520,7 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       if (!original.conversations[key] && chat.direction === "buy")
         recordCareer(g, "talk", now, key);
   }
-  if (a.type === "sell" && c)
+  if (a.type === "sell" && c && c.status === "sold")
     recordCareer(
       g,
       "sale",

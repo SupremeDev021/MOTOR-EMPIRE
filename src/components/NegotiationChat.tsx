@@ -55,7 +55,16 @@ export default function NegotiationChat({
 }) {
   const buying = chat?.direction === "buy";
   const model = modelOf(car);
-  const contact = buying ? (car.seller?.name ?? "Marina") : "Rafael";
+  const contact =
+    chat?.contactName ??
+    (buying
+      ? (car.seller?.name ?? "Marina")
+      : (car.sale?.active?.name ?? "Seu anúncio"));
+  const buyer = car.sale?.active;
+  const waiting = !buying && !car.offer;
+  const [unchecked, setUnchecked] = useState(false);
+  const submitAction = (a: Action) =>
+    onAction({ ...a, contactId: !buying ? buyer?.id : undefined });
   const replies = buying ? BUY_REPLIES : SELL_REPLIES;
   const completed = buying
     ? ["garage", "repair", "listed", "sold", "transit"].includes(car.status)
@@ -89,7 +98,7 @@ export default function NegotiationChat({
   }, [last, busy]);
   async function propose() {
     if (!validAmount || cents === null) return;
-    const ok = await onAction({
+    const ok = await submitAction({
       type: buying ? "negotiate" : "counter",
       carId: car.id,
       amount: cents,
@@ -117,7 +126,13 @@ export default function NegotiationChat({
         >
           <ArrowLeft size={22} />
         </button>
-        <span className="chat-avatar">{buying ? "MN" : "RF"}</span>
+        <span className="chat-avatar">
+          {contact
+            .split(" ")
+            .map((n) => n[0])
+            .slice(0, 2)
+            .join("")}
+        </span>
         <div className="chat-contact">
           <strong>{contact}</strong>
           <small>
@@ -158,7 +173,14 @@ export default function NegotiationChat({
             {!buying && (
               <>
                 {" "}
-                · Oferta <strong>{money(car.offer ?? 0)}</strong>
+                ·{" "}
+                {car.offer ? (
+                  <>
+                    Oferta <strong>{money(car.offer)}</strong>
+                  </>
+                ) : (
+                  "Aguardando interessados"
+                )}
               </>
             )}
           </p>
@@ -207,7 +229,7 @@ export default function NegotiationChat({
       <footer className="chat-controls">
         <details className="chat-registry">
           <summary>Consultar placa {car.registry?.plate} • ME Check</summary>
-          <RegistryPanel game={game} car={car} busy={busy} run={onAction} />
+          <RegistryPanel game={game} car={car} busy={busy} run={submitAction} />
         </details>
         {buying && car.registry?.checked && registryBlocked(car) && (
           <label className="registry-consent">
@@ -220,7 +242,58 @@ export default function NegotiationChat({
           </label>
         )}
 
-        {ended ? (
+        {!ended &&
+          ((buying && !car.registry?.checked) ||
+            (!buying && buyer && !buyer.checked)) && (
+            <label className="registry-consent">
+              <input
+                type="checkbox"
+                checked={unchecked}
+                onChange={(e) => setUnchecked(e.target.checked)}
+              />
+              {buying
+                ? "Aceito comprar sem consulta e assumir possíveis débitos e restrições ainda desconhecidos."
+                : "Aceito liberar o veículo sem conferir o pagamento e assumo o risco de perder o bem neste jogo."}
+            </label>
+          )}
+        {!buying && buyer && !ended && (
+          <div className="hero-actions">
+            <button
+              className="button subtle"
+              disabled={busy || buyer.checked}
+              onClick={() =>
+                submitAction({ type: "buyer-check", carId: car.id })
+              }
+            >
+              Conferir pagamento no banco
+            </button>
+            <button
+              className="text-button"
+              disabled={busy}
+              onClick={() =>
+                submitAction({ type: "buyer-decline", carId: car.id })
+              }
+            >
+              Recusar proposta e aguardar outro interessado
+            </button>
+            {buyer.checked && (
+              <p>
+                {buyer.checkResult === "cleared"
+                  ? "Pagador conferido. Crédito ocorre na transferência."
+                  : "Pagamento não confirmado. Não libere o veículo."}
+              </p>
+            )}
+          </div>
+        )}
+        {waiting && !ended ? (
+          <div className="panel">
+            <h3>Anúncio publicado</h3>
+            <p>
+              Os interessados chegam com o tempo. Você receberá uma mensagem
+              quando houver proposta.
+            </p>
+          </div>
+        ) : ended ? (
           <section className="chat-result">
             <Handshake size={26} />
             <h3>
@@ -228,14 +301,18 @@ export default function NegotiationChat({
                 ? buying
                   ? "Compra concluída!"
                   : "Negócio fechado!"
-                : "Conversa encerrada"}
+                : car.status === "lost"
+                  ? "Pagamento não confirmado"
+                  : "Conversa encerrada"}
             </h3>
             <p>
               {completed
                 ? buying
                   ? "O veículo já está na sua garagem."
                   : "Pagamento virtual e experiência registrados no servidor."
-                : "Este anúncio ou rodada já terminou. O histórico foi preservado."}
+                : car.status === "lost"
+                  ? "O pagamento não foi liquidado. O veículo saiu do estoque sem recebimento. Consulte o financeiro e confira o banco antes das próximas entregas."
+                  : "Este anúncio ou rodada já terminou. O histórico foi preservado."}
             </p>
             <button
               className="button primary full"
@@ -272,7 +349,7 @@ export default function NegotiationChat({
                 aria-label="Enviar resposta"
                 onClick={async () => {
                   if (
-                    await onAction({
+                    await submitAction({
                       type: "chat-reply",
                       carId: car.id,
                       choice: reply,
@@ -303,18 +380,27 @@ export default function NegotiationChat({
                 }
                 disabled={
                   busy ||
+                  (buying && !car.registry?.checked && !unchecked) ||
+                  (!buying && !buyer?.checked && !unchecked) ||
+                  (!buying && buyer?.checkResult === "pending") ||
                   (buying &&
                     !!car.registry?.checked &&
                     registryBlocked(car) &&
                     !acceptLiabilities)
                 }
                 onClick={() =>
-                  onAction({
+                  submitAction({
                     type: buying ? "buy" : "sell",
                     carId: car.id,
-                    choice: acceptLiabilities
-                      ? "accept-liabilities"
-                      : undefined,
+                    choice: buying
+                      ? car.registry?.checked
+                        ? acceptLiabilities
+                          ? "accept-liabilities"
+                          : undefined
+                        : "buy-unchecked"
+                      : unchecked
+                        ? "release-unverified"
+                        : undefined,
                   })
                 }
               >
@@ -371,7 +457,7 @@ export default function NegotiationChat({
                     className="chat-action"
                     disabled={busy}
                     onClick={() =>
-                      onAction({
+                      submitAction({
                         type: "chat-reply",
                         carId: car.id,
                         choice: key,
@@ -387,7 +473,9 @@ export default function NegotiationChat({
                 <button
                   className="chat-action"
                   disabled={busy}
-                  onClick={() => onAction({ type: "counter", carId: car.id })}
+                  onClick={() =>
+                    submitAction({ type: "counter", carId: car.id })
+                  }
                 >
                   <ArrowUpRight size={18} />
                   <span>Pedir uma oferta melhor</span>

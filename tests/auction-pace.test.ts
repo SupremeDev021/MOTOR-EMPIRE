@@ -7,9 +7,9 @@ import { V2_RULES } from "../src/game/v2/rules";
 import { RULES } from "../src/game/config";
 import { auctionTotal } from "../src/game/v2/auctions";
 describe("pregões curtos e incrementos rápidos", () => {
-  it("abre com 45s e permite incremento rápido com reserva integral", () => {
+  it("abre com 20s e permite incremento rápido com reserva integral", () => {
     let g = established();
-    expect(g.auction.ends - g.auction.opened).toBe(45000);
+    expect(g.auction.ends - g.auction.opened).toBe(20000);
     g = act(g, { type: "auction-join", choice: "accept" }, 1);
     const bid = g.auction.bid + RULES.bidStep + 50000,
       cash = g.cash + g.auction.reserved;
@@ -31,46 +31,49 @@ describe("pregões curtos e incrementos rápidos", () => {
       expect(() => act(g, { type: "bid", amount }, 2)).toThrow();
     expect(g).toEqual(before);
   });
-  it("reinicia até 12s em vez de somar tempo e nunca ultrapassa 90s", () => {
+  it("reinicia até 8s em vez de somar tempo e nunca ultrapassa 40s", () => {
     let g = act(established(), { type: "auction-join", choice: "accept" }, 1);
     g.auction.npcs.forEach((n) => (n.budget = 0));
     const late = g.auction.ends - 1000;
     g = act(g, { type: "bid" }, late);
-    expect(g.auction.ends).toBe(late + 12000);
+    expect(g.auction.ends).toBe(late + 8000);
     const ends = g.auction.ends;
     g = act(g, { type: "bid" }, late + 1);
     expect(g.auction.ends).toBe(ends + 1);
-    for (let time = late + 1000; time < 90000; time += 1000)
+    for (let time = late + 1000; time < 40000; time += 1000)
       g = act(g, { type: "bid" }, time);
     expect(g.auction.ends).toBeLessThanOrEqual(
       g.auction.opened + V2_RULES.maxAuctionMs,
     );
-    tick(g, 90001);
+    tick(g, 40001);
     expect(g.auction.closed).toBe(true);
   });
-  it("encurta pregões antigos para o novo teto sem apagar o histórico", () => {
+  it("preserva o contrato de pregões legados sem apagar o histórico", () => {
     const g = established();
-    g.auction.ends = 300000;
+    delete g.auction.timing;
+    g.auction.ends = 45000;
     const history = [...g.auction.history];
-    tick(g, 91000);
+    tick(g, 40001);
+    expect(g.auction.closed).toBe(false);
+    tick(g, 90001);
     expect(g.auction.closed).toBe(true);
     expect(g.auction.history).toEqual(expect.arrayContaining(history));
   });
 });
 
-it("abre a próxima sala online em cinco segundos após o encerramento", () => {
+it("abre a próxima sala online em três segundos após o encerramento", () => {
   const store = new GameStore(":memory:");
   try {
     const session = store.request(undefined, undefined, 0);
     const room = roomRequest(store, session.id, undefined, 1);
     const closed = roomRequest(store, session.id, undefined, room.ends + 1);
     expect(closed.closed).toBe(true);
-    const waiting = roomRequest(store, session.id, undefined, room.ends + 4999);
+    const waiting = roomRequest(store, session.id, undefined, room.ends + 2999);
     expect(waiting.id).toBe(room.id);
-    const next = roomRequest(store, session.id, undefined, room.ends + 5000);
+    const next = roomRequest(store, session.id, undefined, room.ends + 3000);
     expect(next.closed).toBe(false);
     expect(next.id).not.toBe(room.id);
-    expect(next.ends - next.opened).toBe(45000);
+    expect(next.ends - next.opened).toBe(20000);
   } finally {
     store.close();
   }

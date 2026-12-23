@@ -1,4 +1,6 @@
-# Motor Empire — contas e cadastro 0.7.1
+# Motor Empire — negociação e serviços 0.8.0
+
+Novidades0.8: anúncios com interessados após espera, negociações variadas e riscos virtuais, oficina em lote, despachante, serviços de1–5min, guia inicial e decisões obrigatórias durante a partida. [Regras e compatibilidade](docs/GAMEPLAY_08.md).
 
 O jogo agora tem adaptador de progresso por conta no Supabase, além das partidas locais preservadas. Para publicar na Vercel, siga [contas e publicação](docs/ACCOUNT_DEPLOYMENT.md): instalar o banco, configurar variáveis, exigir login e agendar tarefas offline. A homologação Supabase foi aprovada e o site está publicado em https://motor-empire-sigma.vercel.app. Cadastro, redirects e agendador offline foram validados; limites operacionais estão registrados em [Publicação Vercel](docs/VERCEL_DEPLOYMENT.md). Não há pagamentos ativos.
 

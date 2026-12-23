@@ -13,6 +13,12 @@ export type NpcBidder = {
 };
 export type AuctionV2 = {
   id: string;
+  timing?: {
+    duration: number;
+    antiSnipe: number;
+    extension: number;
+    maximum: number;
+  };
   bids?: { bidder: string; amount: number; at: number }[];
   car: ReturnType<typeof proceduralCar>;
   ends: number;
@@ -68,6 +74,12 @@ export function auctionFactory(seed: number, now: number): AuctionV2 {
   return {
     id: `ME-A${now}-${seed}`,
     car,
+    timing: {
+      duration: V2_RULES.auctionDuration,
+      antiSnipe: V2_RULES.antiSnipeMs,
+      extension: V2_RULES.extensionMs,
+      maximum: V2_RULES.maxAuctionMs,
+    },
     bids: [],
     ends: now + V2_RULES.auctionDuration,
     opened: now,
@@ -121,11 +133,22 @@ const spaces = (g: Game) =>
   g.cars.filter((c) =>
     ["garage", "repair", "listed", "transit"].includes(c.status),
   ).length;
+export function auctionTiming(a: AuctionV2) {
+  return (
+    a.timing ?? {
+      duration: 45000,
+      antiSnipe: 12000,
+      extension: 12000,
+      maximum: 90000,
+    }
+  );
+}
 function extend(a: AuctionV2, now: number) {
-  if (a.ends - now <= V2_RULES.antiSnipeMs)
+  const timing = auctionTiming(a);
+  if (a.ends - now <= timing.antiSnipe)
     a.ends = Math.min(
-      a.opened + V2_RULES.maxAuctionMs,
-      Math.max(a.ends, now + V2_RULES.extensionMs),
+      a.opened + timing.maximum,
+      Math.max(a.ends, now + timing.extension),
     );
 }
 function reserve(g: Game, amount: number, now: number) {
@@ -270,8 +293,9 @@ export function auctionAction(g: Game, a: Action, now: number) {
 }
 export function auctionTick(g: Game, now: number) {
   const a = g.auction;
+  const timing = auctionTiming(a);
   if (a.closed) return;
-  a.ends = Math.min(a.ends, a.opened + V2_RULES.maxAuctionMs);
+  a.ends = Math.min(a.ends, a.opened + timing.maximum);
   if (a.npcNext < a.ends && now >= a.npcNext) {
     const eligible = a.npcs.filter((n) => n.budget >= a.bid + RULES.bidStep);
     if (eligible.length) {

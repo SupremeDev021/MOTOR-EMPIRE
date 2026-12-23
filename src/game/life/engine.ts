@@ -40,6 +40,7 @@ export type LifeState = {
   netResult: number;
   decisions: number;
   contacts: string[];
+  nextAt?: number;
   pending?: LifeEvent;
   history: LifeHistory[];
 };
@@ -67,6 +68,16 @@ export function lifeTick(g: Game, now: number) {
   const s = ensureLife(g),
     day = g.simulation.day;
   if (!g.buys || s.pending || day <= s.lastEventDay) return false;
+  if (s.nextAt === undefined) {
+    s.nextAt =
+      now +
+      45000 +
+      Math.floor(
+        random(g.simulation.seed + s.sequence * 173 + day * 7919)() * 105000,
+      );
+    return true;
+  }
+  if (now < s.nextAt) return false;
   const rng = random(
     g.simulation.seed + 44087 + (s.sequence + 1) * 7919 + day * 173,
   );
@@ -353,6 +364,7 @@ export function lifeTick(g: Game, now: number) {
     roll: Math.floor(rng() * 100),
   };
   s.lastEventDay = day;
+  s.nextAt = undefined;
   return true;
 }
 export function lifeAction(g: Game, a: Action, now: number) {
@@ -401,12 +413,14 @@ export function lifeAction(g: Game, a: Action, now: number) {
   g.messages.unshift(`Sua trajetória: ${event.title}. ${text}`);
   g.xp += 5;
   s.pending = undefined;
+  s.nextAt = undefined;
   return true;
 }
 export function publicLife(g: Game) {
   if (!g.life) return undefined;
   return {
     ...g.life,
+    nextAt: undefined,
     pending: g.life.pending
       ? { ...g.life.pending, roll: undefined }
       : undefined,

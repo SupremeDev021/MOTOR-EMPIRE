@@ -6,7 +6,7 @@ import {
   type Game,
   type Action,
 } from "../../game/engine";
-import { V2_RULES } from "../../game/v2/rules";
+import { nextGameDue } from "../../game/deadlines";
 import type {
   AccountRepository,
   AccountRecord,
@@ -14,15 +14,8 @@ import type {
 } from "./repository";
 import { AccountError } from "./client";
 export type AccountAction = Action & { key: string; revision: number };
-export function nextDue(g: Game) {
-  return Math.min(
-    g.simulation.lastMarket + V2_RULES.marketMs,
-    g.simulation.lastDay + V2_RULES.dayMs,
-    ...g.cars.flatMap((c) => (c.jobs ?? []).map((j) => j.ends)),
-    ...g.cars.filter((c) => c.status === "transit").map((c) => c.transportEnd!),
-    ...(g.auction.closed ? [] : [g.auction.ends, g.auction.npcNext]),
-  );
-}
+export const nextDue = nextGameDue;
+
 export function accountChange(
   player: string,
   previous: AccountRecord,

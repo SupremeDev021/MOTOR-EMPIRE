@@ -32,6 +32,7 @@ export function proceduralCar(
     wealth: Math.floor(50_000_00 + rng() * 500_000_00),
     debt: Math.floor(rng() * 100_000_00),
     patience: 2 + Math.floor(rng() * 5),
+    honesty: rng() < 0.35 ? "evasive" : "direct",
   };
   c.demand = 35 + Math.floor(rng() * 61);
   c.km = 10000 + Math.floor(rng() * 240000);

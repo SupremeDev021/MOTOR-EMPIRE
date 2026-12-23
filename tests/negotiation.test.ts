@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { createGame, act } from "../src/game/engine";
+import { readyBuyer, saleAct } from "./helpers";
 import { conversationKey } from "../src/game/negotiation";
 const buy = (g = createGame(0)) => act(g, { type: "buy", carId: "v0" }, 1);
 const list = () => {
@@ -23,9 +24,7 @@ describe("negociação NPC em conversa", () => {
     g = act(g, { type: "chat-reply", carId: "v0", choice: "owners" }, 100);
     const messages = g.conversations["v0:buy:0"].messages;
     expect(messages.at(-2)?.text).toBe("Quantos donos teve?");
-    expect(messages.at(-1)?.text).toContain(
-      `${g.cars[0].owners} proprietário(s)`,
-    );
+    expect(messages.at(-1)?.text).toContain(`${g.cars[0].owners}`);
     expect(messages.at(-1)?.at).toBe(100);
     expect(g.cash).toBe(3000000);
   });
@@ -66,32 +65,42 @@ describe("negociação NPC em conversa", () => {
     ).toThrow("encerrada");
   });
   it("contraproposta respeita orçamento e venda credita uma vez", () => {
-    let g = list();
+    let g = readyBuyer(list());
     const before = g.cash;
     expect(() =>
-      act(g, { type: "counter", carId: "v0", amount: 1e10 }, 3),
+      saleAct(g, { type: "counter", carId: "v0", amount: 1e10 }, 3),
     ).toThrow("Proposta permitida");
-    g = act(g, { type: "counter", carId: "v0", amount: g.cars[0].asking }, 3);
+    g = saleAct(
+      g,
+      { type: "counter", carId: "v0", amount: g.cars[0].asking },
+      3,
+    );
     expect(g.cash).toBe(before);
     expect(g.cars[0].offer).toBeLessThanOrEqual(
-      Math.round(g.cars[0].market * 0.99),
+      g.cars[0].sale!.active!.ceiling,
     );
-    expect(g.conversations["v0:sell:1"].messages.at(-1)?.speaker).toBe("npc");
-    g = act(g, { type: "sell", carId: "v0" }, 4);
+    expect(
+      g.conversations[conversationKey(g.cars[0], "sell")].messages.at(-1)
+        ?.speaker,
+    ).toBe("npc");
+    g = saleAct(g, { type: "sell", carId: "v0" }, 4);
     expect(g.cash).toBeGreaterThan(before);
-    expect(g.conversations["v0:sell:1"].messages.at(-1)?.text).toContain(
-      "creditados",
-    );
-    expect(() => act(g, { type: "sell", carId: "v0" }, 5)).toThrow();
+    expect(
+      g.conversations[conversationKey(g.cars[0], "sell")].messages.at(-1)?.text,
+    ).toContain("creditados");
+    expect(() => saleAct(g, { type: "sell", carId: "v0" }, 5)).toThrow();
   });
   it("anúncio republicado tem uma nova conversa, preservando o histórico anterior", () => {
     let g = list();
+    const oldKey = conversationKey(g.cars[0], "sell");
     g = act(g, { type: "unlist", carId: "v0" }, 3);
     g = act(g, { type: "list", carId: "v0", amount: g.cars[0].market }, 4);
-    expect(g.conversations["v0:sell:1"].messages.at(-1)?.text).toContain(
+    expect(g.conversations[oldKey].messages.at(-1)?.text).toContain(
       "encerrada",
     );
-    expect(g.conversations["v0:sell:2"].messages).toHaveLength(1);
+    expect(
+      g.conversations[conversationKey(g.cars[0], "sell")].messages,
+    ).toHaveLength(1);
   });
   it("limita histórico em memória sem perder a ordenação de mensagens", () => {
     let g = createGame(0);

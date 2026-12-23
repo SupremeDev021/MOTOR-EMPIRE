@@ -1,4 +1,5 @@
 "use client";
+import ServiceProgress from "../ServiceProgress";
 import { useState } from "react";
 import { Wrench, ScanLine, ShieldAlert } from "lucide-react";
 import type { Car } from "@/game/catalog";
@@ -6,6 +7,12 @@ import type { Game, Action } from "@/game/engine";
 import { modelOf } from "@/game/catalog";
 import { COMPONENT_GROUPS } from "@/game/v2/vehicles";
 import { PART_QUALITIES, Quality, V2_RULES } from "@/game/v2/rules";
+import {
+  repairDuration,
+  diagnosisDuration,
+  durationLabel,
+} from "@/game/v2/timing";
+import { staffLevel } from "@/game/v2/rules";
 import { money } from "@/game/config";
 export default function WorkshopPanel({
   g,
@@ -21,13 +28,24 @@ export default function WorkshopPanel({
   const [group, setGroup] = useState("motor"),
     [quality, setQuality] = useState<Quality>("aftermarket"),
     [selected, setSelected] = useState<string[]>([]);
-  const components = car.components?.filter((c) => c.group === group) ?? [];
+  const components =
+    car.components?.filter((c) => group === "all" || c.group === group) ?? [];
+  const eligible = (car.components ?? []).filter(
+    (p) =>
+      p.diagnosed &&
+      p.repairable &&
+      p.condition < PART_QUALITIES[quality].condition,
+  );
   const parts = car.components?.filter((c) => selected.includes(c.id)) ?? [];
   const cost = parts.reduce(
     (sum, p) =>
       sum + Math.ceil((p.baseCost * PART_QUALITIES[quality].cost) / 100),
     0,
   );
+  const appraiser = staffLevel(g.simulation.company.employees, "appraiser");
+  const diagnosisDiscount = appraiser
+    ? 1 - Math.min(0.4, 0.15 + appraiser * 0.05)
+    : 1;
   const working = !!car.jobs?.length;
   const model = modelOf(car);
   return (
@@ -42,8 +60,9 @@ export default function WorkshopPanel({
         </div>
       </div>
       <p>
-        Defeitos são definidos na geração e não mudam ao comprar. O diagnóstico
-        revela cada sistema; reparos não apagam a origem nem garantem lucro.
+        Confira cada sistema antes de investir. O diagnóstico revela os
+        problemas; selecione os reparos, compare o custo e acompanhe o prazo do
+        serviço.
       </p>
       {car.damageClass && car.damageClass !== "normal" && (
         <div className="damage-warning">
@@ -91,7 +110,7 @@ export default function WorkshopPanel({
           />
         </svg>
         <div className="diagram-buttons">
-          {COMPONENT_GROUPS.map((key) => (
+          {["all", ...COMPONENT_GROUPS].map((key) => (
             <button
               className={group === key ? "selected" : ""}
               onClick={() => {
@@ -100,19 +119,21 @@ export default function WorkshopPanel({
               }}
               key={key}
             >
-              {key === "cambio"
-                ? "Câmbio"
-                : key === "suspensao"
-                  ? "Suspensão"
-                  : key === "seguranca"
-                    ? "Segurança"
-                    : key === "eletrica"
-                      ? "Elétrica"
-                      : key === "carroceria"
-                        ? "Danos físicos"
-                        : key === "estrutura"
-                          ? "Estrutura"
-                          : "Motor"}
+              {key === "all"
+                ? "Todos os sistemas"
+                : key === "cambio"
+                  ? "Câmbio"
+                  : key === "suspensao"
+                    ? "Suspensão"
+                    : key === "seguranca"
+                      ? "Segurança"
+                      : key === "eletrica"
+                        ? "Elétrica"
+                        : key === "carroceria"
+                          ? "Danos físicos"
+                          : key === "estrutura"
+                            ? "Estrutura"
+                            : "Motor"}
             </button>
           ))}
         </div>
@@ -127,15 +148,13 @@ export default function WorkshopPanel({
             run({ type: "diagnose", carId: car.id, choice: group })
           }
         >
-          <ScanLine size={17} /> Diagnosticar {group} ·{" "}
+          <ScanLine size={17} /> Diagnosticar{" "}
+          {group === "all" ? "todos os sistemas" : group} ·{" "}
           {money(
             Math.ceil(
               V2_RULES.diagnosisCost *
-                (g.simulation.company.employees.some(
-                  (e) => e.role === "appraiser",
-                )
-                  ? 0.8
-                  : 1),
+                (group === "all" ? 5 : 1) *
+                diagnosisDiscount,
             ),
           )}
         </button>
@@ -148,20 +167,14 @@ export default function WorkshopPanel({
             run({ type: "diagnose", carId: car.id, choice: "all" })
           }
         >
-          Laudo completo ·{" "}
-          {money(
-            Math.ceil(
-              V2_RULES.diagnosisCost *
-                5 *
-                (g.simulation.company.employees.some(
-                  (e) => e.role === "appraiser",
-                )
-                  ? 0.8
-                  : 1),
-            ),
-          )}
+          Diagnosticar todas as peças ·{" "}
+          {money(Math.ceil(V2_RULES.diagnosisCost * 5 * diagnosisDiscount))}
         </button>
       </div>
+      <p className="muted">
+        Diagnóstico do sistema: {durationLabel(diagnosisDuration(false))}. Laudo
+        de todos os sistemas: {durationLabel(diagnosisDuration(true))}.
+      </p>
       {car.jobs?.map((j) => (
         <div className="panel" key={j.id}>
           <strong>
@@ -177,9 +190,30 @@ export default function WorkshopPanel({
             {new Date(j.ends).toLocaleTimeString("pt-BR")}. Custo contratado{" "}
             {money(j.cost)}.
           </p>
-          <progress />
+          <ServiceProgress started={j.started} ends={j.ends} />
         </div>
       ))}
+      <div className="hero-actions">
+        <button
+          className="button subtle"
+          disabled={
+            busy || working || car.status !== "garage" || !eligible.length
+          }
+          onClick={() => {
+            setGroup("all");
+            setSelected(eligible.map((p) => p.id));
+          }}
+        >
+          Selecionar todas as peças reparáveis ({eligible.length})
+        </button>
+        <button
+          className="text-button"
+          disabled={!selected.length}
+          onClick={() => setSelected([])}
+        >
+          Limpar seleção
+        </button>
+      </div>
       <div className="component-list">
         {components.map((p) => (
           <article className="component-row" key={p.id}>
@@ -249,8 +283,15 @@ export default function WorkshopPanel({
           </select>
         </label>
         <p>
-          Peças + mão de obra: <strong>{money(cost)}</strong>. Prazo base: 8
-          segundos no jogo. Um mecânico contratado reduz 25%.
+          Peças + mão de obra: <strong>{money(cost)}</strong>. Prazo:{" "}
+          {durationLabel(
+            repairDuration(
+              parts,
+              staffLevel(g.simulation.company.employees, "mechanic"),
+            ),
+          )}
+          . Cada sistema tem seu tempo; a equipe reduz o prazo dentro do limite
+          de 1 a 5 minutos.
         </p>
         <button
           className="button primary full"

@@ -1,3 +1,4 @@
+import { nextGameDue } from "../game/deadlines";
 import { publicLife } from "../game/life/engine";
 import { processRoomTick } from "./rooms";
 import { DatabaseSync } from "node:sqlite";
@@ -9,7 +10,6 @@ import { RULES } from "../game/config";
 import { publicCar } from "../game/v2/vehicles";
 import { score, creditLimit, debt } from "../game/v2/bank";
 import { dailyCost } from "../game/v2/shop";
-import { V2_RULES } from "../game/v2/rules";
 export type StoredSession = {
   game: Game;
   expires: number;
@@ -93,16 +93,7 @@ export class GameStore {
   }
   save(id: string, s: StoredSession, now: number) {
     const g = s.game;
-    const jobs = g.cars.flatMap((c) => (c.jobs ?? []).map((j) => j.ends));
-    const due = Math.min(
-      g.simulation.lastMarket + V2_RULES.marketMs,
-      g.simulation.lastDay + V2_RULES.dayMs,
-      ...jobs,
-      ...g.cars
-        .filter((c) => c.status === "transit")
-        .map((c) => c.transportEnd!),
-      ...(g.auction.closed ? [] : [g.auction.ends, g.auction.npcNext]),
-    );
+    const due = nextGameDue(g);
     this.db
       .prepare(
         "INSERT INTO demo_sessions VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET state=excluded.state,expires=excluded.expires,updated=excluded.updated,next_due=excluded.next_due",

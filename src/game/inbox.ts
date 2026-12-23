@@ -25,7 +25,10 @@ export function inboxThreads(g: Game): InboxThread[] {
     raw.push({
       id: `chat:${chat.id}`,
       name:
-        chat.direction === "buy" ? (c.seller?.name ?? "Vendedor") : "Rafael",
+        chat.contactName ??
+        (chat.direction === "buy"
+          ? (c.seller?.name ?? "Vendedor")
+          : "Comprador"),
       subtitle: `${m.brand} ${m.name}`,
       text: last.text,
       at: last.at,
@@ -98,6 +101,20 @@ export function inboxThreads(g: Game): InboxThread[] {
     token: `${g.simulation.completedJobs.length}:${job?.id ?? "idle"}`,
     target: "Oficina",
   });
+  const doc = g.cars.find((c) => c.documentationJob);
+  const docEntry = g.ledger.find((e) => e.category === "documentation");
+  if (doc || docEntry)
+    raw.push({
+      id: "dispatcher",
+      name: "Lígia · ME Despachante",
+      subtitle: "Documentação veicular",
+      text: doc
+        ? `Protocolo de ${doc.registry?.plate} em andamento.`
+        : "Confira a situação dos protocolos e da documentação.",
+      at: doc?.documentationJob?.started ?? docEntry!.at,
+      token: doc?.documentationJob?.id ?? `done:${docEntry?.id}`,
+      target: "ME Check",
+    });
   return raw
     .map((t) => ({
       ...t,

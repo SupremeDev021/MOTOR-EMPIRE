@@ -77,6 +77,16 @@ export default function TodayPanel({
           },
         ]
       : []),
+    ...(owned.some((c) => c.documentationJob)
+      ? [
+          {
+            icon: FileSearch,
+            label: "Despachante em andamento",
+            detail: "Acompanhe os protocolos de documentação",
+            route: "ME Check",
+          },
+        ]
+      : []),
     ...(jobs.length
       ? [
           {
