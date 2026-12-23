@@ -1,3 +1,4 @@
+import { RULES } from "@/game/config";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getStore } from "@/server/store";
@@ -30,7 +31,7 @@ function reply(req: NextRequest, action?: z.infer<typeof schema>) {
     sameSite: "strict",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 86400,
+    maxAge: RULES.sessionMs / 1000,
   });
   return res;
 }

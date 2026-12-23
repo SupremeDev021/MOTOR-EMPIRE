@@ -14,7 +14,7 @@ export const RULES = {
   saleFee: 3,
   missionReward: 50_000,
   maxLevel: 100,
-  sessionMs: 86_400_000,
+  sessionMs: 30 * 86_400_000,
 } as const;
 export const money = (cents: number) =>
   new Intl.NumberFormat("pt-BR", {

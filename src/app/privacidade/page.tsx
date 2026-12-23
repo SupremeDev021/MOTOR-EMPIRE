@@ -4,13 +4,15 @@ export default function Privacy() {
     <main className="legal">
       <Brand />
       <h1>Privacidade da demonstração</h1>
-      <p>Versão 0.1 · Documento provisório para homologação.</p>
+      <p>Versão 0.4 · Documento provisório para homologação.</p>
       <h2>Dados tratados</h2>
       <p>
         A demonstração usa um cookie essencial, HttpOnly e SameSite Strict, para
         identificar uma partida temporária no servidor. São mantidos saldo
-        virtual, veículos e operações desta partida por até 24 horas. Reinícios
-        podem apagar os dados antes desse prazo.
+        virtual, veículos, operações, objetivos, coleção e preferências de
+        mensagens da partida em banco local, com prazo de 30 dias de inatividade
+        renovado a cada acesso. O processamento em segundo plano não renova esse
+        prazo. Exclusão do banco ou ambiente pode apagar os dados antes disso.
       </p>
       <h2>Sem cadastro ou publicidade</h2>
       <p>
@@ -22,10 +24,10 @@ export default function Privacy() {
       <h2>Controle e retenção</h2>
       <p>
         Remover os cookies encerra seu acesso à partida. O servidor remove
-        sessões expiradas durante acessos posteriores e limita a memória de
-        sessões. O operador deve definir identificação do controlador, canal de
-        direitos LGPD e prazos de logs da hospedagem antes da publicação
-        comercial.
+        sessões expiradas durante acessos posteriores e limita o número de
+        sessões. Tema e visualização são preferências locais deste navegador. O
+        operador deve definir identificação do controlador, canal de direitos
+        LGPD e prazos de logs da hospedagem antes da publicação comercial.
       </p>
     </main>
   );

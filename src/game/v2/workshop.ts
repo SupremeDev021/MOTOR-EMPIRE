@@ -1,3 +1,4 @@
+import { recordCareer } from "../career/engine";
 import { careQuote, CARE_SERVICES, type CareService } from "./care";
 import type { Game, Action } from "../engine";
 import { postLedger } from "../accounting";
@@ -149,6 +150,9 @@ export function workshopTick(g: Game, now: number) {
           : job.kind === "repair"
             ? "Reparo"
             : "Diagnóstico";
+      if (job.kind === "diagnosis")
+        recordCareer(g, "inspect", job.ends, job.id);
+      if (job.kind === "repair") recordCareer(g, "repair", job.ends, job.id);
       g.simulation.completedJobs.push(job.id);
       c.history.push(
         `${label} concluído${job.kind === "care" ? "" : `: ${job.keys.length} componentes`}`,

@@ -1,3 +1,4 @@
+import { RULES } from "@/game/config";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { isTrustedOrigin } from "@/security/origin";
@@ -8,6 +9,10 @@ const schema = z
   .object({
     type: z.enum([
       "favorite",
+      "career-checkin",
+      "career-claim",
+      "career-cosmetic",
+      "career-equip",
       "inbox-update",
       "care-service",
       "chat-open",
@@ -79,7 +84,7 @@ function response(id: string, s: StoredSession) {
     sameSite: "strict",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 86400,
+    maxAge: RULES.sessionMs / 1000,
   });
   return res;
 }

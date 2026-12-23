@@ -1,3 +1,9 @@
+import {
+  careerAction,
+  advanceCareer,
+  recordCareer,
+  type CareerState,
+} from "./career/engine";
 import { inboxAction, type InboxState } from "./inbox";
 import { staffLevel } from "./v2/rules";
 import { scenarioAction } from "./v2/scenarios";
@@ -36,6 +42,7 @@ export type Entry = {
 };
 export type Auction = AuctionV2;
 export type Game = {
+  career?: CareerState;
   inbox?: Record<string, InboxState>;
   onlineReserved?: number;
   onlineSlot?: boolean;
@@ -122,11 +129,14 @@ export function tick(g: Game, now = Date.now()) {
       g.auction.ends,
       g.auction.leading,
     ].join("|");
+  const oldWins = g.wins;
   const before = stamp();
   simulationTick(g, now);
   auctionTick(g, now);
+  if (g.wins > oldWins) recordCareer(g, "auction", now, g.auction.id);
+  const careerChanged = advanceCareer(g, now);
   g.messages = g.messages.slice(0, 60);
-  if (stamp() !== before) g.revision++;
+  if (stamp() !== before || careerChanged) g.revision++;
 }
 export type Action = {
   type: string;
@@ -158,11 +168,13 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
       (g.auction.leading && !g.auction.collected ? 1 : 0) <
     g.capacity;
   if (
+    careerAction(g, a, now) ||
     inboxAction(g, a) ||
     scenarioAction(g, a, now) ||
     simulationAction(g, a, now) ||
     auctionAction(g, a, now)
   ) {
+    advanceCareer(g, now);
     g.revision++;
     return g;
   }
@@ -436,6 +448,20 @@ export function act(original: Game, a: Action, now = Date.now()): Game {
     default:
       throw Error("Ação desconhecida.");
   }
+  if (a.type === "chat-open") {
+    for (const [key, chat] of Object.entries(g.conversations))
+      if (!original.conversations[key] && chat.direction === "buy")
+        recordCareer(g, "talk", now, key);
+  }
+  if (a.type === "sell" && c)
+    recordCareer(
+      g,
+      "sale",
+      now,
+      c.id,
+      (c.saleProceeds ?? 0) - c.cost - c.expenses,
+    );
+  advanceCareer(g, now);
   g.revision++;
   return g;
 }

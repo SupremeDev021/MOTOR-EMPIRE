@@ -1,4 +1,7 @@
 "use client";
+import { COSMETICS } from "@/game/career/engine";
+import CareerPanel, { CareerPrompt, EventsPanel } from "./career/CareerPanel";
+import { CollectionPanel, ExpansionsPanel } from "./career/EmpirePanel";
 import InboxPanel from "./fusion/InboxPanel";
 import MarketChannels from "./fusion/MarketChannels";
 import { inboxThreads, type InboxThread } from "@/game/inbox";
@@ -6,6 +9,10 @@ import { DEMO_SCENARIOS } from "@/game/v2/scenario-labels";
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState, useCallback } from "react";
 import {
+  Flag,
+  CalendarDays,
+  Layers,
+  Compass,
   MessageCircle,
   Sun,
   Moon,
@@ -54,6 +61,10 @@ import { money, level, title, RULES, PLANS } from "@/game/config";
 const tabs = [
   ["Visão geral", LayoutDashboard],
   ["Marketplace", Store],
+  ["Carreira", Flag],
+  ["Eventos", CalendarDays],
+  ["Coleção", Layers],
+  ["Expansões", Compass],
   ["Mensagens", MessageCircle],
   ["Repasses", ArrowDownLeft],
   ["Leilões", Gavel],
@@ -117,6 +128,7 @@ export default function GameClient() {
       .then(async (res) => {
         const data = await res.json();
         if (!res.ok) throw Error(data.error);
+        setNow(Date.now());
         try {
           const storedTheme = localStorage.getItem("me-theme");
           const storedLayout = localStorage.getItem("me-market-layout");
@@ -170,7 +182,13 @@ export default function GameClient() {
           "inbox-update",
         ].includes(a.type)
           ? ""
-          : "Operação concluída. Seu patrimônio foi atualizado.",
+          : a.type === "career-checkin"
+            ? "Presença registrada. Você recebeu XP e crédito de estilo."
+            : a.type === "career-claim"
+              ? "Recompensa resgatada: XP e créditos de estilo."
+              : ["career-cosmetic", "career-equip"].includes(a.type)
+                ? "Emblema atualizado na sua carreira."
+                : "Operação concluída. Seu patrimônio foi atualizado.",
       );
       return true;
     } catch (e) {
@@ -399,7 +417,11 @@ export default function GameClient() {
           <button className="profile" onClick={() => setStep(0)}>
             <span className="avatar">ME</span>
             <span>
-              Minha empresa<small>{title(g.xp)}</small>
+              Minha empresa
+              <small>
+                {COSMETICS.find((c) => c.id === g.career?.equipped)?.name ??
+                  title(g.xp)}
+              </small>
             </span>
             <ChevronRight size={16} />
           </button>
@@ -553,6 +575,7 @@ export default function GameClient() {
                   )}
                 </section>
               )}
+              <CareerPrompt g={g} navigate={go} />
               <div className="stats-grid">
                 {[
                   [
@@ -662,6 +685,26 @@ export default function GameClient() {
               </div>
             </>
           )}
+          {tab === "Carreira" && (
+            <CareerPanel
+              g={g}
+              busy={busy}
+              run={run}
+              navigate={go}
+              now={now || g.started}
+            />
+          )}
+          {tab === "Eventos" && (
+            <EventsPanel
+              g={g}
+              busy={busy}
+              run={run}
+              navigate={go}
+              now={now || g.started}
+            />
+          )}
+          {tab === "Coleção" && <CollectionPanel g={g} />}
+          {tab === "Expansões" && <ExpansionsPanel />}
           {tab === "Mensagens" && (
             <InboxPanel g={g} busy={busy} run={run} onOpen={openInbox} />
           )}
@@ -1039,7 +1082,7 @@ export default function GameClient() {
           )}
           <div className="game-footer">
             <span>SUPREME TECH © {new Date().getFullYear()}</span>
-            <span>ME / DEMONSTRAÇÃO 0.3 · SOMENTE MOEDA VIRTUAL</span>
+            <span>ME / DEMONSTRAÇÃO 0.4 · SOMENTE MOEDA VIRTUAL</span>
             <Link href="/creditos">Créditos das imagens</Link>
             <Link href="/privacidade">Privacidade</Link>
           </div>

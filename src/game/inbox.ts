@@ -35,6 +35,19 @@ export function inboxThreads(g: Game): InboxThread[] {
       conversationId: chat.id,
     });
   }
+  const pending =
+    g.career?.awards.filter((a) => a.claimedAt === undefined) ?? [];
+  raw.push({
+    id: "career",
+    name: "Carreira Motor Empire",
+    subtitle: "Objetivos e conquistas",
+    text: pending.length
+      ? `${pending.length} recompensas aguardando resgate.`
+      : "Seu próximo capítulo e os desafios estão disponíveis.",
+    at: g.career?.awards.at(-1)?.at ?? g.started,
+    token: `${g.career?.awards.length ?? 0}:${pending.length}`,
+    target: "Carreira",
+  });
   const bank = g.ledger.find((e) => /ME Bank|empresariais/.test(e.description));
   const message = g.simulation.bankMessages[0];
   raw.push({

@@ -135,6 +135,7 @@ export class GameStore {
         s.game.demoTools = process.env.NODE_ENV !== "production";
         s.game.scenarioTools = process.env.MOTOR_DEMO_SCENARIOS === "1";
       }
+      s.expires = now + RULES.sessionMs;
       tick(s.game, now);
       s.game.simulation.absenceDaysCharged = 0;
       let error: string | undefined, status: number | undefined;

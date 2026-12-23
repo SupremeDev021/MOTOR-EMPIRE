@@ -607,3 +607,150 @@ test("oficina oferece estética paga com prazo e preserva danos desconhecidos", 
     fullPage: true,
   });
 });
+
+test("carreira registra presença, guarda capítulos e mostra coleção adquirida", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  const cookieResponse = await page.request.get("/api/game");
+  expect(cookieResponse.headers()["set-cookie"]).toContain("Max-Age=2592000");
+  await nav(page, "Carreira");
+  await clickAction(
+    page,
+    page.getByRole("button", { name: "Registrar presença", exact: true }),
+  );
+  await expect(
+    page.getByRole("button", {
+      name: "Presença de hoje registrada",
+      exact: true,
+    }),
+  ).toBeDisabled();
+  let state = await (await page.request.get("/api/game")).json();
+  expect(state.cash).toBe(3000000);
+  expect(state.career.credits).toBe(1);
+  const r = await page.request.post("/api/game", {
+    headers: { Origin: origin },
+    data: {
+      type: "buy",
+      carId: "v0",
+      key: crypto.randomUUID(),
+      revision: state.revision,
+    },
+  });
+  expect(r.status()).toBe(200);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  await nav(page, "Carreira");
+  await clickAction(
+    page,
+    page
+      .locator(".award-row")
+      .filter({ hasText: "As chaves do começo" })
+      .getByRole("button", { name: "Resgatar", exact: true }),
+  );
+  state = await (await page.request.get("/api/game")).json();
+  expect(state.career.credits).toBe(2);
+  await page.screenshot({
+    path: `test-results/career-${test.info().project.name}.png`,
+    fullPage: true,
+  });
+  await nav(page, "Coleção");
+  await expect(
+    page.getByText("1 de 100 modelos adquiridos.", { exact: false }),
+  ).toBeVisible();
+  await expect(page.locator(".collection-card.discovered")).toHaveCount(1);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+test("eventos acompanham contatos reais e recompensa não credita moeda financeira", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  for (const carId of ["v0", "v1"]) {
+    const state = await (await page.request.get("/api/game")).json();
+    const r = await page.request.post("/api/game", {
+      headers: { Origin: origin },
+      data: {
+        type: "chat-open",
+        carId,
+        key: crypto.randomUUID(),
+        revision: state.revision,
+      },
+    });
+    expect(r.status()).toBe(200);
+  }
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  await nav(page, "Eventos");
+  const objective = page
+    .locator(".objective-card")
+    .filter({ hasText: "Converse com dois vendedores" });
+  await clickAction(
+    page,
+    objective.getByRole("button", { name: "Resgatar objetivo", exact: true }),
+  );
+  await expect(
+    objective.getByRole("button", { name: "Resgatado", exact: true }),
+  ).toBeDisabled();
+  const g = await (await page.request.get("/api/game")).json();
+  expect(g.cash).toBe(3000000);
+  expect(g.career.credits).toBe(1);
+  await page.screenshot({
+    path: `test-results/events-${test.info().project.name}.png`,
+    fullPage: true,
+  });
+});
+test("expansões futuras estão no mapa sem compra nem renda artificial", async ({
+  page,
+}) => {
+  await page.goto("/jogar");
+  await expect(
+    page.getByRole("heading", { name: "Seu império começa aqui." }),
+  ).toBeVisible();
+  await nav(page, "Expansões");
+  await expect(
+    page.getByRole("heading", {
+      name: "Imóveis e leilões de casas",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Náutica e embarcações", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: "Empresas e participações",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("EXPANSÃO PLANEJADA", { exact: false }),
+  ).toHaveCount(4);
+  await expect(
+    page.getByRole("button", {
+      name: /Comprar casa|Comprar barco|Comprar empresa/,
+    }),
+  ).toHaveCount(0);
+  await page.screenshot({
+    path: `test-results/expansions-${test.info().project.name}.png`,
+    fullPage: true,
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});

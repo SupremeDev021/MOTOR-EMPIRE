@@ -5,7 +5,7 @@ export default function Terms() {
       <Brand />
       <h1>Termos da demonstração</h1>
       <p>
-        Versão 0.1 · Documento provisório para homologação, sujeito a revisão
+        Versão 0.4 · Documento provisório para homologação, sujeito a revisão
         jurídica antes do lançamento comercial.
       </p>
       <h2>Universo virtual</h2>
@@ -16,9 +16,11 @@ export default function Terms() {
       </p>
       <h2>Partida temporária</h2>
       <p>
-        A demonstração é gratuita e dispensa cadastro. O progresso é temporário,
-        pode ser removido em reinícios e expira em até 24 horas. Não há garantia
-        de disponibilidade ou conservação da partida.
+        A demonstração é gratuita e dispensa cadastro. A partida fica em um
+        banco local e expira após 30 dias sem acesso, prazo renovado ao jogar. O
+        mesmo cookie e arquivo são necessários para retomá-la. Exclusão de
+        dados, cookies ou do ambiente pode impedir a recuperação. Não há
+        garantia de disponibilidade ou backup da demonstração.
       </p>
       <h2>Uso adequado</h2>
       <p>

@@ -1,3 +1,4 @@
+import { recordCareer, advanceCareer } from "../game/career/engine";
 import { randomInt } from "node:crypto";
 import type { GameStore } from "./store";
 import { auctionFactory, auctionTotal, AuctionV2 } from "../game/v2/auctions";
@@ -99,6 +100,8 @@ export function processRoomTick(store: GameStore, now: number) {
         g.cars.push(c);
         g.buys++;
         g.wins++;
+        recordCareer(g, "auction", now, r.id);
+        advanceCareer(g, now);
         g.xp += 40;
         g.simulation.auctionContracts.push({
           id: r.id,
