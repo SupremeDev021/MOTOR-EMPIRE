@@ -433,3 +433,22 @@ it("worker retoma pendências sem renovar o limite de despesas por ausência", a
     after.state.simulation.operatingPaid,
   );
 });
+
+it("inicializa empresa Unicode sem cortar caracteres ou invalidar JSON do progresso", async () => {
+  const id = randomUUID(),
+    company = "A".repeat(39) + "🚗";
+  await db.query("insert into auth.users values($1,$2)", [
+    id,
+    JSON.stringify({
+      username: "empresa_unicode",
+      company_name: company,
+      accepted_terms: true,
+    }),
+  ]);
+  const game = await store.request(id, undefined, now);
+  expect(game.simulation.company.name).toBe(company);
+  expect(Array.from(game.simulation.company.name)).toHaveLength(40);
+  expect((await repo.load(id)).record!.state.simulation.company.name).toBe(
+    company,
+  );
+});

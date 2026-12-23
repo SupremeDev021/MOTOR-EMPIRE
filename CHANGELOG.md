@@ -4,7 +4,8 @@
 - Erros ao lado do campo correto, foco no dado inválido e etapa explícita de confirmação por e-mail. Falhas de e-mail/limite são explicadas sem apagar os dados. Formulário mantém validação Zod e usa POST como comportamento seguro antes da hidratação.
 - FAQ, termos e privacidade passam a descrever a conta vinculada ao progresso no Supabase e a sessão/preferências mantidas no navegador; remove o aviso antigo de migração futura.
 - Agendador externo aprovado: diagnóstico terminou em67s sem navegador, request do jogador ou tick manual. URLs de confirmação/recuperação aprovadas após salvamento pelo proprietário.
-- 150 testes de regras/validação e52 verificações distintas de navegador (42 de gameplay e10 de conta), tipos, lint e build aprovados. Entrega de e-mail a uma caixa real não foi ensaiada.
+- Nomes de empresa Unicode são preservados na inicialização, sem cortar pares de caracteres ou invalidar o JSON do progresso.
+- 151 testes de regras/validação e52 verificações distintas de navegador (42 de gameplay e10 de conta), tipos, lint e build aprovados. Entrega de e-mail a uma caixa real não foi ensaiada.
 
 # 0.7.0 — Progresso por conta e preparação para Vercel
 

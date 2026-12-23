@@ -71,14 +71,16 @@ export class AccountStore {
       const initial = createGame(now, randomInt(1, 2_000_000_000));
       initial.demoTools = false;
       initial.scenarioTools = false;
-      initial.simulation.company.name =
+      const company = Array.from(
         loaded.company
           .normalize("NFC")
           .replace(/[\p{Cc}\p{Cf}<>]/gu, "")
-          .trim()
-          .slice(0, 40) || "Minha empresa";
-      if (initial.simulation.company.name.length < 2)
-        initial.simulation.company.name = "Minha empresa";
+          .trim(),
+      )
+        .slice(0, 40)
+        .join("");
+      initial.simulation.company.name =
+        Array.from(company).length >= 2 ? company : "Minha empresa";
       tick(initial, now);
       try {
         await this.repository.commit({
