@@ -4,7 +4,14 @@ const origin = `http://127.0.0.1:${process.env.E2E_PORT || "3001"}`;
 test("guia inicial usa a carteira da partida, pode ser concluído e não reabre", async ({
   page,
 }) => {
+  const loaded = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/api/game") &&
+      r.request().method() === "GET" &&
+      r.status() === 200,
+  );
   await page.goto("/jogar");
+  await loaded;
   const guide = page.getByRole("dialog", { name: "Tutorial" });
   await expect(guide).toBeVisible();
   await expect(guide).toContainText("R$ 30.000");
